@@ -85,3 +85,56 @@ git merge --no-ff "$expected_commit"
 4. **签名、验收、发包。** 从 `dist/` 取对应平台的产物，按内网分发规则完成签名后生成 SHA-256。在目标机器验收安装、启动、内网 Git、Agent / 内网模型和终端，在干净用户目录测试首次安装，再用有数据的测试配置验证升级。保留上一版签名安装包和安装前的数据备份，回退时先确认旧版本能读取当前配置，必要时恢复对应备份。
 
 在 PowerShell 可用 `Get-FileHash -Algorithm SHA256 <安装包>` 校验摘要，macOS 可用 `shasum -a 256 <安装包>`，Linux 可用 `sha256sum <安装包>`。官方发布工作流使用上游账号及发布资源。内网签名、更新源和制品发布由内网渠道负责。
+
+### Windows x64 免安装 ZIP
+
+交付物是完整的 `win-unpacked` 目录压缩包。解压到有写入权限的本地目录后，从该目录运行 `Orca.exe`。需要保留 `resources` 和相邻 DLL 等文件。应用数据仍使用 Windows 用户配置目录，迁移应用数据要单独处理。上面的 `pnpm build:win` 走常规 NSIS 安装器；免安装 ZIP 走 electron-builder 的目录目标。
+
+构建机使用 Windows x64 和 x64 Node。准备 PowerShell 7.4+、Git、Python 3、Visual Studio C++ Build Tools（MSVC 和 Windows SDK）、Rust/Cargo 的 `x86_64-pc-windows-msvc` 工具链，以及 Windows 自带的 `tar.exe`。工具链、依赖缓存及打包器的下载资产应按同一 Windows 版本和架构准备。
+
+| 缓存或预装项                                                                                  | 用途                                                                                                                     |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| pnpm store 和已装好的固定版本 pnpm                                                            | 还原根工作区和 mobile Web 工作区，保留补丁与安装脚本所需依赖。                                                           |
+| Cargo registry（索引和 crate 内容）和 MSVC Rust 工具链                                        | 构建 CLI launcher、Agent hook 及随包编译的原生辅助程序。                                                                 |
+| Electron Windows x64 ZIP、Electron 下载缓存、Node/Electron 头文件及 electron-builder 下载缓存 | 将已校验的 Electron ZIP 显式交给打包器。原生编译还用到与 Node/Electron 版本匹配的头文件，Windows 还需对应的 `node.lib`。 |
+| Windows SDK、Python、Git 和已缓存的编译器/打包二进制                                          | 支持原生模块安装与打包。缓存放在构建账户能访问的位置，记录预热时的目录和实际版本。                                       |
+
+在联网预热时将与当前 `electron` 包版本对应的官方 `electron-v<版本>-win32-x64.zip` 放入构建资产目录，并将 `CMB_BUILD_ASSETS` 指向该目录。保存运行时安装用的 Electron 下载缓存和显式交给打包器的 ZIP。预热和离线轮可用相同的 `ELECTRON_CACHE` 和 `ELECTRON_BUILDER_CACHE` 路径；在其他机器上恢复缓存时，用目标构建账户可访问的目录。随后从待交付提交执行以下步骤。离线验证用相同提交的新工作树，保留上表的共享缓存和工具链，在内网镜像或阻断构建进程公网访问后重跑。离线轮把头两条安装命令加上 `--offline`，并设置 `$env:CARGO_NET_OFFLINE = 'true'` 和 `$env:npm_config_offline = 'true'`。如果缺缓存，记录失败的命令、找不到的资产及其版本，补齐后再次从新工作树验证。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$env:ORCA_BACKGROUND_LAUNCH = '1'
+$env:ORCA_TELEMETRY_DISABLED = '1'
+$env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
+$env:TrackFileAccess = 'false'
+$env:NODE_OPTIONS = '--max-old-space-size=4096'
+
+pnpm install --frozen-lockfile
+pnpm -C mobile install --frozen-lockfile
+
+$electronVersion = node -p "require('./package.json').devDependencies.electron"
+$archive = "electron-v$electronVersion-win32-x64.zip"
+$runtimeZip = Join-Path $env:CMB_BUILD_ASSETS $archive
+$expected = node -p "require('electron/checksums.json')['$archive']"
+if ((Get-FileHash $runtimeZip -Algorithm SHA256).Hash -ne $expected) {
+    throw 'Electron ZIP SHA-256 mismatch'
+}
+
+pnpm build:release
+pnpm ensure:electron-runtime
+pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$runtimeZip"
+if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
+tar.exe -a -cf dist/cmb-orca-win-x64-portable.zip -C dist/win-unpacked .
+Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
+```
+
+上述命令适用于构建验证包。正式内网发布按企业规则签署解压目录中的指定可执行文件和组件，再压缩并计算最终 ZIP 的 SHA-256。目标机仍需验证从 ZIP 解压启动、终端、内网 Git 和所选 Agent。启用强制签名或应用白名单的内网机器使用企业认可的签名与分发渠道。
+
+#### v1.4.290 首轮构建记录
+
+- 构建源为 `cmb/main` 的 `2bc6d3065cd41bc7c422a0c324db30f8accbeb00`，运行于 GitHub Actions 的 `windows-2022` x64。首轮使用 Node 24.22.3、pnpm 12.18.0、Python 3.12.10、Visual Studio 2022 17.14 和 Rust 1.100.1。预热日志显示 Node 头文件和 `win-x64/node.lib` 写入了 node-gyp 缓存。[构建记录](https://github.com/BryceLai/cmb-orca/actions/runs/47379379968)
+- 联网预热轮已产出目录式 ZIP，大小 278,693,599 字节。下载后通过 ZIP 完整性校验，`Orca.exe`、CLI 和 Agent hook 均为 AMD64。联机版 ZIP 的 SHA-256 为 `9b38c2e2e0d3f0050b7744fe96ac2ab39140cbcd468ab0ff560af1666eb8a4e1`。
+- 首次受限网络重跑完成了根工作区和 mobile Web 的离线安装、源码构建以及 Electron 原生模块准备。electron-builder 26.15.3 进入封包后向 GitHub 发起 HTTPS，请求被防火墙以 `EACCES` 阻断。该轮没有离线包。补救步骤是准备 Electron 45.4.1 的 Windows x64 ZIP，用锁定 npm 包内的摘要校验，再通过 `--config.electronDist` 指定本地文件。
+- [复测](https://github.com/BryceLai/cmb-orca/actions/runs/47382441187) 使用同一源码提交的新工作树，保留 pnpm、Cargo、Electron 和打包器缓存。防火墙默认阻断出站，只保留 CI 控制进程和 DNS 所需放行。Node 的 npm 公网连接探针在阻断前成功、阻断后失败。两套 pnpm 安装日志均显示下载 0 个包，Cargo 在离线模式下完成 Windows 原生编译。electron-builder 使用指定的本地 Electron ZIP，打包内置的 ConPTY 和 daemon 入口检查通过。
+- 复测产物为 `cmb-orca-win-x64-offline.zip`，SHA-256 为 `959c17b23f84ab70af4669082038564a9d3170e87d01e69f7a1d0d7f915ca150`。该轮没有发现其他阻断构建的缓存缺项。验证覆盖 Windows runner 的离线构建和包内检查，企业签名、目标内网桌面启动及模型联调仍需在目标环境完成。

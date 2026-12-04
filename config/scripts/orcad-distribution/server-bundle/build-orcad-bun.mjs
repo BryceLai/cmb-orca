@@ -34,7 +34,6 @@ import {
   ORCAD_CLI_PACKAGE_FILENAME,
   ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS,
   ORCAD_EMOJI_SHORTCODE_DATASET,
-  ORCAD_MOBILE_WEB_MANIFEST,
   ORCAD_SERVER_TARGET_FILENAME,
   ORCAD_VERSION,
   ORCAD_VERSION_FILENAME,
@@ -45,9 +44,7 @@ import {
   agentBrowserDependencyBinaryPath,
   orcadAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-agent-browser-name.ts'
-import { computeOrcadFullVersion } from './orcad-artifact-version.mjs'
 import { stageOrcadLinearSdk } from './orcad-linear-sdk-package.mjs'
-import { stageOrcadMobileWebBundle } from './orcad-mobile-web-bundle.mjs'
 import { stageOrcadWindowsCliLauncher } from './orcad-windows-cli-launcher.mjs'
 import { stageOrcadWindowsProcessTree } from './orcad-windows-process-tree.mjs'
 import { stageOrcadWindowsSecurity } from './orcad-windows-security.mjs'
@@ -261,7 +258,7 @@ if (isWindowsTarget) {
   )
 }
 
-// 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, mobile-web, native-chat visuals).
+// 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, native-chat visuals).
 const emojiDest = join(outDir, ORCAD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDest), { recursive: true })
 copyFileSync(
@@ -301,7 +298,6 @@ for (const artifact of ORCAD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(outDir, ...artifact.split('/')))
 }
-let stagedAgentBrowserFilename = null
 if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
   const browserLibc = targetLibc ?? 'glibc'
   const browserName = orcadAgentBrowserNativeName(targetPlatform, targetArch, browserLibc)
@@ -317,37 +313,23 @@ if (process.env.ORCAD_OMIT_AGENT_BROWSER === '0') {
       chmodSync(browserDest, 0o755)
     }
     verifyNativeBinaryFormat(browserDest, targetPlatform, targetArch, formatOptions)
-    stagedAgentBrowserFilename = browserName
   }
-}
-if (existsSync(join(ROOT, 'out', 'mobile-web', 'manifest.json'))) {
-  stageOrcadMobileWebBundle(outDir)
 }
 
 // Compute `.version` after all staged assets are in place.
-let fullVersion
-if (existsSync(join(outDir, ORCAD_MOBILE_WEB_MANIFEST))) {
-  fullVersion = computeOrcadFullVersion(outDir, {
-    target: serverTarget,
-    agentBrowserFilename: stagedAgentBrowserFilename,
-    standalone: true
-  })
-} else {
-  // Match `listOrcadArtifactFilenames` / `readOrcadArtifactIdentity` fallback when mobile-web is absent.
-  const exeSuffix = isWindowsTarget ? '.exe' : ''
-  const artifactHash = createHash('sha256')
-  for (const rel of [
-    `orcad${exeSuffix}`,
-    `bin/orca-terminal-host${exeSuffix}`,
-    `bin/orca-sidecar${exeSuffix}`
-  ]) {
-    const filePath = join(outDir, rel)
-    if (existsSync(filePath)) {
-      artifactHash.update(readFileSync(filePath))
-    }
+// Match `listOrcadArtifactFilenames` / `readOrcadArtifactIdentity` fallback when mobile-web is absent.
+const artifactHash = createHash('sha256')
+for (const rel of [
+  `orcad${exeSuffix}`,
+  `bin/orca-terminal-host${exeSuffix}`,
+  `bin/orca-sidecar${exeSuffix}`
+]) {
+  const filePath = join(outDir, rel)
+  if (existsSync(filePath)) {
+    artifactHash.update(readFileSync(filePath))
   }
-  fullVersion = `${ORCAD_VERSION}+${artifactHash.digest('hex').slice(0, 12)}`
 }
+const fullVersion = `${ORCAD_VERSION}+${artifactHash.digest('hex').slice(0, 12)}`
 writeFileSync(join(outDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`)
 
 console.log(

@@ -35,6 +35,11 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
       () => true,
       () => false
     )
+  const mobileWebManifest = join(directory, ORCAD_MOBILE_WEB_MANIFEST)
+  const mobileWebAssets = async (): Promise<string[] | null> =>
+    (await pathExists(ORCAD_MOBILE_WEB_MANIFEST))
+      ? orcadMobileWebAssetFilenames(await readFile(mobileWebManifest, 'utf8'))
+      : null
   const standaloneBin = (await pathExists('orcad.exe'))
     ? 'orcad.exe'
     : (await pathExists('orcad'))
@@ -58,12 +63,7 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
         target.split('-')[1] ?? '',
         target.endsWith('-musl') ? 'musl' : 'glibc'
       )
-      const filenames = orcadStandaloneArtifactFilenames(
-        target,
-        orcadMobileWebAssetFilenames(
-          await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8')
-        )
-      )
+      const filenames = orcadStandaloneArtifactFilenames(target, await mobileWebAssets())
       if (await pathExists(browser)) {
         filenames.push(browser)
       }
@@ -91,10 +91,7 @@ export async function listOrcadArtifactFilenames(directory: string): Promise<str
     target.split('-')[1] ?? '',
     target.endsWith('-musl') ? 'musl' : 'glibc'
   )
-  const filenames = orcadArtifactFilenames(
-    target,
-    orcadMobileWebAssetFilenames(await readFile(join(directory, ORCAD_MOBILE_WEB_MANIFEST), 'utf8'))
-  )
+  const filenames = orcadArtifactFilenames(target, await mobileWebAssets())
   if (existsSync(join(directory, browser))) {
     filenames.push(browser)
   }

@@ -119,8 +119,8 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
     name.startsWith('out/mobile-web/')
   )
   const common = standalone
-    ? orcadStandaloneTemplateCommonFilenames([])
-    : orcadTemplateCommonFilenames([])
+    ? orcadStandaloneTemplateCommonFilenames(null)
+    : orcadTemplateCommonFilenames(null)
   const commonFiles = [...new Set([...common, ...mobileWebAssets])]
   for (const filename of commonFiles) {
     const expected = manifest.commonSha256[filename]

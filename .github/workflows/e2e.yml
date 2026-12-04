@@ -179,7 +179,7 @@ jobs:
 
       - wait: e2e-cli
 
-      # After the Electron build: it clears out/, and the CLI shares out/main. Specs serve no phone page, so a placeholder fills it.
+      # After the Electron build: it clears out/, and the CLI shares out/main.
       - name: Build orcad
         if: inputs.build_orcad
         env:
@@ -190,7 +190,6 @@ jobs:
             export ORCA_LAYOUT_OWNER=main
             echo "ORCA_LAYOUT_OWNER=$ORCA_LAYOUT_OWNER"
           fi
-          node config/scripts/build/mobile-web-app/write-placeholder-mobile-web-bundle.mjs
           pnpm run build:orcad
           # Artifacts drop file modes; the test job restores these (orcad's Node and helpers).
           find out/orcad out/runtimes -type f -perm -u+x > out/orcad-executables.txt

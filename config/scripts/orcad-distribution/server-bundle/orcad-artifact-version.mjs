@@ -6,7 +6,6 @@ import {
   orcadArtifactFilenames
 } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts'
 import { orcadStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/orcad-distribution/orcad-standalone-artifacts.ts'
-import { readOrcadMobileWebAssetFilenames } from './orcad-mobile-web-bundle.mjs'
 
 /** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
 export function computeOrcadFullVersion(
@@ -15,8 +14,8 @@ export function computeOrcadFullVersion(
 ) {
   const hash = createHash('sha256')
   const filenames = standalone
-    ? orcadStandaloneArtifactFilenames(target, readOrcadMobileWebAssetFilenames(artifactDir))
-    : orcadArtifactFilenames(target, readOrcadMobileWebAssetFilenames(artifactDir))
+    ? orcadStandaloneArtifactFilenames(target, null)
+    : orcadArtifactFilenames(target, null)
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {

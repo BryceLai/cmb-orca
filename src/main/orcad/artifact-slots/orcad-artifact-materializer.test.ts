@@ -101,7 +101,10 @@ function commonContents(filename: string): string {
   return filename === 'orcad.js' ? 'orcad-entry' : filename
 }
 
-function createTemplate(target: NodeRuntimeTarget = TARGET): {
+function createTemplate(
+  target: NodeRuntimeTarget = TARGET,
+  mobileWebAssets: readonly string[] | null = PAGE_ASSETS
+): {
   templateDir: string
   cacheRoot: string
 } {
@@ -110,7 +113,7 @@ function createTemplate(target: NodeRuntimeTarget = TARGET): {
   const templateDir = join(root, 'template')
   const cacheRoot = join(root, 'cache')
   const commonSha256: Record<string, string> = {}
-  for (const filename of orcadTemplateCommonFilenames(PAGE_ASSETS)) {
+  for (const filename of orcadTemplateCommonFilenames(mobileWebAssets)) {
     write(join(templateDir, filename), commonContents(filename))
     commonSha256[filename] = sha256(join(templateDir, filename))
   }
@@ -149,6 +152,14 @@ function rewriteManifest(
 }
 
 describe('assembleOrcadArtifact', () => {
+  it('materializes a desktop template without a phone page', async () => {
+    const { templateDir, cacheRoot } = createTemplate(TARGET, null)
+    const slot = await assembleOrcadArtifact({ target: TARGET, templateDir, cacheRoot })
+
+    expect(readFileSync(join(slot, 'orcad.js'), 'utf8')).toBe('orcad-entry')
+    expect(() => statSync(join(slot, ORCAD_MOBILE_WEB_MANIFEST))).toThrow(/ENOENT/)
+  })
+
   it.skipIf(process.platform === 'win32')(
     'restores executable modes from a template copied without them',
     async () => {

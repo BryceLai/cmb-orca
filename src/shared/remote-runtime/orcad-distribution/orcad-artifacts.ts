@@ -304,9 +304,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   { filename: ORCAD_LINEAR_SDK_ENTRY },
   ...ORCAD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...ORCAD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
-  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
-  // Missing page suppresses mobileWeb.bundle.v1, leaving paired phones without a page.
-  { filename: ORCAD_MOBILE_WEB_MANIFEST }
+  ...ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename }))
 ]
 
 /** Written after the artifacts, so it is never an input to its own hash. */
@@ -346,17 +344,17 @@ export function isSafeOrcadPackagedCommonPath(value: unknown): value is string {
     )
 }
 
-/** Written last by the installer; its absence means a torn install. */
 export const ORCAD_INSTALL_COMPLETE_FILENAME = '.install-complete'
 
-/** Slot files in hash order for <os>-<arch>[-<libc>]; mobileWebAssets comes from the slot’s own page manifest. */
+type LegacyMobileAssets = readonly string[] | null
 export function orcadArtifactFilenames(
   target: string,
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: LegacyMobileAssets
 ): string[] {
   const filenames = ORCAD_ARTIFACTS.filter((artifact) => !artifact.optional).map(
     (artifact) => artifact.filename
   )
+  filenames.push(...(mobileWebAssets ? [ORCAD_MOBILE_WEB_MANIFEST] : []))
   filenames.push(...orcadNodePtyNativeArtifacts(target), orcadRipgrepArtifact(target))
   if (isWindowsTarget(target)) {
     filenames.push(
@@ -367,12 +365,11 @@ export function orcadArtifactFilenames(
   } else {
     filenames.push(ORCAD_PROVIDER_EXEC_FILENAME)
   }
-  filenames.push(...mobileWebAssets)
+  filenames.push(...(mobileWebAssets ?? []))
   return filenames
 }
 
-/** Files shared by every template target; the rest live under `targets/<target>/`. */
-export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
+export function orcadTemplateCommonFilenames(mobileWebAssets: LegacyMobileAssets): string[] {
   const filenames = ORCAD_ARTIFACTS.filter(
     (artifact) =>
       !artifact.optional &&
@@ -380,11 +377,9 @@ export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[])
       artifact.filename !== ORCAD_NODE_RUNTIME_MARKER_FILENAME &&
       artifact.filename !== ORCAD_PARCEL_WATCHER_NATIVE
   ).map((artifact) => artifact.filename)
-  filenames.push(...mobileWebAssets)
-  return filenames
+  return [...filenames, ...(mobileWebAssets ? [ORCAD_MOBILE_WEB_MANIFEST, ...mobileWebAssets] : [])]
 }
 
-/** Files stored under the template's `targets/<target>/`, at their slot-relative paths. */
 export function orcadTemplateTargetFilenames(target: string): string[] {
   const common = new Set(orcadTemplateCommonFilenames([]))
   return orcadArtifactFilenames(target, []).filter((filename) => !common.has(filename))

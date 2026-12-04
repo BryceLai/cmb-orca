@@ -86,21 +86,28 @@ export function orcadStandaloneTargetNativeArtifacts(target: string): string[] {
 /** Standalone Bun slot files in hash order for `<os>-<arch>[-<libc>]`. */
 export function orcadStandaloneArtifactFilenames(
   target: string,
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
   return [
-    ...STANDALONE_COMMON_FILES,
+    ...STANDALONE_COMMON_FILES.filter(
+      (file) => mobileWebAssets !== null || file !== 'out/mobile-web/manifest.json'
+    ),
     '.server-target',
     ...orcadStandaloneTargetNativeArtifacts(target),
-    ...mobileWebAssets
+    ...(mobileWebAssets ?? [])
   ]
 }
 
 /** Files shared by every standalone Bun template target; the rest live under `targets/<target>/`. */
 export function orcadStandaloneTemplateCommonFilenames(
-  mobileWebAssets: readonly string[]
+  mobileWebAssets: readonly string[] | null
 ): string[] {
-  return [...STANDALONE_COMMON_FILES, ...mobileWebAssets]
+  return [
+    ...STANDALONE_COMMON_FILES.filter(
+      (file) => mobileWebAssets !== null || file !== 'out/mobile-web/manifest.json'
+    ),
+    ...(mobileWebAssets ?? [])
+  ]
 }
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */

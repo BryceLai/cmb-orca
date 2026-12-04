@@ -27,7 +27,6 @@ const REQUIRED_FILES = [
   // Release builds project only the manifest; packaged apps serve the web client from renderer/.
   'renderer/.orca-web-client-files.json',
   'renderer/web-index.html',
-  'mobile-web/manifest.json',
   'package.json'
 ]
 const NATIVE_FILE = /\.(?:node|exe|dll|dylib|so(?:\.\d+)*|a)$/i

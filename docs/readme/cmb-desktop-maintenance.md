@@ -2,6 +2,8 @@
 
 内网桌面版从 Orca [v1.4.290](https://github.com/stablyai/orca/releases/tag/v1.4.290) 开始维护。上游标签指向 `5c2e28d1e17ae3f61c89ba78c667e685485e3dab`，本仓库的 `codex/base-v1.4.290` 保存这份原始基线。
 
+本分支已移除 iOS、Android 和 mobile Web 的构建与分发路径。桌面及远程 Server 的新制品无需准备移动端工作区或 Web 构建资产。
+
 ## 分支与配置
 
 | 分支                | 用途                                                             |
@@ -79,9 +81,9 @@ git merge --no-ff "$expected_commit"
 | macOS         | `pnpm build:mac`       | Xcode/Swift。默认打包覆盖 x64 和 arm64，先准备两个架构的包。                                                |
 | Linux         | `pnpm build:linux`     | C/C++ 工具链、Python 3、Electron 系统库及构建 Wayland 剪贴板助手用的 Docker。按发行版准备打包工具和运行库。 |
 
-1. **预热目标构建环境。** 在可联网或拥有内网镜像的同平台构建机上，用发布提交的根锁文件执行 `pnpm install --frozen-lockfile`。目标命令跨架构时，按开发文档使用 `pnpm install:release`。再执行 `pnpm -C mobile install --frozen-lockfile`，因为桌面打包会构建并校验 mobile Web 静态资源。这一步只用 Web 构建依赖。
+1. **预热目标构建环境。** 在可联网或拥有内网镜像的同平台构建机上，用发布提交的根锁文件执行 `pnpm install --frozen-lockfile`。目标命令跨架构时，按开发文档使用 `pnpm install:release`。桌面分支只安装根工作区。
 2. **收集实际构建资产。** 在预热环境执行目标打包命令，确保已准备 pnpm store、Electron 和 electron-builder 缓存、平台原生二进制、打包工具、所需 Docker 镜像，以及实际会下载的其他资产。记录当时的缓存和镜像版本。手机 App、手机签名和原生移动 SDK 可省。
-3. **在受限网络重跑。** 将上述资产导入同平台的干净构建环境。普通安装用 `pnpm install --offline --frozen-lockfile`，跨架构安装用 `pnpm install --offline --frozen-lockfile --cpu=current,x64,arm64`，mobile 工作区用 `pnpm -C mobile install --offline --frozen-lockfile`。随后执行目标打包命令。`--offline` 约束 pnpm 取包，生命周期脚本和打包器仍可能访问网络，需在断公网或仅允许内网制品源的环境验证完整构建。遇到缺项时补齐对应平台的缓存或镜像，再从干净环境重跑。
+3. **在受限网络重跑。** 将上述资产导入同平台的干净构建环境。普通安装用 `pnpm install --offline --frozen-lockfile`，跨架构安装用 `pnpm install --offline --frozen-lockfile --cpu=current,x64,arm64`。随后执行目标打包命令。`--offline` 约束 pnpm 取包，生命周期脚本和打包器仍可能访问网络，需在断公网或仅允许内网制品源的环境验证完整构建。遇到缺项时补齐对应平台的缓存或镜像，再从干净环境重跑。
 4. **签名、验收、发包。** 从 `dist/` 取对应平台的产物，按内网分发规则完成签名后生成 SHA-256。在目标机器验收安装、启动、内网 Git、Agent / 内网模型和终端，在干净用户目录测试首次安装，再用有数据的测试配置验证升级。保留上一版签名安装包和安装前的数据备份，回退时先确认旧版本能读取当前配置，必要时恢复对应备份。
 
 在 PowerShell 可用 `Get-FileHash -Algorithm SHA256 <安装包>` 校验摘要，macOS 可用 `shasum -a 256 <安装包>`，Linux 可用 `sha256sum <安装包>`。官方发布工作流使用上游账号及发布资源。内网签名、更新源和制品发布由内网渠道负责。
@@ -94,12 +96,12 @@ git merge --no-ff "$expected_commit"
 
 | 缓存或预装项                                                                                  | 用途                                                                                                                     |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| pnpm store 和已装好的固定版本 pnpm                                                            | 还原根工作区和 mobile Web 工作区，保留补丁与安装脚本所需依赖。                                                           |
+| pnpm store 和已装好的固定版本 pnpm                                                            | 还原根工作区，保留补丁与安装脚本所需依赖。                                                                               |
 | Cargo registry（索引和 crate 内容）和 MSVC Rust 工具链                                        | 构建 CLI launcher、Agent hook 及随包编译的原生辅助程序。                                                                 |
 | Electron Windows x64 ZIP、Electron 下载缓存、Node/Electron 头文件及 electron-builder 下载缓存 | 将已校验的 Electron ZIP 显式交给打包器。原生编译还用到与 Node/Electron 版本匹配的头文件，Windows 还需对应的 `node.lib`。 |
 | Windows SDK、Python、Git 和已缓存的编译器/打包二进制                                          | 支持原生模块安装与打包。缓存放在构建账户能访问的位置，记录预热时的目录和实际版本。                                       |
 
-在联网预热时将与当前 `electron` 包版本对应的官方 `electron-v<版本>-win32-x64.zip` 放入构建资产目录，并将 `CMB_BUILD_ASSETS` 指向该目录。保存运行时安装用的 Electron 下载缓存和显式交给打包器的 ZIP。预热和离线轮可用相同的 `ELECTRON_CACHE` 和 `ELECTRON_BUILDER_CACHE` 路径；在其他机器上恢复缓存时，用目标构建账户可访问的目录。随后从待交付提交执行以下步骤。离线验证用相同提交的新工作树，保留上表的共享缓存和工具链，在内网镜像或阻断构建进程公网访问后重跑。离线轮把头两条安装命令加上 `--offline`，并设置 `$env:CARGO_NET_OFFLINE = 'true'` 和 `$env:npm_config_offline = 'true'`。如果缺缓存，记录失败的命令、找不到的资产及其版本，补齐后再次从新工作树验证。
+在联网预热时将与当前 `electron` 包版本对应的官方 `electron-v<版本>-win32-x64.zip` 放入构建资产目录，并将 `CMB_BUILD_ASSETS` 指向该目录。保存运行时安装用的 Electron 下载缓存和显式交给打包器的 ZIP。预热和离线轮可用相同的 `ELECTRON_CACHE` 和 `ELECTRON_BUILDER_CACHE` 路径；在其他机器上恢复缓存时，用目标构建账户可访问的目录。随后从待交付提交执行以下步骤。离线验证用相同提交的新工作树，保留上表的共享缓存和工具链，在内网镜像或阻断构建进程公网访问后重跑。离线轮给安装命令加上 `--offline`，并设置 `$env:CARGO_NET_OFFLINE = 'true'` 和 `$env:npm_config_offline = 'true'`。如果缺缓存，记录失败的命令、找不到的资产及其版本，补齐后再次从新工作树验证。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -111,7 +113,6 @@ $env:TrackFileAccess = 'false'
 $env:NODE_OPTIONS = '--max-old-space-size=4096'
 
 pnpm install --frozen-lockfile
-pnpm -C mobile install --frozen-lockfile
 
 $electronVersion = node -p "require('./package.json').devDependencies.electron"
 $archive = "electron-v$electronVersion-win32-x64.zip"
@@ -131,7 +132,7 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 
 上述命令适用于构建验证包。正式内网发布按企业规则签署解压目录中的指定可执行文件和组件，再压缩并计算最终 ZIP 的 SHA-256。目标机仍需验证从 ZIP 解压启动、终端、内网 Git 和所选 Agent。启用强制签名或应用白名单的内网机器使用企业认可的签名与分发渠道。
 
-#### v1.4.290 首轮构建记录
+#### v1.4.290 裁剪前的构建记录
 
 - 构建源为 `cmb/main` 的 `2bc6d3065cd41bc7c422a0c324db30f8accbeb00`，运行于 GitHub Actions 的 `windows-2022` x64。首轮使用 Node 24.22.3、pnpm 12.18.0、Python 3.12.10、Visual Studio 2022 17.14 和 Rust 1.100.1。预热日志显示 Node 头文件和 `win-x64/node.lib` 写入了 node-gyp 缓存。[构建记录](https://github.com/BryceLai/cmb-orca/actions/runs/47379379968)
 - 联网预热轮已产出目录式 ZIP，大小 278,693,599 字节。下载后通过 ZIP 完整性校验，`Orca.exe`、CLI 和 Agent hook 均为 AMD64。联机版 ZIP 的 SHA-256 为 `9b38c2e2e0d3f0050b7744fe96ac2ab39140cbcd468ab0ff560af1666eb8a4e1`。

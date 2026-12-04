@@ -2,12 +2,11 @@ import { join } from 'node:path'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { OrcadRelay } from '../orcad-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../shared/workspace-layout/layout-owner-switch'
-import { installOrcadRelayAndAccount } from '../orcad-orca-account'
+import { installOrcadOrcaAccount } from '../orcad-orca-account'
 
 /** Wires store-backed runtime services that orcad owns once the runtime is constructed. */
 export async function attachOrcadRuntimeServices(args: {
@@ -15,7 +14,7 @@ export async function attachOrcadRuntimeServices(args: {
   store: Store
   registerCleanup: (cleanup: BackendServiceCleanup) => void
   attachAccounts: () => void
-}): Promise<OrcadRelay> {
+}): Promise<void> {
   const { runtime, store, registerCleanup } = args
   // Agent detection answers RPC before release reclaim, and must count Orca's copies then too.
   const { provideManagedAgentDetection } =
@@ -41,7 +40,7 @@ export async function attachOrcadRuntimeServices(args: {
   installHostPRCache(store, runtime)
   const { installOrcadEmulatorBridge } = await import('./orcad-emulator-bridge')
   installOrcadEmulatorBridge(runtime, registerCleanup)
-  const relay = await installOrcadRelayAndAccount(runtime, registerCleanup)
+  installOrcadOrcaAccount(runtime, registerCleanup)
   const { BotShareClient } = await import('../../bots/sharing/bot-share-client')
   const { skillPackageDownloadOrigins } =
     await import('../../skills/runtime-transfer/skill-client-mediated-transfer')
@@ -56,7 +55,6 @@ export async function attachOrcadRuntimeServices(args: {
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
   registerCleanup(installGoogleSetupHostWatch(runtime))
-  return relay
 }
 
 /** Starts session search plus the rule and speech services paired clients read through this host. */

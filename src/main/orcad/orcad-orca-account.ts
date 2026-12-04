@@ -6,24 +6,12 @@ import { installOrcaServerSignIn, OrcaServerSignIn } from '../orca-profiles/orca
 import { GoogleConnect, installGoogleConnect } from '../google/google-connect'
 import type { BotController } from '../bots/bot-controller'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
-import type { OrcadRelay } from './orcad-relay'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 import { orcadServedProfileId } from './orcad-served-profile'
 import type * as OrcadConnector from './orcad-connector'
 import { scheduleTeamPolicyRefresh } from '../orca-profiles/cloud-auth/team-policy-refresh'
 
-/** The daemon's relay host and its Orca account, which signs the relay in and out. */
-export async function installOrcadRelayAndAccount(
-  runtime: Parameters<typeof installOrcadOrcaAccount>[0],
-  registerCleanup: (cleanup: BackendServiceCleanup) => void
-): Promise<OrcadRelay> {
-  const { createOrcadRelay } = await import('./orcad-relay')
-  const relay = createOrcadRelay(registerCleanup)
-  installOrcadOrcaAccount(runtime, relay, registerCleanup)
-  return relay
-}
-
-/** The daemon's connector host, loaded on first use like its relay. */
+/** The daemon's connector host, loaded on first use. */
 export async function installOrcadConnectorHost(
   ...args: Parameters<typeof OrcadConnector.installOrcadConnector>
 ): Promise<ReturnType<typeof OrcadConnector.installOrcadConnector>> {
@@ -41,7 +29,6 @@ export function installOrcadOrcaAccount(
       'accountChanged' | 'signOutStarted' | 'signOutFinished' | 'signedIn'
     > | null
   },
-  relay: Pick<OrcadRelay, 'accountChanged' | 'signOutStarted'>,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
   /** The profile orcad serves, chosen at startup. */
   profileId = orcadServedProfileId()
@@ -59,15 +46,13 @@ export function installOrcadOrcaAccount(
       bots: () => runtime.bots,
       profileId: () => profileId
     }),
-    // A sign-out or switch on this server stops its relay and connector at once, as on the desktop.
+    // A sign-out or switch on this server stops its connector at once.
     hooks: {
       onAuthMutation: () => {
-        relay.accountChanged()
         runtime.getConnectorCloud()?.accountChanged()
       },
       onSignedIn: () => runtime.getConnectorCloud()?.signedIn(),
       onBeforeSignOut: () => {
-        relay.signOutStarted()
         runtime.getConnectorCloud()?.signOutStarted()
       },
       onAfterSignOut: () => runtime.getConnectorCloud()?.signOutFinished()

@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { BookOpen, Check, CircleUserRound, Files, Info, Smartphone } from 'lucide-react'
+import { BookOpen, Check, CircleUserRound, Files, Info } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useOrcaProfileAuthStatusRefresh } from '@/components/orca-profiles/use-orca-profile-auth-status-refresh'
-import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -40,7 +39,7 @@ export function accountStatusCopy(
   if (state === 'local') {
     return t(
       'auto.components.settings.orcaAccount.signedOut',
-      'Sign in to extend Orca with cloud features, including Artifacts and Orca Relay.'
+      'Sign in to share artifacts and skills.'
     )
   }
   return t('auto.components.settings.orcaAccount.checking', 'Checking account status…')
@@ -49,16 +48,14 @@ export function accountStatusCopy(
 function AccountBenefit({
   icon: Icon,
   title,
-  description,
-  className
+  description
 }: {
   icon: typeof Files
   title: string
   description: string
-  className?: string
 }): React.JSX.Element {
   return (
-    <div className={cn('flex items-start gap-3', className)}>
+    <div className="flex items-start gap-3">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="space-y-1">
         <p className="text-sm font-medium">{title}</p>
@@ -234,37 +231,27 @@ export function OrcaAccountSettingsPane(): React.JSX.Element {
           <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
             {t('auto.components.settings.orcaAccount.benefitsTitle', 'Included with your account')}
           </p>
-          <div className="space-y-5">
-            <div className="grid gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border/60">
+          <div className="grid gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-border/60">
+            <div className="md:pr-6">
               <AccountBenefit
                 icon={Files}
-                className="md:pr-6"
                 title={t('auto.components.settings.orcaAccount.artifactsTitle', 'Artifact sharing')}
                 description={t(
                   'auto.components.settings.orcaAccount.artifactsDescription',
                   'Publish HTML and Markdown files, then manage every shared link from Orca.'
                 )}
               />
+            </div>
+            <div className="md:pl-6">
               <AccountBenefit
-                icon={Smartphone}
-                className="md:pl-6"
-                title={t('auto.components.settings.orcaAccount.relayTitle', 'Orca Relay')}
+                icon={BookOpen}
+                title={t('auto.components.settings.orcaAccount.skillsTitle', 'Skill sharing')}
                 description={t(
-                  'auto.components.settings.orcaAccount.relayDescription',
-                  'Connect Orca Mobile to this desktop across cellular or any Wi-Fi.'
+                  'auto.components.settings.orcaAccount.skillsDescription',
+                  'Share one skill or a whole set behind an unlisted link, and install them on any machine you use.'
                 )}
               />
             </div>
-            {/* Put the third benefit below at full width so it cannot squeeze the existing pair. */}
-            <AccountBenefit
-              icon={BookOpen}
-              className="border-t border-border/60 pt-5"
-              title={t('auto.components.settings.orcaAccount.skillsTitle', 'Skill sharing')}
-              description={t(
-                'auto.components.settings.orcaAccount.skillsDescription',
-                'Share one skill or a whole set behind an unlisted link, and install them on any machine you use.'
-              )}
-            />
           </div>
         </div>
       </div>

@@ -9,7 +9,6 @@ import type { OrcaAccountService } from '../orca-profiles/orca-account-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
-import type { RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
 import type { AutomationService } from '../automations/automation-service'
@@ -21,8 +20,6 @@ import type { PluginUpdateReviewNotices } from '../plugins/catalog/plugin-update
 import type { PluginMarketplaceService } from '../plugins/catalog/plugin-marketplace-service'
 import type { PluginMarketplaceInstaller } from '../plugins/catalog/plugin-marketplace-installer'
 import type { KeybindingService } from '../keybindings/keybinding-service'
-import type { DesktopPairingNotification } from '../../shared/remote-runtime/pairing/desktop-pairing-notification'
-import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import type { EmulatorBridge } from '../emulator/emulator-bridge'
 import type { createCodexSessionMigrationScheduler } from '../codex/history/backfill/codex-session-migration-scheduler'
 import type { Store } from '../persistence/loading-store/store'
@@ -48,11 +45,7 @@ export class DesktopCore {
   runtimeRpc: OrcaRuntimeRpcServer | null = null
   installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()
-  relayHost: RelayHost | null = null
   desktopPushService: DesktopPushService | null = null
-  desktopRelayStatus: MobileRelayStatusDetail = { status: 'offline' }
-  pendingUnpairedDeviceAuthFailure = false
-  pendingDesktopPairingNotifications: DesktopPairingNotification[] = []
   starNag: StarNagService | null = null
   uninstallRepoMaintenanceIdleGate: (() => Promise<void>) | null = null
   uninstallHookStatusRepublish: (() => void) | null = null

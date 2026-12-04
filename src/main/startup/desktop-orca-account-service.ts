@@ -17,16 +17,12 @@ export function createDesktopOrcaAccountService(
     }),
     hooks: {
       onAuthMutation: () => {
-        // An auth change retries relay installation after launch-time failure.
-        state.core.relayHost?.accountChanged()
         mainProcessConnectorCloud()?.accountChanged()
         redeclarePairedDesktopAccounts()
         broadcastOrcaProfileAuthStatusChanged()
       },
       onSignedIn: () => mainProcessConnectorCloud()?.signedIn(),
-      // Only sign-out fences paired phones; reasonless quit/relaunch must not look like logout.
       onBeforeSignOut: () => {
-        state.core.relayHost?.signOutStarted()
         mainProcessConnectorCloud()?.signOutStarted()
       },
       onAfterSignOut: () => {

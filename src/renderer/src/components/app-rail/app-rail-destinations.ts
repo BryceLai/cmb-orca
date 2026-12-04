@@ -3,7 +3,6 @@ import { useAppStore } from '@/store/index'
 import {
   shouldShowArtifactsButton,
   shouldShowAutomationsButton,
-  shouldShowMobileButton,
   shouldShowSkillsButton
 } from '@/components/sidebar/chrome/SidebarNav'
 import { navigateFromRail } from './app-rail-navigation'
@@ -21,8 +20,7 @@ const DESTINATION_VISIBLE: Record<
   automations: shouldShowAutomationsButton,
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
-  plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
+  plugins: shouldShowPluginsRailPage
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
@@ -33,14 +31,12 @@ const DESTINATION_SETTING: Record<
   | 'showArtifactsButton'
   | 'showSkillsButton'
   | 'showPluginsButton'
-  | 'showMobileButton'
 > = {
   tasks: 'showTasksButton',
   automations: 'showAutomationsButton',
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
-  plugins: 'showPluginsButton',
-  mobile: 'showMobileButton'
+  plugins: 'showPluginsButton'
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
@@ -53,8 +49,7 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   automations: (state) => state.openAutomationsPage(),
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
-  plugins: (state) => state.openPluginsPage(),
-  mobile: (state) => state.openMobilePage()
+  plugins: (state) => state.openPluginsPage()
 }
 
 function isRailDestinationId(value: string): value is AppRailDestinationId {

@@ -2,7 +2,7 @@
 
 内网桌面版从 Orca [v1.4.290](https://github.com/stablyai/orca/releases/tag/v1.4.290) 开始维护。上游标签指向 `5c2e28d1e17ae3f61c89ba78c667e685485e3dab`，本仓库的 `codex/base-v1.4.290` 保存这份原始基线。
 
-本分支只交付内网桌面应用。iOS、Android、mobile Web 和独立 Remote Orca Server 已退出分发。桌面移除了手机配对、远程 Server 和 SSH 主机入口，也不会重新连接旧配置中的外部主机。旧配对和 SSH 主机记录保存在原用户数据里。
+本分支只交付内网桌面应用。iOS、Android、mobile Web 和独立 Remote Orca Server 已退出分发。桌面移除了 Orca Relay、手机配对、远程 Server 和 SSH 主机入口，也不会重新连接旧配置中的外部主机。旧配对和 SSH 主机记录保存在原用户数据里。
 
 桌面保留本地项目、终端、Agent、MCP，以及它们调用的本机 CLI。Git 仍可通过系统 Git 使用公司的 SSH 仓库地址。Windows 本机 WSL 继续复用 Orca 的 Linux 运行时模板，桌面离线构建仍需按平台步骤准备该模板。依赖远程主机或应用内 SSH 的工作区需先迁回本机才能在这个版本里运行。
 

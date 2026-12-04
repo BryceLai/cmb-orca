@@ -6,10 +6,7 @@ import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import {
-  describeOrcadBindExposure,
-  resolveOrcadBindHost
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { ORCAD_LOOPBACK_BIND_HOST } from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import {
   startOrcadAgentSessionRecordStoreOpen,
   stopOrcadStructuredAgentSessions
@@ -102,7 +99,6 @@ export async function activateBackendRuntime(
   registerCleanup(profileShutdown.finalize)
   registerCleanup(stopOrcadStructuredAgentSessions)
   registerCleanup(() => disposeWatcherProcessAndWait())
-  const { startOrcadDesktopPushService } = await import('../orcad/host-runtime/orcad-desktop-push')
 
   const runtimeUserDataPath = getAppEnvironment().getPath('userData')
   const { startEventLoopDelayProbe } = await import('../diagnostics/event-loop-delay-probe')
@@ -216,7 +212,7 @@ export async function activateBackendRuntime(
   profileShutdown.paneGrids = runtime
   profileShutdown.paintLedger = runtime
   runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
-  const relay = await attachOrcadRuntimeServices({
+  await attachOrcadRuntimeServices({
     runtime,
     store: profileStore,
     registerCleanup,
@@ -274,8 +270,12 @@ export async function activateBackendRuntime(
 
   const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
 
-  const bindHost = resolveOrcadBindHost(options.bind)
-  const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, options, bindHost)
+  const rpc = createOrcadRuntimeRpcServer(
+    runtime,
+    runtimeUserDataPath,
+    options,
+    ORCAD_LOOPBACK_BIND_HOST
+  )
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
@@ -312,9 +312,6 @@ export async function activateBackendRuntime(
     })
   startOrcadSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
-  relay.start(rpc)
-  startOrcadDesktopPushService(runtime, rpc)
-  console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
   const readiness = await buildOrcadServeReadiness({
     options,

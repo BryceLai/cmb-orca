@@ -1,5 +1,27 @@
+import { classifyRuntimeEnvironmentHost } from '../host-catalog/runtime-environment-host-kind'
+import {
+  getPreferredPairingOffer,
+  type KnownRuntimeEnvironment
+} from '../host-catalog/runtime-environments'
+import { RuntimeEnvironmentStoreError } from './runtime-environment-store-records'
 import type * as core from './runtime-environment-store-operations'
 import { submitEnvironmentStoreCommand } from './runtime-environment-store-worker-client'
+
+let localWslOnly = false
+
+export function restrictEnvironmentStoreToLocalWsl(): void {
+  localWslOnly = true
+}
+
+function requireLocalWsl(environment: KnownRuntimeEnvironment): KnownRuntimeEnvironment {
+  if (localWslOnly && classifyRuntimeEnvironmentHost(environment).kind !== 'wsl') {
+    throw new RuntimeEnvironmentStoreError(
+      'invalid_argument',
+      'Remote Orca Server is unavailable in CMB Desktop.'
+    )
+  }
+  return environment
+}
 
 export async function listEnvironments(
   ...args: Parameters<typeof core.listEnvironments>
@@ -8,7 +30,11 @@ export async function listEnvironments(
   if (reply.operation !== 'listEnvironments') {
     throw new Error('Unexpected environment store response')
   }
-  return reply.value
+  return localWslOnly
+    ? reply.value.filter(
+        (environment) => classifyRuntimeEnvironmentHost(environment).kind === 'wsl'
+      )
+    : reply.value
 }
 
 export async function addEnvironmentFromPairingCode(
@@ -91,12 +117,15 @@ export async function resolveEnvironment(
   if (reply.operation !== 'resolveEnvironment') {
     throw new Error('Unexpected environment store response')
   }
-  return reply.value
+  return requireLocalWsl(reply.value)
 }
 
 export async function resolveEnvironmentPairingOffer(
   ...args: Parameters<typeof core.resolveEnvironmentPairingOffer>
 ): Promise<ReturnType<typeof core.resolveEnvironmentPairingOffer>> {
+  if (localWslOnly) {
+    return getPreferredPairingOffer(await resolveEnvironment(...args))
+  }
   const reply = await submitEnvironmentStoreCommand({
     operation: 'resolveEnvironmentPairingOffer',
     args

@@ -79,7 +79,7 @@ export function openManageProjectsSettings(repoId?: string | null): void {
 
 export function openManageHostsSettings(): void {
   const state = useAppStore.getState()
-  state.openSettingsTarget({ pane: 'servers', repoId: null })
+  state.openSettingsTarget({ pane: 'experimental', repoId: null, sectionId: 'wsl-hosts' })
   state.openSettingsPage()
   state.closeModal()
 }

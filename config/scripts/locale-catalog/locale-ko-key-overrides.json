@@ -2000,9 +2000,6 @@
   "auto.components.settings.Settings.b79b5b31e9": {
     "ko": "셸, 렌더러, 세션, 터미널 동작."
   },
-  "auto.components.settings.Settings.c2ee313198": {
-    "ko": "SSH를 통해 기존 머신의 파일, 터미널, Git, 워크스페이스를 사용합니다."
-  },
   "auto.components.settings.SettingsFormControls.search_terminal_themes": {
     "ko": "터미널 테마 검색"
   },
@@ -3986,9 +3983,6 @@
   "auto.hooks.useComposerState.3db83fc58a": {
     "ko": "이 호스트에 첨부 파일에 사용할 수 있는 프로젝트 경로가 없습니다."
   },
-  "auto.hooks.useSettingsNavigationMetadata.31e57d1c70": {
-    "ko": "SSH를 통해 기존 머신의 파일, 터미널, Git, 워크스페이스를 사용합니다."
-  },
   "auto.hooks.useSettingsNavigationMetadata.3d65d3f1b9": {
     "ko": "Orca 및 코딩 에이전트의 모바일 에뮬레이터 지원을 구성합니다."
   },
@@ -5344,9 +5338,6 @@
   },
   "auto.components.settings.MobilePane.5e2c7a1f84": {
     "ko": "휴대폰에서 터미널을 사용하는 동안 Orca는 휴대폰 화면에 맞게 터미널을 축소합니다. 앱을 닫거나 다른 앱으로 전환할 때, 휴대폰 화면 크기를 유지할지(대화형 CLI 도구의 레이아웃 재배치 방지) 아니면 데스크톱 크기로 다시 조정할지 제어합니다. 배너에서 언제든지 '복원' 또는 '모두 복원'을 사용해 수동으로 크기를 조정할 수 있습니다."
-  },
-  "auto.components.settings.Settings.c6c01ac209": {
-    "ko": "휴대폰에서 터미널과 에이전트를 제어하세요."
   },
   "auto.components.settings.MobileRelayBetaNotice.notice": {
     "ko": "Orca Relay는 베타 버전입니다."

@@ -151,8 +151,6 @@ function ComposerRunOnUbuntuFrame({
         selectedRepoExecutionHostId="runtime:wsl-ubuntu"
         handleProjectHostSetupChange={() => {}}
         ephemeralVmRecipes={[]}
-        handleAddSshHost={() => {}}
-        handleAddRemoteServer={() => {}}
         handleConnectRunTargetHost={async () => {}}
         handleSetLocation={() => {}}
         onConnectSelectedRepo={async () => {}}

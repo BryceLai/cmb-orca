@@ -1,5 +1,4 @@
-// Drive built Electron/orcad server through public pairing/RPC, create terminal and require real command output, then shutdown; --browser also checks provider actions.
-// Boot/port/host.platform can pass with dead PTYs when renderer fallback times out; both targets must satisfy the same end-to-end contract.
+// Boot the WSL runtime and verify that its local CLI can create a worktree and use a terminal.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -15,14 +14,11 @@ import { packagedNodeRuntimePath } from '../../orcad-distribution/prebuilds/buil
 import { currentTarget } from '../../orcad-distribution/prebuilds/server-build-target.mjs'
 
 const projectDir = resolve(import.meta.dirname, '../../../..')
-const serveEntry = join(projectDir, 'out', 'main', 'index.js')
 const ORCAD_DIR = join(projectDir, 'out', 'orcad')
 const ORCAD_ENTRY = join(ORCAD_DIR, ORCAD_SERVER_ENTRY_FILENAME)
 const READY_TIMEOUT_MS = 120_000
 const OUTPUT_TIMEOUT_MS = 30_000
 const SHUTDOWN_TIMEOUT_MS = 15_000
-// Offset the port when a developer's own `orca serve` is already using it.
-const PORT = 6800 + Math.floor(Number(process.env.ORCA_SMOKE_PORT_OFFSET ?? '0'))
 
 function log(message) {
   process.stdout.write(`[serve-terminal-smoke] ${message}\n`)
@@ -33,36 +29,21 @@ function fail(message) {
   process.exitCode = 1
 }
 
-// Use packaged Node/CLI for orcad and checkout desktop CLI for Electron.
-export function resolveCli(target, root = projectDir) {
-  if (target === 'orcad') {
-    const directory = join(root, 'out', 'orcad')
-    const built = join(directory, ORCAD_CLI_ENTRY_FILENAME)
-    if (!existsSync(built)) {
-      throw new Error(`Missing packaged Orcad CLI at ${built}; run pnpm build:orcad`)
-    }
-    return {
-      command: packagedNodeRuntimePath(directory, currentTarget()),
-      prefix: [built]
-    }
+function resolveCli() {
+  return {
+    command: packagedNodeRuntimePath(ORCAD_DIR, currentTarget()),
+    entry: join(ORCAD_DIR, ORCAD_CLI_ENTRY_FILENAME)
   }
-  const built = join(root, 'out', 'cli', 'index.js')
-  return existsSync(built)
-    ? { command: process.execPath, prefix: [built] }
-    : { command: 'orca', prefix: [] }
 }
 
-function orca(pairingCode, args) {
-  const cli = resolveCli(smokeTarget())
-  const result = spawnSync(
-    cli.command,
-    [...cli.prefix, ...args, '--pairing-code', pairingCode, '--json'],
-    {
-      encoding: 'utf8',
-      // Keep argv shell-free so pairing code is not re-split by a command interpreter.
-      shell: false
-    }
-  )
+function orca(userDataDir, args) {
+  const cli = resolveCli()
+  const result = spawnSync(cli.command, [cli.entry, ...args, '--environment', 'local', '--json'], {
+    encoding: 'utf8',
+    env: { ...process.env, ORCA_USER_DATA_PATH: userDataDir },
+    // Keep command text intact across shells.
+    shell: false
+  })
   if (result.error) {
     throw new Error(`orca ${args[0]} failed to spawn: ${result.error.message}`)
   }
@@ -129,22 +110,10 @@ function waitForReady(child) {
   })
 }
 
-function pairingCodeFrom(payload) {
-  const url = payload?.pairing?.url
-  if (!url) {
-    throw new Error('ready payload carried no pairing offer')
-  }
-  const code = new URL(url).searchParams.get('code')
-  if (!code) {
-    throw new Error(`pairing url had no code: ${url}`)
-  }
-  return code
-}
-
-async function waitForNonce(pairingCode, terminalHandle, nonce) {
+async function waitForNonce(userDataDir, terminalHandle, nonce) {
   const deadline = Date.now() + OUTPUT_TIMEOUT_MS
   while (Date.now() < deadline) {
-    const read = orca(pairingCode, ['terminal', 'read', '--terminal', terminalHandle])
+    const read = orca(userDataDir, ['terminal', 'read', '--terminal', terminalHandle])
     const tail = (read?.terminal?.tail ?? []).map((entry) => String(entry)).join('\n')
     if (tail.includes(nonce)) {
       return true
@@ -152,47 +121,6 @@ async function waitForNonce(pairingCode, terminalHandle, nonce) {
     await new Promise((r) => setTimeout(r, 1_000))
   }
   return false
-}
-
-// Share pairing/list/create/round-trip assertions across Electron and Node targets so acceptance cannot drift.
-function smokeTarget() {
-  // Use CLI flag for package-script portability; inline FOO=bar env syntax fails on Windows.
-  const flagIndex = process.argv.indexOf('--target')
-  return flagIndex !== -1
-    ? process.argv[flagIndex + 1]
-    : (process.env.ORCA_SMOKE_TARGET ?? 'electron')
-}
-
-function resolveLaunch(userDataDir) {
-  const target = smokeTarget()
-  if (target === 'orcad') {
-    return {
-      label: `orcad (${ORCAD_ENTRY})`,
-      command: packagedNodeRuntimePath(ORCAD_DIR, currentTarget()),
-      args: [ORCAD_ENTRY, '--port', String(PORT), '--json'],
-      env: { ORCA_USER_DATA: userDataDir }
-    }
-  }
-  if (target !== 'electron') {
-    throw new Error(
-      `--target (or ORCA_SMOKE_TARGET) must be 'electron' or 'orcad', got '${target}'`
-    )
-  }
-  const serveArgs = [
-    serveEntry,
-    '--serve',
-    '--serve-port',
-    String(PORT),
-    '--serve-json',
-    `--user-data-dir=${userDataDir}`
-  ]
-  const override = process.env.ORCA_SMOKE_ELECTRON
-  return {
-    label: `electron (${serveEntry})`,
-    command: override ?? 'npx',
-    args: override ? serveArgs : ['electron', ...serveArgs],
-    env: { ORCA_DEV_USER_DATA_PATH: userDataDir }
-  }
 }
 
 function seedGitRepo() {
@@ -214,35 +142,35 @@ function seedGitRepo() {
 
 async function main() {
   const userDataDir = mkdtempSync(join(tmpdir(), 'orca-serve-smoke-'))
-  const launch = resolveLaunch(userDataDir)
-  log(`booting ${launch.label} on port ${PORT} with userData ${userDataDir}`)
+  const cli = resolveCli()
+  if (!existsSync(cli.entry)) {
+    throw new Error(`Missing packaged Orcad CLI at ${cli.entry}; run pnpm build:orcad`)
+  }
+  log(`booting local runtime ${ORCAD_ENTRY}`)
 
   // Track real-root worktree separately from temp profile or finally leaks it.
   let seeded = null
-  let pairing = null
 
-  const child = spawn(launch.command, launch.args, {
+  const child = spawn(cli.command, [ORCAD_ENTRY, '--json', '--port', '0', '--no-pairing'], {
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ...launch.env }
+    env: { ...process.env, ORCA_USER_DATA: userDataDir }
   })
 
   try {
-    const ready = await waitForReady(child)
-    log(`ready: ${ready.advertisedEndpoint}`)
-    const pairingCode = pairingCodeFrom(ready)
-    pairing = pairingCode
+    await waitForReady(child)
+    log('local runtime ready')
 
     // Seed hermetic repo for clean CI and exercise repo.add/worktree.create instead of relying on existing registration.
     const repoPath = seedGitRepo()
     seeded = { repoPath }
     log(`seeded repo at ${repoPath}`)
-    const repo = orca(pairingCode, ['repo', 'add', '--path', repoPath])?.repo
+    const repo = orca(userDataDir, ['repo', 'add', '--path', repoPath])?.repo
     if (!repo?.id) {
       throw new Error('repo.add returned no repo id')
     }
 
     const worktreeName = `smoke-${randomBytes(4).toString('hex')}`
-    const created = orca(pairingCode, [
+    const created = orca(userDataDir, [
       'worktree',
       'create',
       '--repo',
@@ -259,13 +187,13 @@ async function main() {
     log(`created worktree ${created.id}`)
 
     // Use show to verify this persisted worktree: capped list may omit it in shared dev profile.
-    const shown = orca(pairingCode, ['worktree', 'show', '--worktree', created.id])?.worktree
+    const shown = orca(userDataDir, ['worktree', 'show', '--worktree', created.id])?.worktree
     if (shown?.id !== created.id) {
       throw new Error('worktree.create succeeded but worktree.show cannot resolve it')
     }
     log(`server resolves ${shown.id}`)
     if (process.argv.includes('--browser')) {
-      const status = orca(pairingCode, ['status'])
+      const status = orca(userDataDir, ['status'])
       if (!status?.runtime?.capabilities?.includes('browser.headless.v1')) {
         throw new Error(
           `status omitted browser.headless.v1: ${JSON.stringify(status?.runtime?.capabilities)}`
@@ -276,7 +204,7 @@ async function main() {
         fixturePath,
         '<!doctype html><title>Orcad Browser Smoke</title><main>browser-ready</main>'
       )
-      const browserPageId = orca(pairingCode, [
+      const browserPageId = orca(userDataDir, [
         'tab',
         'create',
         '--worktree',
@@ -289,11 +217,11 @@ async function main() {
       }
       const targetFlags = ['--worktree', created.id, '--page', browserPageId]
       const targetUrl = pathToFileURL(fixturePath).href
-      const navigation = orca(pairingCode, ['goto', ...targetFlags, '--url', targetUrl])
+      const navigation = orca(userDataDir, ['goto', ...targetFlags, '--url', targetUrl])
       if (navigation?.url !== targetUrl || navigation?.title !== 'Orcad Browser Smoke') {
         throw new Error(`browser.goto returned the wrong page: ${JSON.stringify(navigation)}`)
       }
-      const evaluated = orca(pairingCode, [
+      const evaluated = orca(userDataDir, [
         'eval',
         ...targetFlags,
         '--expression',
@@ -302,14 +230,14 @@ async function main() {
       if (evaluated?.result !== 'browser-ready') {
         throw new Error(`browser.eval returned ${JSON.stringify(evaluated)}`)
       }
-      const screenshot = orca(pairingCode, ['screenshot', ...targetFlags])
+      const screenshot = orca(userDataDir, ['screenshot', ...targetFlags])
       if (screenshot?.format !== 'png' || !screenshot.path || !statSync(screenshot.path).size) {
         throw new Error('browser.screenshot saved no PNG file')
       }
       log('browser navigate/evaluate/screenshot round trip OK')
     }
 
-    const terminal = orca(pairingCode, ['terminal', 'create', '--worktree', created.id])?.terminal
+    const terminal = orca(userDataDir, ['terminal', 'create', '--worktree', created.id])?.terminal
     if (!terminal?.handle) {
       throw new Error('terminal.create returned no handle')
     }
@@ -317,7 +245,7 @@ async function main() {
 
     // Why invoke node rather than `echo`: the shell differs per platform, node does not.
     const nonce = randomBytes(8).toString('hex')
-    orca(pairingCode, [
+    orca(userDataDir, [
       'terminal',
       'send',
       '--terminal',
@@ -327,16 +255,16 @@ async function main() {
       '--enter'
     ])
 
-    if (!(await waitForNonce(pairingCode, terminal.handle, `ORCA_SMOKE_${nonce}`))) {
+    if (!(await waitForNonce(userDataDir, terminal.handle, `ORCA_SMOKE_${nonce}`))) {
       throw new Error(
         `terminal produced no output containing ${nonce} within ${OUTPUT_TIMEOUT_MS}ms — ` +
           `the server started and answered RPC, but its PTY path is dead`
       )
     }
     log('terminal round trip OK')
-    if (launch.env.ORCA_USER_DATA && process.platform !== 'win32') {
+    if (process.platform !== 'win32') {
       const cliNonce = randomBytes(8).toString('hex')
-      orca(pairingCode, [
+      orca(userDataDir, [
         'terminal',
         'send',
         '--terminal',
@@ -345,7 +273,7 @@ async function main() {
         `orca status && orca worktree ps --json && printf 'ORCA_CLI_%s\\n' '${cliNonce}'`,
         '--enter'
       ])
-      if (!(await waitForNonce(pairingCode, terminal.handle, `ORCA_CLI_${cliNonce}`))) {
+      if (!(await waitForNonce(userDataDir, terminal.handle, `ORCA_CLI_${cliNonce}`))) {
         throw new Error('The managed terminal could not run the execution host CLI')
       }
       log('execution host CLI round trip OK')
@@ -354,22 +282,11 @@ async function main() {
     fail(error instanceof Error ? error.message : String(error))
   } finally {
     // Why before SIGTERM: worktree removal is a server operation, so it needs the server.
-    if (seeded?.worktreeId && pairing) {
-      const cleanupCli = resolveCli(smokeTarget())
+    if (seeded?.worktreeId) {
       const removed = spawnSync(
-        cleanupCli.command,
-        [
-          ...cleanupCli.prefix,
-          'worktree',
-          'rm',
-          '--worktree',
-          seeded.worktreeId,
-          '--pairing-code',
-          pairing,
-          '--force',
-          '--json'
-        ],
-        { encoding: 'utf8' }
+        cli.command,
+        [cli.entry, 'worktree', 'rm', '--worktree', seeded.worktreeId, '--force', '--json'],
+        { encoding: 'utf8', env: { ...process.env, ORCA_USER_DATA_PATH: userDataDir } }
       )
       // Remove empty workspaces/repo parent left behind by worktree rm to avoid leaks.
       const worktreePath = seeded.worktreeId.split('::')[1]

@@ -4,10 +4,6 @@ import React, { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { useManageHostsSettingsAction } from '@/components/new-workspace/type-ahead/manage-settings-navigation'
-import {
-  AddRemoteHostDialog,
-  type AddRemoteHostMode
-} from '@/components/sidebar/host-admission/ssh/AddRemoteHostDialog'
 import { useAppStore } from '@/store'
 import {
   Dialog,
@@ -132,7 +128,6 @@ export function NewBotDialog({
   const [typedName, setName] = useState<string | null>(
     fromShare ? null : (proposal?.name ?? initialName ?? '')
   )
-  const [addHostMode, setAddHostMode] = useState<AddRemoteHostMode | null>(null)
   const [draft, setDraft] = useState(() => draftOf(proposal, initialPurpose))
   const shown = shownDraft(proposal, draft, t)
   const keepDraft = (next: typeof draft): void => setDraft(canonicalDraft(proposal, next, t))
@@ -177,7 +172,6 @@ export function NewBotDialog({
   const close = (made?: Bot): void => {
     setSubmitted(false)
     setName(fromShare ? null : (proposal?.name ?? ''))
-    setAddHostMode(null)
     setDraft(draftOf(proposal, initialPurpose))
     agentSetup.reset()
     picture.reset()
@@ -386,7 +380,7 @@ export function NewBotDialog({
               onSetupChange={agentSetup.setSetup}
               keptPermission={agentSetup.intent}
               chatDefault={agentSetup.chatDefault}
-              onAddHost={hosts || offerAcceptance ? undefined : setAddHostMode}
+              allowWslSetup={!hosts && !offerAcceptance}
               onManageHosts={handleManageHosts}
               showSubmitFeedback={submitted}
               agentAsked={
@@ -432,9 +426,6 @@ export function NewBotDialog({
           />
         </form>
       </DialogContent>
-      {addHostMode ? (
-        <AddRemoteHostDialog mode={addHostMode} onOpenChange={setAddHostMode} />
-      ) : null}
     </Dialog>
   )
 }

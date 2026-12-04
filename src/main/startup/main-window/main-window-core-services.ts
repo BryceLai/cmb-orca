@@ -159,8 +159,6 @@ async function installMainWindowCoreServices(
           await import('../agent-accounts/codex-session-resume-launch')
         return prepareCodexSessionResumeForLaunch(...args)
       },
-      deferSshInitialization: true,
-      hostInitialization: deps.hostInitialization,
       awaitLocalPtyStartup: () => state.localPtyStartupReady,
       awaitLocalPtyProviderStartup: () => state.localPtyProviderStartupReady,
       onBeforeRendererReload: ({ ignoreCache, webContentsId }) => {

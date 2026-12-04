@@ -270,7 +270,7 @@ jobs:
       - name: Run E2E tests
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: e2e-results/results.json
-        run: xvfb-run --auto-servernum bash .github/scripts/e2e-with-window-manager.sh env SKIP_BUILD=1 ORCA_E2E_FORWARD_APP_LOGS=1 ORCA_E2E_WEB_CLIENT=1 pnpm run test:e2e --workers=1 --reporter=list,json
+        run: xvfb-run --auto-servernum bash .github/scripts/e2e-with-window-manager.sh env SKIP_BUILD=1 ORCA_E2E_FORWARD_APP_LOGS=1 pnpm run test:e2e --workers=1 --reporter=list,json
 
       - name: Summarize E2E failures
         if: always()
@@ -340,7 +340,7 @@ jobs:
             echo "No changed specs."
             exit 0
           fi
-          E2E_ENV=(SKIP_BUILD=1 ORCA_E2E_FORWARD_APP_LOGS=1 ORCA_E2E_WEB_CLIENT=1)
+          E2E_ENV=(SKIP_BUILD=1 ORCA_E2E_FORWARD_APP_LOGS=1)
           E2E_PROJECT_ARGS=()
           if [ -n "$LAYOUT_OWNER" ]; then
             # Desktop and servers each read their own startup setting; the app fixtures fail a spec whose app did not take it.

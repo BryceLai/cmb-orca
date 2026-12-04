@@ -1,3 +1,7 @@
+import {
+  bindHostIsNetworkExposed,
+  resolveOrcadBindHost
+} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
 import { startOrcad } from '../host-runtime/orcad-entry'
 import process from 'node:process'
 import { resolveOrcadInstallRoot } from '../host-runtime/orcad-app-paths'
@@ -21,6 +25,15 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
   if (options.help) {
     console.log(ORCAD_USAGE)
     return
+  }
+  if (
+    bindHostIsNetworkExposed(resolveOrcadBindHost(options.bind)) ||
+    options.allowPublic ||
+    options.pairingAddress ||
+    options.webClientRoot ||
+    options.mobilePairing
+  ) {
+    throw new Error('CMB Desktop only supports the local Orca runtime.')
   }
   // A supervised child must be stoppable by its supervisor before it can take the profile.
   const supervisor = takeOrcadSupervisorChannel()

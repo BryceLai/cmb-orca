@@ -21,7 +21,8 @@ import type {
   PrepareCodexSessionResume
 } from '../ipc/pty/host-env/types'
 import { registerLazyDaemonManagementHandlers } from '../ipc/pty/ipc/lazy-pty-management-ipc'
-import { registerSshHandlers } from '../ipc/ssh/ssh'
+import { getPublicSshState } from '../runtime/hosts/platform-probe/public-ssh-state'
+import { SSH_APPLICATION_REQUESTS } from '../ssh/application/ssh-application-requests'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
 import {
   hasSystemMediaAccess,
@@ -63,8 +64,6 @@ export async function attachMainWindowServices(
     target?: ClaudeAccountSelectionTarget
   ) => Promise<ClaudeRuntimeAuthPreparation>,
   options?: {
-    deferSshInitialization?: boolean
-    hostInitialization?: Promise<void>
     prepareCodexSessionResume?: PrepareCodexSessionResume
     awaitLocalPtyStartup?: () => Promise<void>
     awaitLocalPtyProviderStartup?: () => Promise<void>
@@ -153,18 +152,20 @@ export async function attachMainWindowServices(
   } else {
     void hydrateLocalPty()
   }
-  const sshReady = registerSshHandlers(
-    store,
-    () => mainWindow,
-    runtime,
-    options?.hostInitialization
-  )
-  if (options?.deferSshInitialization) {
-    void sshReady.catch((error: unknown) =>
-      console.warn('[startup] SSH initialization failed:', error)
-    )
-  } else {
-    await sshReady
+  for (const channel of SSH_APPLICATION_REQUESTS) {
+    ipcMain.removeHandler(channel)
+    ipcMain.handle(channel, () => {
+      if (channel === 'ssh:listTargets') {
+        return []
+      }
+      if (channel === 'ssh:listRemovedTargetLabels') {
+        return {}
+      }
+      if (channel === 'ssh:getState') {
+        return getPublicSshState(null)
+      }
+      throw new Error('SSH hosts are unavailable in CMB Desktop.')
+    })
   }
   registerDroppedPathPreparation(mainWindow, async () => {
     const [{ ensureStructuredAgentSessionHostUnlessRefused }, { getAgentSessionAttachmentStore }] =

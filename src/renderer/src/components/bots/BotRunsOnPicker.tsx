@@ -44,7 +44,7 @@ export function BotRunsOnPicker({
   choices,
   onSetupChange,
   keptPermission,
-  onAddHost,
+  allowWslSetup,
   onManageHosts,
   showSubmitFeedback = false,
   chatDefault,
@@ -61,7 +61,7 @@ export function BotRunsOnPicker({
   onSetupChange: (setup: BotAgentSetup, permissionPicked?: boolean) => void
   /** A bot from a link: the owner's permission, kept apart from the agent (`useBotAgentSetup`). */
   keptPermission?: BotPermissionIntent
-  onAddHost?: (mode: 'ssh' | 'server') => void
+  allowWslSetup?: boolean
   onManageHosts?: () => void
   showSubmitFeedback?: boolean
   /** Chat default as the Agent menu's first choice (`useBotAgentSetup`). */
@@ -116,7 +116,7 @@ export function BotRunsOnPicker({
         <div ref={computerRef}>
           <BotComputerPicker
             hostChoice={hostChoice}
-            onAddHost={onAddHost}
+            allowWslSetup={allowWslSetup}
             onManageHosts={onManageHosts}
             errorId={computerError ? computerErrorId : undefined}
           />

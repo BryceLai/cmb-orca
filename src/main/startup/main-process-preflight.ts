@@ -1,3 +1,4 @@
+import { isOrcadSidecarLaunch } from '../window/activation/foreground-activation-policy'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
 import { app } from 'electron'
@@ -5,7 +6,7 @@ import os from 'node:os'
 import { join } from 'node:path'
 import { maybeRedirectCliLaunch } from './cli-launch/cli-launch-redirect'
 import { runProfileStateRecoveryPreflight } from './profile-startup/profile-state-recovery-preflight'
-import { argvRequestsServeMode, normalizeServeModeArgv } from './serve-launch/serve-mode-argv'
+import { argvRequestsServeMode } from './serve-launch/serve-mode-argv'
 import {
   configureDevUserDataPath,
   configureElectronNetworkCompatibility,
@@ -128,11 +129,12 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   if (cliLaunchRedirect.redirected) {
     app.exit(cliLaunchRedirect.status)
   }
-  // #12677: extracted binaries can receive CLI-form serve argv without CLI normalization; preserve ordinary GUI argv identity.
-  if (argvRequestsServeMode(process.argv)) {
-    process.argv = normalizeServeModeArgv(process.argv)
+  state.isServeMode = argvRequestsServeMode(process.argv)
+  if (state.isServeMode && !(isOrcadSidecarLaunch() && process.connected)) {
+    process.stderr.write('Remote Orca Server is unavailable in CMB Desktop.\n')
+    app.exit(1)
+    return false
   }
-  state.isServeMode = process.argv.includes('--serve')
   // Reject missing display before Chromium teardown can segfault (#13719).
   if (app.isPackaged && !state.isServeMode && !hasUsableLinuxDisplay()) {
     process.stderr.write(`${missingLinuxDisplayMessage(false)}\n`)

@@ -1,4 +1,4 @@
-import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { readSavedRuntimeEnvironmentIds } from '../../../ipc/runtime-environments/catalog/runtime-environment-saved-ids'
 import {
   deriveBrowserRoutePartitionStorageScope,
   deriveLocalSshBrowserRoutePartitionStorageScope
@@ -58,14 +58,18 @@ export async function collectOrphanedBrowserRoutePartitionStorage(
       removeDirectory: dependencies.removePartitionDirectory
     })
   )
-  const liveStorageScopes = new Set(
-    (await listEnvironments(getRuntimeEnvironmentRegistryRoot())).map((environment) =>
-      deriveBrowserRoutePartitionStorageScope({ orcaProfileId, environmentId: environment.id })
-    )
+  const savedEnvironmentIds = await readSavedRuntimeEnvironmentIds(
+    getRuntimeEnvironmentRegistryRoot(),
+    { requireStoreFile: false }
   )
-  if (!listLocalSshTargetIds) {
+  if (!listLocalSshTargetIds || !savedEnvironmentIds) {
     return []
   }
+  const liveStorageScopes = new Set(
+    Array.from(savedEnvironmentIds, (environmentId) =>
+      deriveBrowserRoutePartitionStorageScope({ orcaProfileId, environmentId })
+    )
+  )
   for (const targetId of listLocalSshTargetIds()) {
     liveStorageScopes.add(
       deriveLocalSshBrowserRoutePartitionStorageScope({ orcaProfileId, targetId })

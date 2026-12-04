@@ -1,3 +1,4 @@
+import { restrictEnvironmentStoreToLocalWsl } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import { app, session } from 'electron'
 import { configureMacMenuDeadKeyGuard } from '../menu/macos-menu-dead-key'
 import * as activation from '../window/activation/foreground-activation-policy'
@@ -183,14 +184,11 @@ export async function initializeReadyFoundation(): Promise<void> {
     migrated: profileState.migrated
   }
   const store = profileState.store
+  restrictEnvironmentStoreToLocalWsl()
   state.store = store
   const nativeSettings = createStoreNativeSettingsProjection(store)
   state.nativeSettings = nativeSettings
   hangWatchdog?.setMenuBarIconSetting(nativeSettings.getSettings().showMenuBarIcon !== false)
-  // SSH users keep ssh2 loaded before interactive use, as before #35731; others load it on first connect.
-  if (store.getSshTargets().length > 0) {
-    void import('../ssh/authentication/ssh2-module-load').then(({ preloadSsh2 }) => preloadSsh2())
-  }
   setNodeDistMirrorSettingReader(() => store.getSettings().nodeDistMirrorUrl)
   // Main-process-ready waits on interrupted moves being reset or finished, bounded.
   state.wslMoveStartupRewriteReady = wslHostsServing()

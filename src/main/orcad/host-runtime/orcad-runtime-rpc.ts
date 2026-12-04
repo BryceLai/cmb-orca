@@ -2,7 +2,6 @@ import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { OrcadOptions } from '../serve-startup/orcad-start-contract'
 import { orcadCandidateUncommitted } from '../host-lifecycle/orcad-supervisor-channel'
-import { resolveOrcadWebClientRoot } from '../serve-startup/orcad-command-arguments'
 import {
   clearDesktopRuntimeFallbackPort,
   orcadWsPortOptions
@@ -32,7 +31,6 @@ export function createOrcadRuntimeRpcServer(
       refusePublic: options.refusePublic === true,
       pairingAddress: options.pairingAddress ?? null
     },
-    webClientRoot: resolveOrcadWebClientRoot(options.webClientRoot),
     ...orcadWsPortOptions(options.port)
   })
 }

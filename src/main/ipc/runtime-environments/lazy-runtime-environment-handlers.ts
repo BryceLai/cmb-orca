@@ -81,61 +81,6 @@ export function registerLazyRuntimeEnvironmentHandlers(
     registerRuntimeEnvironmentRecoveryHandler(ipc)
   })
 
-  registerLazyIpcHandleGroup(['runtimeEnvironments:repairFromPairingCode'], async (ipc) => {
-    const { registerRuntimeEnvironmentRepairHandler } =
-      await import('./pairing/runtime-environment-repair-handler')
-    registerRuntimeEnvironmentRepairHandler({ getUserDataPath, invalidateTransport }, ipc)
-  })
-
-  registerLazyIpcHandleGroup(
-    ['runtimeEnvironments:linkSshAccess', 'runtimeEnvironments:unlinkSshAccess'],
-    async (ipc) => {
-      const { registerRuntimeSshAccessHandlers } =
-        await import('./connectivity/runtime-ssh-access-handlers')
-      registerRuntimeSshAccessHandlers({ getUserDataPath, invalidateTransport }, ipc)
-    }
-  )
-
-  registerLazyIpcHandleGroup(
-    ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
-    async (ipc) => {
-      const { registerOrcadRuntimeLifecycleHandlers } =
-        await import('./managed-orcad/orcad-runtime-lifecycle-handlers')
-      registerOrcadRuntimeLifecycleHandlers({ getUserDataPath }, ipc)
-    }
-  )
-
-  registerLazyIpcHandleGroup(
-    [
-      'runtimeEnvironments:convertSshHostToManagedOrcad',
-      'runtimeEnvironments:listPendingOrcadMigrations'
-    ],
-    async (ipc) => {
-      const { registerOrcadRuntimeConversionHandlers } =
-        await import('./managed-orcad/orcad-runtime-conversion-handlers')
-      registerOrcadRuntimeConversionHandlers(getUserDataPath, ipc)
-    }
-  )
-
-  registerLazyIpcHandleGroup(
-    [
-      'runtimeEnvironments:previewOrcadDeltaMove',
-      'runtimeEnvironments:moveOrcadDelta',
-      'runtimeEnvironments:keepOrcadServerVersion'
-    ],
-    async (ipc) => {
-      const { registerOrcadDeltaMoveHandlers } =
-        await import('./managed-orcad/orcad-delta-move-handlers')
-      registerOrcadDeltaMoveHandlers(getUserDataPath, ipc)
-    }
-  )
-
-  registerLazyIpcHandleGroup(['runtimeEnvironments:allowOrcadMoveLeavingBehind'], async (ipc) => {
-    const { registerOrcadLeaveBehindHandlers } =
-      await import('./managed-orcad/orcad-leave-behind-handlers')
-    registerOrcadLeaveBehindHandlers(ipc)
-  })
-
   // CLI runtime RPC uses managedServer actions even before any desktop maintenance IPC fires.
   registerManagedServerActions(createLazyManagedServerActions(options))
   registerLazyIpcHandleGroup(

@@ -1,3 +1,4 @@
+import { restrictEnvironmentStoreToLocalWsl } from '../shared/remote-runtime/host-store/runtime-environment-store'
 // General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
@@ -108,6 +109,19 @@ export async function runCliMain(
   try {
     // Report invalid commands before runtime lookup can mask them with connection errors.
     validateCommandAndFlags(COMMAND_SPECS, parsed)
+    if (parsed.flags.has('pairing-code')) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Remote pairing is unavailable in CMB Desktop.'
+      )
+    }
+    const requestedHost = parsed.flags.get('host')
+    if (
+      typeof requestedHost === 'string' &&
+      requestedHost.trim().toLowerCase().startsWith('ssh:')
+    ) {
+      throw new RuntimeClientError('invalid_argument', 'SSH hosts are unavailable in CMB Desktop.')
+    }
     configureExecutable?.(parsed.commandPath)
     const commandSpec = findCommandSpec(COMMAND_SPECS, parsed.commandPath)
     // A local client only: the token names a session on this host.
@@ -129,9 +143,8 @@ export async function runCliMain(
     const onCallersOrca = runsOnCallersOrca(parsed.commandPath, parsed.flags)
     if (
       onCallersOrca &&
-      (parsed.flags.has('pairing-code') ||
-        (parsed.flags.has('environment') &&
-          !isLocalEnvironmentSelector(parsed.flags.get('environment'))))
+      parsed.flags.has('environment') &&
+      !isLocalEnvironmentSelector(parsed.flags.get('environment'))
     ) {
       throw new RuntimeClientError(
         'invalid_argument',
@@ -139,16 +152,8 @@ export async function runCliMain(
       )
     }
     const ignoreRemoteSelection = onCallersOrca || ignoresRemoteSelection(parsed.commandPath)
-    const pairingCode = ignoreRemoteSelection ? null : parsed.flags.get('pairing-code')
     const environmentSelector = ignoreRemoteSelection ? null : parsed.flags.get('environment')
-    // An explicit local route suppresses ambient ORCA_ENVIRONMENT and pairing codes.
     const explicitLocal = isLocalEnvironmentSelector(environmentSelector)
-    if (explicitLocal && typeof pairingCode === 'string') {
-      throw new RuntimeClientError(
-        'invalid_argument',
-        'Use either --pairing-code or --environment, not both.'
-      )
-    }
     // Eagerly resolve explicit --environment; stale ambient config must not break local-only commands.
     const listSshTargetsForSuggestion = async (): Promise<{ id: string; label: string }[]> =>
       listSshTargets(new RuntimeClientClass(undefined, undefined, null, null))
@@ -168,24 +173,17 @@ export async function runCliMain(
                 new RuntimeClientClass(undefined, undefined, null, null)
               )
             ).targets,
-          pairingCode: typeof pairingCode === 'string' ? pairingCode : null,
+          pairingCode: null,
           environmentSelector:
             typeof environmentSelector === 'string'
               ? { value: environmentSelector, label: '--environment' }
-              : process.env.ORCA_ENVIRONMENT
-                ? { value: process.env.ORCA_ENVIRONMENT, label: 'ORCA_ENVIRONMENT' }
-                : null
+              : null
         })
     // Stored host identities use ids, so canonicalize names before any downstream comparison.
     if (hostEnvironmentId !== null) {
       parsed.flags.set('host', `runtime:${hostEnvironmentId}`)
     }
-    // null suppresses RuntimeClient's ORCA_PAIRING_CODE / ORCA_ENVIRONMENT default parameters.
-    const suppressed = ignoreRemoteSelection || explicitLocal ? null : undefined
-    // An explicit runtime host overrides an ambient pairing code.
-    const remotePairingCode =
-      hostEnvironmentId !== null ? null : typeof pairingCode === 'string' ? pairingCode : suppressed
-    const remoteEnvironment = hostEnvironmentId ?? storeEnvironmentSelector ?? suppressed
+    const remoteEnvironment = hostEnvironmentId ?? storeEnvironmentSelector
     let client: RuntimeClient | undefined
     await dispatch(parsed.commandPath, {
       flags: parsed.flags,
@@ -194,7 +192,7 @@ export async function runCliMain(
         client ??= new RuntimeClientClass(
           undefined,
           undefined,
-          remotePairingCode,
+          null,
           remoteEnvironment,
           resolveOrchestrationCliExecutable(),
           argv
@@ -217,8 +215,7 @@ export async function runCliMain(
         !isLocalEnvironmentSelector(parsed.flags.get('environment')) &&
         (parsed.flags.has('environment') ||
           parsed.flags.has('pairing-code') ||
-          (typeof hostFlag === 'string' && hostFlag.startsWith('runtime:')) ||
-          Boolean(process.env.ORCA_ENVIRONMENT?.trim() || process.env.ORCA_PAIRING_CODE?.trim())),
+          (typeof hostFlag === 'string' && hostFlag.startsWith('runtime:'))),
       remoteServer: describeRemoteServerSelection(parsed.flags),
       conciseOrchestration: parsed.commandPath[0] === 'orchestration' && !parsed.flags.has('full')
     })
@@ -227,12 +224,10 @@ export async function runCliMain(
 }
 
 export function runCliExecutable(argv: string[], cwd: string): Promise<void> {
-  return runCliMain(argv, cwd, (commandPath) => {
-    // Serve supervises a local host; claude-teams supervises its agent child and stays on the worker default.
-    if (commandPath[0] !== 'serve') {
-      useInlineEnvironmentStoreForCli()
-    }
-  }).finally(closeAdmittedEnvironmentStore)
+  restrictEnvironmentStoreToLocalWsl()
+  return runCliMain(argv, cwd, useInlineEnvironmentStoreForCli).finally(
+    closeAdmittedEnvironmentStore
+  )
 }
 
 const ON_CALLERS_ORCA_COMMANDS: ReadonlySet<string> = new Set(['send', 'reply', 'worker-start'])

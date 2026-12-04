@@ -50,11 +50,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     zh: '外观',
     ja: '外観'
   },
-  'auto.hooks.useSettingsNavigationMetadata.1cd25673df': {
-    ko: '모바일',
-    zh: '移动端',
-    ja: 'モバイル'
-  },
   'auto.hooks.useSettingsNavigationMetadata.6a50cdcd7c': {
     ko: '음성',
     zh: '语音',

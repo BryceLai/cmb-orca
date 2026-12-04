@@ -558,9 +558,7 @@ jobs:
             echo 'run=true' >> "$GITHUB_OUTPUT"
           fi
 
-      # orcad refuses to build without the page phones load.
-
-      # Pair import-graph electron exclusion with built-Node boot/pair/worktree/PTY smoke; graph purity alone does not prove runtime operation.
+      # Pair import-graph electron exclusion with built-Node local CLI/worktree/PTY smoke; graph purity alone does not prove runtime operation.
       - name: Boot orcad and round-trip a terminal
         if: steps.orcad-smoke-scope.outputs.run == 'true'
         env:

@@ -2,7 +2,9 @@
 
 内网桌面版从 Orca [v1.4.290](https://github.com/stablyai/orca/releases/tag/v1.4.290) 开始维护。上游标签指向 `5c2e28d1e17ae3f61c89ba78c667e685485e3dab`，本仓库的 `codex/base-v1.4.290` 保存这份原始基线。
 
-本分支已移除 iOS、Android 和 mobile Web 的构建与分发路径。桌面及远程 Server 的新制品无需准备移动端工作区或 Web 构建资产。
+本分支只交付内网桌面应用。iOS、Android、mobile Web 和独立 Remote Orca Server 已退出分发。桌面移除了手机配对、远程 Server 和 SSH 主机入口，也不会重新连接旧配置中的外部主机。旧配对和 SSH 主机记录保存在原用户数据里。
+
+桌面保留本地项目、终端、Agent、MCP，以及它们调用的本机 CLI。Git 仍可通过系统 Git 使用公司的 SSH 仓库地址。Windows 本机 WSL 继续复用 Orca 的 Linux 运行时模板，桌面离线构建仍需按平台步骤准备该模板。依赖远程主机或应用内 SSH 的工作区需先迁回本机才能在这个版本里运行。
 
 ## 分支与配置
 
@@ -61,7 +63,7 @@ git switch -c "codex/upgrade-$release" fork/cmb/main &&
 git merge --no-ff "$expected_commit"
 ```
 
-3. 解决冲突后，按新版本的锁文件和工具链重新准备依赖。完成编辑后运行一次 `timeout 900 pnpm check:changed --base=fork/cmb/main`。升级分支完成打包和目标内网验收后，推送分支，提交以 `cmb/main` 为目标的 PR。升级 PR 保留合并历史，让上游发布提交成为 `cmb/main` 的祖先。
+3. 解决冲突后，先复查桌面设置、添加主机菜单、CLI 和发布工作流仍符合本分支的裁剪范围，再按新版本的锁文件和工具链重新准备依赖。完成编辑后运行一次 `timeout 900 pnpm check:changed --base=fork/cmb/main`。升级分支完成打包和目标内网验收后，推送分支，提交以 `cmb/main` 为目标的 PR。升级 PR 保留合并历史，让上游发布提交成为 `cmb/main` 的祖先。
 4. 在合入后的提交上构建或确认最终制品确实来自同一个提交。验收后打独立的内网标签，例如 `cmb-v1.4.290.1`，并记录上游标签和 SHA、内网标签和 SHA、平台及架构、构建工具版本、制品文件名、签名状态和 SHA-256。将安装包与记录一起发布到内网制品库。
 
 ## 离线打包

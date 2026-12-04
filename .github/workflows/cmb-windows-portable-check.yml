@@ -1,0 +1,111 @@
+name: CMB Windows portable validation
+
+on:
+  push:
+    branches: [codex/windows-portable-check]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      ORCA_TELEMETRY_DISABLED: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      TrackFileAccess: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 2bc6d3065cd41bc7c422a0c324db30f8accbeb00
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: ./.github/actions/setup-pnpm
+      - name: Prepare Windows toolchain
+        shell: pwsh
+        run: |
+          node --version
+          pnpm --version
+          python --version
+          cargo --version
+          rustc -vV
+          if ((node -p process.arch) -ne 'x64') { throw 'An x64 Node release is required' }
+          Add-Content $env:GITHUB_ENV "ELECTRON_CACHE=$env:RUNNER_TEMP\electron-cache"
+          Add-Content $env:GITHUB_ENV "ELECTRON_BUILDER_CACHE=$env:RUNNER_TEMP\electron-builder-cache"
+      - name: Warm dependencies and package Windows x64
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          pnpm install --frozen-lockfile
+          pnpm -C mobile install --frozen-lockfile
+          pnpm build:release
+          pnpm ensure:electron-runtime
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never
+          if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
+          tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-warm.zip" -C dist/win-unpacked .
+          Get-FileHash "$env:RUNNER_TEMP/cmb-orca-win-x64-warm.zip" | Format-List
+      - name: Upload connected-build portable ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: cmb-orca-windows-x64-connected
+          path: ${{ runner.temp }}/cmb-orca-win-x64-warm.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Rebuild in a fresh checkout with outbound traffic restricted
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $offline = "$env:RUNNER_TEMP/orca-offline"
+          git worktree add --detach "$offline" HEAD
+          Set-Location "$offline"
+          $env:CARGO_NET_OFFLINE = 'true'
+          $env:npm_config_offline = 'true'
+          $ruleGroup = 'CMB isolated build'
+          $profiles = @(Get-NetFirewallProfile)
+          $existing = @(Get-NetFirewallRule -PolicyStore PersistentStore -Direction Outbound -Enabled True -Action Allow)
+          $runnerPaths = @(Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique)
+          if ($runnerPaths.Count -eq 0) { throw 'Could not locate CI runner processes' }
+          $probe = "const s=require('net').connect(443,'registry.npmjs.org');s.setTimeout(4000);s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1));s.on('timeout',()=>process.exit(1))"
+          node -e $probe
+          try {
+            foreach ($app in $runnerPaths) {
+              New-NetFirewallRule -DisplayName "CI control plane $app" -Group $ruleGroup -Direction Outbound -Action Allow -Program $app | Out-Null
+            }
+            New-NetFirewallRule -DisplayName 'CI DNS resolution' -Group $ruleGroup -Direction Outbound -Action Allow -Program "$env:SystemRoot\System32\svchost.exe" -Service Dnscache -Protocol UDP -RemotePort 53 | Out-Null
+            if ($existing.Count -gt 0) { $existing | Disable-NetFirewallRule }
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultOutboundAction Block
+            $PSNativeCommandUseErrorActionPreference = $false
+            node -e $probe
+            $networkBlocked = $LASTEXITCODE -eq 1
+            $PSNativeCommandUseErrorActionPreference = $true
+            if (-not $networkBlocked) { throw 'Outbound build probe was not blocked' }
+            pnpm install --offline --frozen-lockfile
+            pnpm -C mobile install --offline --frozen-lockfile
+            pnpm build:release
+            pnpm ensure:electron-runtime
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never
+            if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
+            tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" -C dist/win-unpacked .
+            Get-FileHash "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" | Format-List
+          } finally {
+            foreach ($profile in $profiles) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
+            }
+            if ($existing.Count -gt 0) { $existing | Enable-NetFirewallRule }
+            Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
+          }
+      - name: Upload restricted-build portable ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: cmb-orca-windows-x64-offline
+          path: ${{ runner.temp }}/cmb-orca-win-x64-offline.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

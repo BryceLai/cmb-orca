@@ -44,9 +44,22 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           pnpm install --frozen-lockfile
           pnpm -C mobile install --frozen-lockfile
+          $electronVersion = node -p "require('./package.json').devDependencies.electron"
+          $archive = "electron-v$electronVersion-win32-x64.zip"
+          $runtimeZip = Join-Path $env:RUNNER_TEMP $archive
+          $cached = Get-ChildItem $env:ELECTRON_CACHE -Recurse -File -Filter $archive | Select-Object -First 1
+          if ($cached) {
+            Copy-Item -LiteralPath $cached.FullName -Destination $runtimeZip
+          } else {
+            Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$electronVersion/$archive" -OutFile $runtimeZip
+          }
+          $expected = node -p "require('electron/checksums.json')['$archive']"
+          if ((Get-FileHash $runtimeZip -Algorithm SHA256).Hash -ne $expected) { throw 'Electron ZIP SHA-256 mismatch' }
+          $env:CMB_ELECTRON_ZIP = $runtimeZip
+          Add-Content $env:GITHUB_ENV "CMB_ELECTRON_ZIP=$runtimeZip"
           pnpm build:release
           pnpm ensure:electron-runtime
-          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
           if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
           tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-warm.zip" -C dist/win-unpacked .
           Get-FileHash "$env:RUNNER_TEMP/cmb-orca-win-x64-warm.zip" | Format-List
@@ -86,11 +99,13 @@ jobs:
             $networkBlocked = $LASTEXITCODE -eq 1
             $PSNativeCommandUseErrorActionPreference = $true
             if (-not $networkBlocked) { throw 'Outbound build probe was not blocked' }
+            Write-Host 'Outbound npm probe blocked for the build process'
+            if (-not (Test-Path -LiteralPath $env:CMB_ELECTRON_ZIP)) { throw 'Missing verified Electron ZIP' }
             pnpm install --offline --frozen-lockfile
             pnpm -C mobile install --offline --frozen-lockfile
             pnpm build:release
             pnpm ensure:electron-runtime
-            pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
             if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
             tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" -C dist/win-unpacked .
             Get-FileHash "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" | Format-List

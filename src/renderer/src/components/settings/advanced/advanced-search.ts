@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { getAdvancedNetworkSearchEntries } from './network/advanced-network-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -66,10 +67,15 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
       },
       uninstall: {
         title: translate('settings.uninstall.title', 'Uninstall Orca'),
-        description: translate(
-          'settings.uninstall.searchDescription',
-          'Remove agent hooks, the orca command, the orca serve server and hooks on SSH hosts.'
-        ),
+        description: MANAGED_HOSTS_AVAILABLE
+          ? translate(
+              'settings.uninstall.searchDescription',
+              'Remove agent hooks, the orca command, the orca serve server and hooks on SSH hosts.'
+            )
+          : translate(
+              'settings.uninstall.localSearchDescription',
+              'Remove Orca and clean up its local agent hooks and command-line tools.'
+            ),
         keywords: [
           ...translateSearchKeyword('settings.uninstall.keywords.uninstall', 'uninstall'),
           ...translateSearchKeyword('settings.uninstall.keywords.remove', 'remove'),

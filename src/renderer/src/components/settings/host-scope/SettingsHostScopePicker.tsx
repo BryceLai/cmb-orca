@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { useTranslate } from '@/i18n/use-translate'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { translateLocalExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
@@ -23,7 +24,7 @@ export function shouldShowSettingsHostScopePicker(
   scope: SettingsHostScope,
   environments: readonly PublicKnownRuntimeEnvironment[]
 ): boolean {
-  return environments.length > 0 || scope.target.kind === 'environment'
+  return MANAGED_HOSTS_AVAILABLE && (environments.length > 0 || scope.target.kind === 'environment')
 }
 
 export function SettingsHostScopePicker({

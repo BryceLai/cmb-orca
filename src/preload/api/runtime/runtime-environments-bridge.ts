@@ -25,7 +25,6 @@ import {
 import type { PreloadApi } from '../../api-types'
 import { managedOrcadApi } from './managed-orcad-api'
 import { runtimePortForwardsApi } from './runtime-port-forwards-api'
-import { getWslHostsApi } from '../wsl/wsl-hosts-api'
 
 export const runtimeEnvironmentsApi = {
   desktopCreatedChatIds: (): Promise<string[]> =>
@@ -149,6 +148,5 @@ export const runtimeEnvironmentsApi = {
   ): Promise<RuntimeEnvironmentSubscriptionHandle> =>
     subscribeRuntimeEnvironmentFromPreload(ipcRenderer, args, callbacks),
   managedOrcad: managedOrcadApi,
-  portForwards: runtimePortForwardsApi,
-  wslHosts: getWslHostsApi()
+  portForwards: runtimePortForwardsApi
 } satisfies PreloadApi['runtimeEnvironments']

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
@@ -189,10 +190,15 @@ export function SessionHistorySettingsPane({
                 'sessionHistory.settings.webUnsupported',
                 'Turn on session search from the Orca desktop app on that computer.'
               )
-            : t(
-                'sessionHistory.settings.computersConsent',
-                'Each computer keeps its own searchable index of agent conversations. Authenticated paired clients can receive search results.'
-              )}
+            : MANAGED_HOSTS_AVAILABLE
+              ? t(
+                  'sessionHistory.settings.computersConsent',
+                  'Each computer keeps its own searchable index of agent conversations. Authenticated paired clients can receive search results.'
+                )
+              : t(
+                  'sessionHistory.settings.localConsent',
+                  'Orca keeps a searchable index of agent conversations on this computer.'
+                )}
         </p>
       </div>
       {enableableServers.length === 0 ? null : (

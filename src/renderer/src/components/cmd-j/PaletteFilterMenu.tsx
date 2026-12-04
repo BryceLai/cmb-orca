@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React, { useCallback, useMemo, useState } from 'react'
 import { ChevronRight, ListFilter, X } from 'lucide-react'
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command'
@@ -85,7 +86,7 @@ export default function PaletteFilterMenu({
   const groups = useMemo<PaletteFilterGroup[]>(() => {
     const entries: PaletteFilterGroup[] = []
     // Hide single-choice axes; their checkboxes cannot disambiguate anything.
-    if (model.hosts.length > 1) {
+    if (MANAGED_HOSTS_AVAILABLE && model.hosts.length > 1) {
       entries.push({
         field: 'host',
         heading: t('worktreeJumpPalette.filter.hosts', 'Hosts'),

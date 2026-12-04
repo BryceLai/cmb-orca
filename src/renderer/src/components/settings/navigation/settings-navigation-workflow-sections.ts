@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { getArtifactsSettingsSearchEntries } from '@/components/settings/artifacts/artifacts-settings-search'
 import { getAutomationsSettingsSearchEntries } from '@/components/settings/automations/automations-settings-search'
 import { getBrowserPaneCombinedSearchEntries } from '@/components/settings/browser/browser-pane-search'
@@ -96,18 +97,28 @@ export function buildWorkflowSettingsSections(
     {
       id: 'session-history',
       title: t('sessionHistory.settings.title', 'Agent Session Search'),
-      description: t(
-        'sessionHistory.settings.description',
-        'Search everything your agents have said and done, on this computer and on any paired Orca server.'
-      ),
+      description: MANAGED_HOSTS_AVAILABLE
+        ? t(
+            'sessionHistory.settings.description',
+            'Search everything your agents have said and done, on this computer and on any paired Orca server.'
+          )
+        : t(
+            'sessionHistory.settings.localDescription',
+            'Search everything your agents have said and done on this computer.'
+          ),
       icon: History,
       searchEntries: [
         {
           title: t('sessionHistory.settings.indexComputers', 'Search inside sessions'),
-          description: t(
-            'sessionHistory.settings.searchDescription',
-            'Turn on session search for this computer and paired servers, or clear search data.'
-          )
+          description: MANAGED_HOSTS_AVAILABLE
+            ? t(
+                'sessionHistory.settings.searchDescription',
+                'Turn on session search for this computer and paired servers, or clear search data.'
+              )
+            : t(
+                'sessionHistory.settings.localSearchDescription',
+                'Turn on session search for this computer, or clear its search data.'
+              )
         }
       ],
       group: 'workflows'

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { useMemo } from 'react'
 import { ChevronDown, Server } from 'lucide-react'
 import type { NotificationSourceId } from '../../../../../shared/notifications/notification-source'
@@ -42,7 +43,7 @@ export function NotificationHostToggles({
   // Pin muted hosts so row limits cannot hide the switch needed to unmute.
   const rows = useBoundedHostRows(hostOptions, new Set(mutedHosts.map((host) => host.id)))
   // Keep an effective mute reachable after the last remote machine is removed.
-  if (hostOptions.length <= 1 && mutedCount === 0) {
+  if (!MANAGED_HOSTS_AVAILABLE || (hostOptions.length <= 1 && mutedCount === 0)) {
     return null
   }
   return (

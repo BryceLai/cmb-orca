@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { useSupportedGroupHookSettings } from '@/components/settings/repository/hooks/use-supported-group-hook-settings'
 import type { GeneralSubPage } from '../general/general-sub-pages'
 import type { McpServerSubPage } from '../mcp-servers/mcp-server-sub-page'
@@ -189,14 +190,16 @@ export function useSettingsStoreModel() {
   } = useSettingsHostNavigation(settingsNavigationTarget)
   const defaultScope = defaultScopeHost(settings)
   const defaultRuntimeEnvironmentId =
-    defaultScope.kind === 'environment' ? defaultScope.environmentId : null
+    MANAGED_HOSTS_AVAILABLE && defaultScope.kind === 'environment'
+      ? defaultScope.environmentId
+      : null
   // Key by IDs so status-only catalog changes cannot restart host-scoped loads.
   const savedEnvironmentIdsKey = runtimeEnvironments.map((environment) => environment.id).join('\n')
   // Web clients use their serving host and cannot offer host selection.
   const settingsHostScope = useMemo(
     () =>
       resolveSettingsHostScope({
-        choice: isWebClient ? null : settingsHostChoice,
+        choice: isWebClient || !MANAGED_HOSTS_AVAILABLE ? null : settingsHostChoice,
         defaultEnvironmentId: defaultRuntimeEnvironmentId,
         savedEnvironmentIds: savedEnvironmentIdsKey ? savedEnvironmentIdsKey.split('\n') : [],
         catalogHydrated: runtimeEnvironmentCatalogHydrated

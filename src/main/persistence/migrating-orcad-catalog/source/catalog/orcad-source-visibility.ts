@@ -1,9 +1,11 @@
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
+import { getFolderWorkspaceHostId } from '../../../../../shared/sidebar-list/hosts/folder-workspace-host-id'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
@@ -72,12 +74,31 @@ export function isFrozenOrcadSourceSessionPartition(
   return fence !== undefined && !fence.sourceChangedAt
 }
 
+let localCatalogOnly = false
+
+export function restrictProjectCatalogToLocalHost(): void {
+  localCatalogOnly = true
+}
+
+function isLocalCatalogFolder(
+  row: FolderWorkspace,
+  group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>
+): boolean {
+  return getFolderWorkspaceHostId(row, group, LOCAL_EXECUTION_HOST_ID) === LOCAL_EXECUTION_HOST_ID
+}
+
 export function visibleRepos(
   store: CatalogStore & Pick<Store, 'getSshTargets'>,
   getUserDataPath = appUserDataPath
 ): Repo[] {
+  const repos = store.getRepos()
+  if (localCatalogOnly) {
+    return withoutWslMovedRepos(repos).filter(
+      (repo) => getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID
+    )
+  }
   return reposShownWith(
-    store.getRepos(),
+    repos,
     hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   )
 }
@@ -97,8 +118,11 @@ export function visibleProjectGroups(
   store: Pick<Store, 'getProjectGroups' | 'getSshTargets'>,
   getUserDataPath = appUserDataPath
 ): ProjectGroup[] {
-  const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   const groups = store.getProjectGroups()
+  if (localCatalogOnly) {
+    return groups.filter((group) => getRepoExecutionHostId(group) === LOCAL_EXECUTION_HOST_ID)
+  }
+  const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   if (hidden.length === 0) {
     return groups
   }
@@ -111,8 +135,14 @@ export function visibleFolderWorkspaces(
   store: CatalogStore & Pick<Store, 'getSshTargets'>,
   getUserDataPath = appUserDataPath
 ): FolderWorkspace[] {
-  const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   const folderWorkspaces = withoutWslMovedFolderWorkspaces(store.getFolderWorkspaces())
+  if (localCatalogOnly) {
+    const groupById = new Map(store.getProjectGroups().map((group) => [group.id, group]))
+    return folderWorkspaces.filter((row) =>
+      isLocalCatalogFolder(row, groupById.get(row.projectGroupId) ?? {})
+    )
+  }
+  const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   if (hidden.length === 0) {
     return folderWorkspaces
   }
@@ -136,6 +166,9 @@ export function visibleFolderWorkspace(
   const row = store.getFolderWorkspace(folderWorkspaceId)
   if (!row || withoutWslMovedFolderWorkspaces([row]).length === 0) {
     return null
+  }
+  if (localCatalogOnly) {
+    return isLocalCatalogFolder(row, store.getProjectGroup(row.projectGroupId) ?? {}) ? row : null
   }
   const fenced = store.getSshTargets().filter((target) => target.orcadFence)
   if (fenced.length === 0) {
@@ -164,6 +197,14 @@ export function visibleProjectHostSetups(
   getUserDataPath = appUserDataPath
 ): ProjectHostSetup[] {
   const setups = store.getProjectHostSetups()
+  if (localCatalogOnly) {
+    const visibleRepoIds = new Set(visibleRepos(store, getUserDataPath).map((repo) => repo.id))
+    return setups.filter(
+      (setup) =>
+        setup.hostId === LOCAL_EXECUTION_HOST_ID &&
+        (!setup.repoId || visibleRepoIds.has(setup.repoId))
+    )
+  }
   if (setups.length === 0) {
     return setups
   }

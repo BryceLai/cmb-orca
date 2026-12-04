@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useEffect, useMemo, useRef } from 'react'
 import '@/components/sidebar/workspace-creation/folder/folder-workspace-source-repos'
@@ -249,13 +250,11 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     [selectedRepo]
   )
 
-  // Key recipes by repo ID; updateRepo object replacement must not erase the user’s selection.
+  // Key recipes by repo ID so replacing a repo object preserves the selection.
+  const ephemeralVmsEnabled = MANAGED_HOSTS_AVAILABLE && settings?.experimentalEphemeralVms === true
   const selectedRecipeRepoId = selectedRepo?.id ?? null
 
   const selectedRecipeRepoConnectionId = selectedRepo?.connectionId ?? null
-
-  // Only probe enabled experiments or hidden features can raise setup errors.
-  const ephemeralVmsEnabled = settings?.experimentalEphemeralVms === true
 
   const {
     recipes: ephemeralVmRecipes,
@@ -329,8 +328,6 @@ export function useComposerRuntimeTargetSelection(input: ComposerRuntimeTargetSe
     projectOptions,
     selectedRepoRuntimeEnvironmentId,
     selectedRepoTarget,
-    selectedRecipeRepoId,
-    selectedRecipeRepoConnectionId,
     ephemeralVmsEnabled,
     ephemeralVmRecipes,
     selectedEphemeralVmRecipeId,

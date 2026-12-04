@@ -11,7 +11,7 @@ export async function registerRuntimeHostHandlers(
   hostInitialization?: Promise<void>
 ): Promise<void> {
   const tasks: Promise<void>[] = [registerRuntimeEnvironmentHandlers(store, hostInitialization)]
-  if (process.platform === 'win32' || canCreateWslHostService()) {
+  if (canCreateWslHostService()) {
     tasks.push(
       import('../wsl/wsl-host-handlers').then(({ registerWslHostHandlers }) =>
         registerWslHostHandlers({

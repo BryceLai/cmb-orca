@@ -1,4 +1,4 @@
-import { restrictEnvironmentStoreToLocalWsl } from '../shared/remote-runtime/host-store/runtime-environment-store'
+import { disableManagedRuntimeEnvironments } from '../shared/remote-runtime/host-store/runtime-environment-store'
 // General Orca CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
 // `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
@@ -224,7 +224,7 @@ export async function runCliMain(
 }
 
 export function runCliExecutable(argv: string[], cwd: string): Promise<void> {
-  restrictEnvironmentStoreToLocalWsl()
+  disableManagedRuntimeEnvironments()
   return runCliMain(argv, cwd, useInlineEnvironmentStoreForCli).finally(
     closeAdmittedEnvironmentStore
   )
@@ -262,7 +262,7 @@ async function runClaudeTeams(argv: string[], cwd: string): Promise<void> {
 
 async function runAgentTeamsTmuxShim(argv: string[]): Promise<void> {
   try {
-    const client = new (await loadRuntimeClientClass())(undefined, 10_000)
+    const client = new (await loadRuntimeClientClass())(undefined, 10_000, null, null)
     const response = await client.call<{
       tmux: { stdout: string; stderr: string; exitCode: number }
     }>(

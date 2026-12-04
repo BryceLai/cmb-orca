@@ -21,10 +21,6 @@ import {
   runOrcaUninstallStep,
   type OrcaUninstallHost
 } from '../uninstall/orca-uninstall-cleanup'
-import {
-  listOrcaUninstallSshHosts,
-  removeOrcaUninstallSshHostHooks
-} from '../uninstall/orca-uninstall-ssh-hosts'
 import { stopTerminalDaemonsForUninstall } from '../daemon/providers/lifecycle/daemon-uninstall-shutdown'
 import { isLocalTerminalDaemonLive } from '../daemon/launch/local-terminal-daemon-stop'
 import { readLocalCliInstallStatus, removeLocalCliRegistration } from './cli'
@@ -54,8 +50,10 @@ async function createHost(store: Store): Promise<OrcaUninstallHost> {
     },
     getCliStatus: readLocalCliInstallStatus,
     removeCli: removeLocalCliRegistration,
-    listHosts: () => listOrcaUninstallSshHosts(userDataPath),
-    removeHostHooks: (hostId) => removeOrcaUninstallSshHostHooks(userDataPath, hostId),
+    listHosts: async () => [],
+    removeHostHooks: async () => {
+      throw new Error('Managed hosts are unavailable in CMB Desktop.')
+    },
     isTerminalDaemonLive: () => isLocalTerminalDaemonLive(userDataPath),
     stopTerminalDaemon: () => stopTerminalDaemonsForUninstall(userDataPath)
   }

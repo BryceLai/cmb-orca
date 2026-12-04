@@ -1,13 +1,18 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { AppState } from '../../types'
 import type { ManualRepoOrderEntry } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import {
+  ALL_EXECUTION_HOSTS_SCOPE,
   normalizeExecutionHostScope,
   normalizeExecutionHostOrder,
   normalizeVisibleExecutionHostIds
 } from '../../../../../shared/execution-host/execution-host'
 import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
-import { parsePersistedAutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
+import {
+  ALL_AUTOMATION_HOSTS_FILTER,
+  parsePersistedAutomationHostFilter
+} from '../../../../../shared/automations/ownership/automation-host-filter'
 import {
   normalizeActivityGroupBy,
   normalizeThreadReadFilter
@@ -35,11 +40,17 @@ export function hydrateWorkspaceFilters(
   return {
     // Why: ignore older positive-form keys so old profiles start from the new default (sleeping workspaces visible).
     showSleepingWorkspaces: !(ui.hideSleepingWorkspaces ?? DEFAULT_HIDE_SLEEPING_WORKSPACES),
-    workspaceHostScope: normalizeExecutionHostScope(ui.workspaceHostScope),
-    visibleWorkspaceHostIds: normalizeHydratedVisibleWorkspaceHostIds(ui),
+    workspaceHostScope: MANAGED_HOSTS_AVAILABLE
+      ? normalizeExecutionHostScope(ui.workspaceHostScope)
+      : ALL_EXECUTION_HOSTS_SCOPE,
+    visibleWorkspaceHostIds: MANAGED_HOSTS_AVAILABLE
+      ? normalizeHydratedVisibleWorkspaceHostIds(ui)
+      : null,
     workspaceHostOrder: normalizeExecutionHostOrder(ui.workspaceHostOrder),
     // Why: a malformed or legacy filter value must degrade to All hosts, never throw during hydration.
-    automationHostFilter: parsePersistedAutomationHostFilter(ui.automationHostFilter),
+    automationHostFilter: MANAGED_HOSTS_AVAILABLE
+      ? parsePersistedAutomationHostFilter(ui.automationHostFilter)
+      : ALL_AUTOMATION_HOSTS_FILTER,
     manualRepoOrder,
     // Why: apply the desktop-owned overlay immediately since UI state can arrive after a catalog or from another client.
     repos: orderedRepos,
@@ -60,11 +71,11 @@ export function hydrateWorkspaceFilters(
         : persistedFilterRepoIds.filter((repoId) => validRepoIds.has(repoId)),
     agentsVisibleHostIds: preserveStringArrayIdentity(
       s.agentsVisibleHostIds,
-      normalizeVisibleExecutionHostIds(ui.agentsVisibleHostIds)
+      MANAGED_HOSTS_AVAILABLE ? normalizeVisibleExecutionHostIds(ui.agentsVisibleHostIds) : null
     ),
     botsVisibleHostIds: preserveStringArrayIdentity(
       s.botsVisibleHostIds,
-      normalizeVisibleExecutionHostIds(ui.botsVisibleHostIds)
+      MANAGED_HOSTS_AVAILABLE ? normalizeVisibleExecutionHostIds(ui.botsVisibleHostIds) : null
     ),
     agentsFilterRepoIds: preserveStringArrayIdentity(
       s.agentsFilterRepoIds,

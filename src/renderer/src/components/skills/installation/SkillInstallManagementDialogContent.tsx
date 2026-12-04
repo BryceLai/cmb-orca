@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -89,12 +90,14 @@ export function SkillInstallManagementDialogContent({
         <DialogTitle>{copy.title}</DialogTitle>
         <DialogDescription>{copy.description}</DialogDescription>
       </DialogHeader>
-      <SkillInstallMachineSelect
-        value={environmentId}
-        onChange={onEnvironmentChange}
-        localLabel={copy.localMachine}
-        environments={runtimeEnvironments}
-      />
+      {MANAGED_HOSTS_AVAILABLE ? (
+        <SkillInstallMachineSelect
+          value={environmentId}
+          onChange={onEnvironmentChange}
+          localLabel={copy.localMachine}
+          environments={runtimeEnvironments}
+        />
+      ) : null}
       {busy && installs.length === 0 ? <Loader2 className="mx-auto size-5 animate-spin" /> : null}
       {!busy && installs.length === 0 ? (
         <p className="rounded-md border border-border p-4 text-sm text-muted-foreground">

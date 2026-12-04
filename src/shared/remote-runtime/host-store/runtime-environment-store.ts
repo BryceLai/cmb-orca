@@ -1,45 +1,39 @@
-import { classifyRuntimeEnvironmentHost } from '../host-catalog/runtime-environment-host-kind'
-import {
-  getPreferredPairingOffer,
-  type KnownRuntimeEnvironment
-} from '../host-catalog/runtime-environments'
 import { RuntimeEnvironmentStoreError } from './runtime-environment-store-records'
 import type * as core from './runtime-environment-store-operations'
 import { submitEnvironmentStoreCommand } from './runtime-environment-store-worker-client'
 
-let localWslOnly = false
+let managedEnvironmentsDisabled = false
 
-export function restrictEnvironmentStoreToLocalWsl(): void {
-  localWslOnly = true
+export function disableManagedRuntimeEnvironments(): void {
+  managedEnvironmentsDisabled = true
 }
 
-function requireLocalWsl(environment: KnownRuntimeEnvironment): KnownRuntimeEnvironment {
-  if (localWslOnly && classifyRuntimeEnvironmentHost(environment).kind !== 'wsl') {
+function requireManagedRuntimeEnvironments(): void {
+  if (managedEnvironmentsDisabled) {
     throw new RuntimeEnvironmentStoreError(
       'invalid_argument',
-      'Remote Orca Server is unavailable in CMB Desktop.'
+      'Managed hosts are unavailable in CMB Desktop.'
     )
   }
-  return environment
 }
 
 export async function listEnvironments(
   ...args: Parameters<typeof core.listEnvironments>
 ): Promise<ReturnType<typeof core.listEnvironments>> {
+  if (managedEnvironmentsDisabled) {
+    return []
+  }
   const reply = await submitEnvironmentStoreCommand({ operation: 'listEnvironments', args })
   if (reply.operation !== 'listEnvironments') {
     throw new Error('Unexpected environment store response')
   }
-  return localWslOnly
-    ? reply.value.filter(
-        (environment) => classifyRuntimeEnvironmentHost(environment).kind === 'wsl'
-      )
-    : reply.value
+  return reply.value
 }
 
 export async function addEnvironmentFromPairingCode(
   ...args: Parameters<typeof core.addEnvironmentFromPairingCode>
 ): Promise<ReturnType<typeof core.addEnvironmentFromPairingCode>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({
     operation: 'addEnvironmentFromPairingCode',
     args
@@ -53,6 +47,7 @@ export async function addEnvironmentFromPairingCode(
 export async function addOrUpdateEnvironmentFromPairingCode(
   ...args: Parameters<typeof core.addOrUpdateEnvironmentFromPairingCode>
 ): Promise<ReturnType<typeof core.addOrUpdateEnvironmentFromPairingCode>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({
     operation: 'addOrUpdateEnvironmentFromPairingCode',
     args
@@ -76,6 +71,7 @@ export async function parseRemotePairingCode(
 export async function removeEnvironment(
   ...args: Parameters<typeof core.removeEnvironment>
 ): Promise<ReturnType<typeof core.removeEnvironment>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({ operation: 'removeEnvironment', args })
   if (reply.operation !== 'removeEnvironment') {
     throw new Error('Unexpected environment store response')
@@ -86,6 +82,7 @@ export async function removeEnvironment(
 export async function updateEnvironmentFromPairingCode(
   ...args: Parameters<typeof core.updateEnvironmentFromPairingCode>
 ): Promise<ReturnType<typeof core.updateEnvironmentFromPairingCode>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({
     operation: 'updateEnvironmentFromPairingCode',
     args
@@ -99,6 +96,7 @@ export async function updateEnvironmentFromPairingCode(
 export async function replaceEnvironmentPairing(
   ...args: Parameters<typeof core.replaceEnvironmentPairing>
 ): Promise<ReturnType<typeof core.replaceEnvironmentPairing>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({
     operation: 'replaceEnvironmentPairing',
     args
@@ -113,19 +111,18 @@ export { getPairingConnectionDependency } from './runtime-environment-selection'
 export async function resolveEnvironment(
   ...args: Parameters<typeof core.resolveEnvironment>
 ): Promise<ReturnType<typeof core.resolveEnvironment>> {
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({ operation: 'resolveEnvironment', args })
   if (reply.operation !== 'resolveEnvironment') {
     throw new Error('Unexpected environment store response')
   }
-  return requireLocalWsl(reply.value)
+  return reply.value
 }
 
 export async function resolveEnvironmentPairingOffer(
   ...args: Parameters<typeof core.resolveEnvironmentPairingOffer>
 ): Promise<ReturnType<typeof core.resolveEnvironmentPairingOffer>> {
-  if (localWslOnly) {
-    return getPreferredPairingOffer(await resolveEnvironment(...args))
-  }
+  requireManagedRuntimeEnvironments()
   const reply = await submitEnvironmentStoreCommand({
     operation: 'resolveEnvironmentPairingOffer',
     args

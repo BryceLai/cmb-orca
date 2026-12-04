@@ -55,8 +55,6 @@ export type ComposerRuntimeTargetModel = {
   selectedRepoRuntimeEnvironmentId: string | null
   /** Transport to the selected repo's owner; `null` with no repo selected. */
   selectedRepoTarget: RuntimeClientTarget | null
-  selectedRecipeRepoId: string | null
-  selectedRecipeRepoConnectionId: string | null
   ephemeralVmsEnabled: boolean
   ephemeralVmRecipes: OrcaVmRecipe[]
   selectedEphemeralVmRecipeId: string | null

@@ -1818,6 +1818,7 @@
     "uninstall": {
       "groupTitle": "解除安裝",
       "title": "解除安裝 Orca",
+      "localSearchDescription": "解除安裝 Orca，並清理此電腦上的代理程式鉤子及命令列工具。",
       "searchDescription": "移除代理程式鉤子、orca 指令、orca serve 伺服器，以及 SSH 主機上的鉤子。",
       "keywords": {
         "uninstall": "解除安裝",
@@ -24962,9 +24963,12 @@
       "clearError": "無法清除搜尋資料。請重試。",
       "webUnsupported": "請從該電腦的 Orca 桌面 App 開啟工作階段搜尋。",
       "title": "代理程式工作階段搜尋",
+      "localDescription": "搜尋代理程式在此電腦上的對話和操作。",
       "description": "搜尋此電腦及任何已配對 Orca 伺服器上代理程式說過或做過的事。",
+      "localSearchDescription": "啟用此電腦的工作階段搜尋，或清除搜尋資料。",
       "searchDescription": "啟用此電腦與已配對伺服器的工作階段搜尋，或清除搜尋資料。",
       "indexComputers": "搜尋工作階段內容",
+      "localConsent": "Orca 在此電腦上儲存代理程式對話的搜尋索引。",
       "computersConsent": "每台電腦都會保存各自的代理程式對話搜尋索引。經過驗證的已配對用戶端可以接收搜尋結果。",
       "serverVersion": "Orca v{{version}}",
       "rowSwitchLabel": "搜尋 {{host}} 上的工作階段",

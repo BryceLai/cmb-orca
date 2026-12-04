@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
@@ -309,7 +310,9 @@ export function ExperimentalPane({
           <ActivityCenterExperimentalSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
 
-        <EphemeralVmsExperimentalSetting settings={settings} updateSettings={updateSettings} />
+        {MANAGED_HOSTS_AVAILABLE ? (
+          <EphemeralVmsExperimentalSetting settings={settings} updateSettings={updateSettings} />
+        ) : null}
 
         {wslHostsAvailable() ? (
           <WslHostsExperimentalSetting settings={settings} updateSettings={updateSettings} />

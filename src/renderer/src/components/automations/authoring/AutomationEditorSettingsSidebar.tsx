@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
 import { AutomationAgentLaunchPicker } from './AutomationAgentLaunchPicker'
 import type { ProspectiveWorkspace } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
@@ -253,7 +254,7 @@ export function AutomationEditorSettingsSidebar({
             />
           </Field>
         </div>
-        {destination ? (
+        {MANAGED_HOSTS_AVAILABLE && destination ? (
           <div className="mb-4">
             <AutomationDestinationField
               control={destination}

@@ -31,7 +31,6 @@ import { useAppStore } from '@/store/index'
 import { getRepositoryIconSectionId } from './repository-settings-targets'
 import { RepositoryIconPicker } from './identity/RepositoryIconPicker'
 import { getRepositoryPaneSearchMetadata } from './repository-search'
-import { RepositoryHostSetupsSection } from './hosts/RepositoryHostSetupsSection'
 import { RepoSettingsDraftInput } from './RepositorySettingsDraftInput'
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
 import { RepositoryAgentTrustSection } from './RepositoryAgentTrustSection'
@@ -94,9 +93,6 @@ export function RepositoryPane({
   updateRepo,
   removeProject,
   project = null,
-  selectedProjectSetupId,
-  settingsSelectionKey,
-  settingsEntryRepoIds,
   removalScope = 'project',
   removalSetups = EMPTY_REMOVAL_SETUPS,
   isLocalWindowsProject = false,
@@ -190,7 +186,6 @@ export function RepositoryPane({
     mcp: mcpEntries,
     sharedPaths: symlinkEntries,
     sourceControlAi: sourceControlAiEntries,
-    hostSetups: hostSetupEntries,
     projectRuntime: projectRuntimeEntries,
     removeProject: removeProjectEntry,
     sidebarVisibility: sidebarVisibilityEntry
@@ -307,16 +302,6 @@ export function RepositoryPane({
 
         {!isFolder ? (
           <>
-            <RepositoryHostSetupsSection
-              repo={repo}
-              selectedProjectSetupId={selectedProjectSetupId}
-              settingsSelectionKey={settingsSelectionKey}
-              settingsEntryRepoIds={settingsEntryRepoIds}
-              forceVisible={forceFullPaneForRepoMatch}
-              searchQuery={searchQuery}
-              searchEntries={hostSetupEntries}
-            />
-
             <RepositoryWindowsRuntimeSection
               repo={repo}
               repoDisplayName={repo.displayName}

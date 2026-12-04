@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React, { useCallback, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { useRemoteRepo } from './AddRepoSteps'
@@ -331,7 +332,11 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
         createParent={createParent}
         createError={createError}
         isCreating={isCreating}
-        hostSelector={<AddRepoHostSelectorSlot hostSelection={hostSelection} />}
+        hostSelector={
+          MANAGED_HOSTS_AVAILABLE ? (
+            <AddRepoHostSelectorSlot hostSelection={hostSelection} />
+          ) : undefined
+        }
         windowsDriveNotice={startStepNotice}
         actionsDisabled={!hostSelection.selectedHostId}
         browseHostKind={hostSelection.selectedParsedHost?.kind === 'local' ? 'local' : 'runtime'}

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -138,18 +139,19 @@ export default function NewWorkspaceComposerCard(
     (option) => option.kind === 'needs-setup'
   )
   // Warm when a usable Set location row appears so reading the picker overlaps the chunk load.
-  const hasSetLocationOption = needsSetupProjectHostSetupOptions.some(
-    (option) => option.canSetLocation
-  )
+  const hasSetLocationOption =
+    MANAGED_HOSTS_AVAILABLE &&
+    needsSetupProjectHostSetupOptions.some((option) => option.canSetLocation)
   React.useEffect(() => {
     if (hasSetLocationOption) {
       void loadSetProjectLocationDialog().catch(() => {})
     }
   }, [hasSetLocationOption])
   const shouldShowRunTargetPicker =
-    readyProjectHostSetupOptions.length > 0 ||
-    ephemeralVmRecipes.length > 0 ||
-    needsSetupProjectHostSetupOptions.length > 0
+    MANAGED_HOSTS_AVAILABLE &&
+    (readyProjectHostSetupOptions.length > 0 ||
+      ephemeralVmRecipes.length > 0 ||
+      needsSetupProjectHostSetupOptions.length > 0)
   const sshStatusLabel = selectedRepoSshStatus
     ? getSshStatusLabel(selectedRepoSshStatus)
     : t('auto.components.NewWorkspaceComposerCard.notConnected', 'Not connected')

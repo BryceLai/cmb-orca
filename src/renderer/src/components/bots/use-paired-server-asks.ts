@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { useSyncExternalStore } from 'react'
 import type { Bot } from '../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -44,7 +45,7 @@ const botCardsRead = createBotHostRead<readonly PairedServerAskCard[]>(
 
 /** Agents on paired servers waiting for a person to let them message `bot`, read from its host. */
 export function usePairedServerAsks(bot: Bot | null): readonly PairedServerAskCard[] {
-  return useBotHostRead(botCardsRead, bot) ?? NO_CARDS
+  return useBotHostRead(botCardsRead, MANAGED_HOSTS_AVAILABLE ? bot : null) ?? NO_CARDS
 }
 
 // Every card this computer holds, for the server chats they are answered in.

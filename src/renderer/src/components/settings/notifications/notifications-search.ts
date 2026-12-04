@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -110,23 +111,30 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
       )
     ]
   },
-  {
-    title: translate('auto.components.settings.notifications.search.machines', 'Machines'),
-    description: translate(
-      'auto.components.settings.notifications.search.machinesDescription',
-      'Choose which machines can show notifications on this computer, such as SSH machines or paired servers.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.host', 'host'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.remote', 'remote'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.ssh', 'ssh'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.mute', 'mute')
-    ]
-  },
+  ...(MANAGED_HOSTS_AVAILABLE
+    ? [
+        {
+          title: translate('auto.components.settings.notifications.search.machines', 'Machines'),
+          description: translate(
+            'auto.components.settings.notifications.search.machinesDescription',
+            'Choose which machines can show notifications on this computer, such as SSH machines or paired servers.'
+          ),
+          keywords: [
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.ca8faa40d7',
+              'notifications'
+            ),
+            ...translateSearchKeyword('auto.components.settings.notifications.search.host', 'host'),
+            ...translateSearchKeyword(
+              'auto.components.settings.notifications.search.remote',
+              'remote'
+            ),
+            ...translateSearchKeyword('auto.components.settings.notifications.search.ssh', 'ssh'),
+            ...translateSearchKeyword('auto.components.settings.notifications.search.mute', 'mute')
+          ]
+        }
+      ]
+    : []),
   {
     title: translate(
       'auto.components.settings.notifications.search.8eeee85a4f',

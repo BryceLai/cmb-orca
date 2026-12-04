@@ -1,6 +1,5 @@
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
-import { canCreateWslHostService } from '../wsl/wsl-host-service-availability'
 import { registerNonWindowsWslIpcStubs } from '../wsl/non-windows-wsl-ipc-stubs'
 import { installProjectRuntimeGitRouter } from '../../workspaces/execution-host/project-runtime-git-router'
 import type { Store } from '../../persistence/loading-store/store'
@@ -19,7 +18,6 @@ import { registerStatsHandlers } from '../stats'
 import { registerLazyRateLimitHandlers } from '../lazy-rate-limits-handlers'
 import { registerRuntimeHandlers } from '../runtime'
 import { registerRuntimeHostHandlers } from './runtime-host-handler-registration'
-import { registerLazyEphemeralVmHandlers } from '../ephemeral-vm/lazy-ephemeral-vm-handlers'
 import { registerLazyAiVaultHandlers } from '../ai-vault/lazy-ai-vault-handlers'
 import { folderWorkspacePathsFromList } from '../../ai-vault/discovery/ai-vault-session-sources-registry'
 import { registerLazyNativeChatHandlers } from '../lazy-native-chat-handlers'
@@ -162,18 +160,8 @@ export async function registerCoreHandlers(
     registerFilesystemWatcherHandlers()
     registerRuntimeHandlers(runtime)
     const hostsReady = registerRuntimeHostHandlers(store, lifecycleOptions.hostInitialization)
-    if (process.platform === 'win32' || canCreateWslHostService()) {
-      const [{ registerWslMoveWiring }, { registerWslDriveProjectHandlers }] = await Promise.all([
-        import('../wsl/wsl-move-driver-wiring'),
-        import('../wsl/wsl-drive-project-handlers')
-      ])
-      registerWslMoveWiring(store, runtime)
-      registerWslDriveProjectHandlers(store, runtime)
-    } else {
-      registerNonWindowsWslIpcStubs()
-    }
+    registerNonWindowsWslIpcStubs()
     installProjectRuntimeGitRouter(store)
-    registerLazyEphemeralVmHandlers(store, pluginService)
     // Session history and terminal resume are not chats; skip booting an empty chat journal host.
     const ensureStructuredSessionOwnership = async () => {
       const { ensurePersistedStructuredAgentSessionHostUnlessRefused } =

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React from 'react'
 import { RailPageFilterButton } from '@/components/rail-page/RailPageToolbar'
 import { RailPageFilterPill } from '@/components/rail-page/RailPageFilterPill'
@@ -207,7 +208,7 @@ export function AutomationListFilterMenu({
             <DropdownMenuSeparator />
           </>
         ) : null}
-        {hostEntries ? (
+        {MANAGED_HOSTS_AVAILABLE && hostEntries ? (
           <>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>

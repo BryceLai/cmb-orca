@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 // Where a new bot runs: Computer and Agent side by side, in New bot and Import from another app.
 import React, { useEffect, useId, useRef } from 'react'
 import { Label } from '@/components/ui/label'
@@ -111,26 +112,31 @@ export function BotRunsOnPicker({
   const agentLabel = t('bots.new.agent', 'Agent')
   const controls = (
     <>
-      <div className="min-w-0 space-y-1">
-        <Label variant="settings">{t('bots.new.computer', 'Host')}</Label>
-        <div ref={computerRef}>
-          <BotComputerPicker
-            hostChoice={hostChoice}
-            allowWslSetup={allowWslSetup}
-            onManageHosts={onManageHosts}
-            errorId={computerError ? computerErrorId : undefined}
-          />
+      {MANAGED_HOSTS_AVAILABLE ? (
+        <div className="min-w-0 space-y-1">
+          <Label variant="settings">{t('bots.new.computer', 'Host')}</Label>
+          <div ref={computerRef}>
+            <BotComputerPicker
+              hostChoice={hostChoice}
+              allowWslSetup={allowWslSetup}
+              onManageHosts={onManageHosts}
+              errorId={computerError ? computerErrorId : undefined}
+            />
+          </div>
+          {computerHint ? (
+            <p
+              id={computerError ? computerErrorId : undefined}
+              role={computerError ? 'alert' : undefined}
+              className={cn(
+                'text-2xs',
+                computerError ? 'text-destructive' : 'text-muted-foreground'
+              )}
+            >
+              {computerHint}
+            </p>
+          ) : null}
         </div>
-        {computerHint ? (
-          <p
-            id={computerError ? computerErrorId : undefined}
-            role={computerError ? 'alert' : undefined}
-            className={cn('text-2xs', computerError ? 'text-destructive' : 'text-muted-foreground')}
-          >
-            {computerHint}
-          </p>
-        ) : null}
-      </div>
+      ) : null}
       <div className="min-w-0 space-y-1">
         <Label variant="settings">{agentLabel}</Label>
         <div
@@ -209,7 +215,14 @@ export function BotRunsOnPicker({
   )
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">{controls}</div>
+      <div
+        className={cn(
+          'grid gap-2',
+          MANAGED_HOSTS_AVAILABLE && 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
+        )}
+      >
+        {controls}
+      </div>
       <BotWslSetupCard
         state={setupState}
         onCancel={wslSetup.cancel}

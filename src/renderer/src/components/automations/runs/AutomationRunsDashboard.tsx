@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React, { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Search } from 'lucide-react'
 import {
@@ -130,30 +131,34 @@ export function AutomationRunsDashboard({
                 <RailPageFilterButton activeCount={activeFilterCount} />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    {t('auto.components.automations.AutomationRunsDashboard.host', 'Host')}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="scrollbar-sleek max-h-80 overflow-y-auto">
-                    <DropdownMenuCheckboxItem
-                      checked={hostKeys.length === 0}
-                      onCheckedChange={() => setHostKeys([])}
-                    >
-                      {t('auto.components.automations.hostPicker.allHosts', 'All hosts')}
-                    </DropdownMenuCheckboxItem>
-                    {hostOptions.map((host) => (
-                      <DropdownMenuCheckboxItem
-                        key={host.key}
-                        checked={hostKeys.includes(host.key)}
-                        onCheckedChange={() => toggleHost(host.key)}
-                        onSelect={(event) => event.preventDefault()}
-                      >
-                        {host.label}
-                      </DropdownMenuCheckboxItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSeparator />
+                {MANAGED_HOSTS_AVAILABLE ? (
+                  <>
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger>
+                        {t('auto.components.automations.AutomationRunsDashboard.host', 'Host')}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent className="scrollbar-sleek max-h-80 overflow-y-auto">
+                        <DropdownMenuCheckboxItem
+                          checked={hostKeys.length === 0}
+                          onCheckedChange={() => setHostKeys([])}
+                        >
+                          {t('auto.components.automations.hostPicker.allHosts', 'All hosts')}
+                        </DropdownMenuCheckboxItem>
+                        {hostOptions.map((host) => (
+                          <DropdownMenuCheckboxItem
+                            key={host.key}
+                            checked={hostKeys.includes(host.key)}
+                            onCheckedChange={() => toggleHost(host.key)}
+                            onSelect={(event) => event.preventDefault()}
+                          >
+                            {host.label}
+                          </DropdownMenuCheckboxItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
                     {t('auto.components.automations.AutomationRunsDashboard.status', 'Status')}

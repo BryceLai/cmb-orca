@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import React, { Suspense } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '@/store'
@@ -11,7 +12,7 @@ const WslMovedProjectsSectionSurface = lazy(() => import('./WslMovedProjectsSect
  */
 const WslMovedProjectsSection = React.memo(function WslMovedProjectsSection() {
   const hasMovedProjects = useAppStore((state) => state.wslMovedProjects.length > 0)
-  if (!hasMovedProjects) {
+  if (!MANAGED_HOSTS_AVAILABLE || !hasMovedProjects) {
     return null
   }
   return (

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { ChevronRight, Loader2, MonitorUp, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -154,7 +155,7 @@ export function SkillManagedInstallRow({
                 {t('auto.components.skills.managedInstall.cancel', 'Cancel')}
               </Button>
             ) : null}
-            {activeShare ? (
+            {MANAGED_HOSTS_AVAILABLE && activeShare ? (
               <Button
                 variant="outline"
                 size="sm"

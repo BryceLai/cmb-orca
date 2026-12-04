@@ -21,6 +21,7 @@ export const WSL_HOSTS_GATED_OFF_MESSAGE = 'WSL hosts are turned off for this la
 let promoted: { hasSavedWslHost: boolean; hasWslMoveCutover: boolean } | null = null
 // Also fixed for the run: a mid-run flip could pull a live host or an in-flight move from under the user.
 let policyBlocked = false
+let managedWslHostsDisabled = false
 // The cached remote policy this launch read; null when the internal gate was closed, so none was read.
 let policyState: WslHostsPolicyState | null = null
 // What a block asks for already-moved projects; `keep` whenever nothing blocks.
@@ -88,7 +89,15 @@ export async function configureWslHostsGate(facts: {
   publishWslHostsGateState(process.env, state)
 }
 
+export function disableManagedWslHosts(): void {
+  managedWslHostsDisabled = true
+  publishWslHostsGateState(process.env, 'closed')
+}
+
 export function wslHostsGateState(): WslHostsGateState {
+  if (managedWslHostsDisabled) {
+    return 'closed'
+  }
   return resolveWslHostsGateState({
     gateOpen: wslHostsGateOpen(),
     hasSavedWslHost: promoted?.hasSavedWslHost ?? false,
@@ -117,7 +126,7 @@ export function wslHostsOptedIn(
 
 /** The internal gate itself, less a remote policy block: adding hosts and starting moves need it. */
 export function wslHostsGateOpen(): boolean {
-  return isWslHostsInternalGateOpen(process.env) && !policyBlocked
+  return !managedWslHostsDisabled && isWslHostsInternalGateOpen(process.env) && !policyBlocked
 }
 
 // A block the live policy fetch cached during this run. It stops new work at once; the gate

@@ -801,6 +801,7 @@
     "uninstall": {
       "groupTitle": "卸载",
       "title": "卸载 Orca",
+      "localSearchDescription": "卸载 Orca，并清理本机的智能体钩子和命令行工具。",
       "searchDescription": "移除智能体钩子、orca 命令、orca serve 服务器和 SSH 主机上的钩子",
       "keywords": {
         "uninstall": "卸载",
@@ -25032,7 +25033,9 @@
       "clearError": "无法清除搜索数据，请重试",
       "webUnsupported": "请在该计算机上的 Orca 桌面应用中开启会话搜索",
       "title": "代理会话搜索",
+      "localDescription": "搜索智能体在本机的对话和操作。",
       "description": "搜索你的代理在此计算机和任何已配对 Orca 服务器上说过的话和执行过的操作",
+      "localSearchDescription": "开启本机的会话搜索，或清除搜索数据。",
       "searchDescription": "为此计算机和已配对服务器开启会话搜索，或清除搜索数据",
       "indexComputers": "搜索会话内容",
       "serverVersion": "Orca v{{version}}",
@@ -25050,6 +25053,7 @@
       "openInSidebarCopy": "输入你记得的内容，或询问代理：“查找我们修复登录超时问题的那个会话”",
       "open": "打开",
       "enableOnAll": "在所有电脑上启用",
+      "localConsent": "Orca 在本机保存智能体对话的搜索索引。",
       "computersConsent": "每台计算机都会保留各自的智能体对话可搜索索引，已通过身份验证的配对客户端可以接收搜索结果"
     },
     "dialog": {

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { selectWslHostsServing } from '../../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export function useSidebarHostScopeOptions(): {
   const hostLabelOverrides = useMemo(() => getHostDisplayLabelOverrides(settings), [settings])
   const hostOptions = useMemo(() => {
     readUiLanguageMemoInput(language)
-    return buildSidebarHostOptions({
+    const options = buildSidebarHostOptions({
       repos,
       sshTargetLabels,
       sshConnectionStates,
@@ -46,6 +47,7 @@ export function useSidebarHostScopeOptions(): {
       wslHostServerFilesMissing,
       ephemeralVmHosts
     })
+    return MANAGED_HOSTS_AVAILABLE ? options : options.filter((host) => host.id === 'local')
   }, [
     repos,
     sshTargetLabels,

@@ -1,3 +1,4 @@
+import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { Activity, Blocks, GitCommitHorizontal, Plug, Server } from 'lucide-react'
 import React from 'react'
 import {
@@ -190,16 +191,18 @@ export function StatusBarVisibilityMenu({
           <AgentIcon agent="dsh" size={14} />
           {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
         </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('ssh')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('ssh')
-            toggleStatusBarItem('ssh')
-          }}
-        >
-          <Server className="size-3.5" />
-          {t('auto.components.status.bar.StatusBar.24ac89df1a', 'Remote Hosts')}
-        </DropdownMenuCheckboxItem>
+        {MANAGED_HOSTS_AVAILABLE ? (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('ssh')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('ssh')
+              toggleStatusBarItem('ssh')
+            }}
+          >
+            <Server className="size-3.5" />
+            {t('auto.components.status.bar.StatusBar.24ac89df1a', 'Remote Hosts')}
+          </DropdownMenuCheckboxItem>
+        ) : null}
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('resource-usage')}
           onCheckedChange={() => {

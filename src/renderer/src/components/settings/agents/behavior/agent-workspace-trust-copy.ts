@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 // @protected-copy: folder trust setting copy.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -18,22 +19,27 @@ export function getAgentWorkspaceTrustDescription(t: Translate = translate): str
 }
 
 export function getAgentWorkspaceTrustSearchKeywords(): string[] {
-  return searchKeywords([
-    { key: 'auto.components.settings.agents.search.agent-trust-trust', fallback: 'trust' },
-    { key: 'auto.components.settings.agents.search.agent-trust-folder', fallback: 'folder' },
-    { key: 'auto.components.settings.agents.search.agent-trust-worktree', fallback: 'worktree' },
-    { key: 'auto.components.settings.agents.search.c64059f50d', fallback: 'prompt' },
-    { key: 'auto.components.settings.agents.search.0d752916f8', fallback: 'hooks' },
-    { key: 'auto.components.settings.agents.search.96ba2373b6', fallback: 'agent' },
-    {
-      key: 'auto.components.settings.agents.search.f412abbba5',
-      fallback: 'claude',
-      englishOnly: true
-    },
-    {
-      key: 'auto.components.settings.agents.search.5ded38b843',
-      fallback: 'codex',
-      englishOnly: true
-    }
-  ])
+  return searchKeywords(
+    [
+      { key: 'auto.components.settings.agents.search.agent-trust-trust', fallback: 'trust' },
+      { key: 'auto.components.settings.agents.search.agent-trust-folder', fallback: 'folder' },
+      { key: 'auto.components.settings.agents.search.agent-trust-worktree', fallback: 'worktree' },
+      { key: 'auto.components.settings.agents.search.c64059f50d', fallback: 'prompt' },
+      { key: 'auto.components.settings.agents.search.0d752916f8', fallback: 'hooks' },
+      { key: 'auto.components.settings.agents.search.96ba2373b6', fallback: 'agent' },
+      {
+        key: 'auto.components.settings.agents.search.f412abbba5',
+        fallback: 'claude',
+        englishOnly: true
+      },
+      {
+        key: 'auto.components.settings.agents.search.5ded38b843',
+        fallback: 'codex',
+        englishOnly: true
+      }
+    ].filter(
+      ({ fallback }) =>
+        (fallback !== 'claude' && fallback !== 'codex') || isShippedTuiAgent(fallback)
+    )
+  )
 }

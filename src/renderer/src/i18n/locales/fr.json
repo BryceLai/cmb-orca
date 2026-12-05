@@ -1733,7 +1733,7 @@
         "customRules": "Règles personnalisées",
         "cancelAdd": "Annuler",
         "hidden": "Tous masqués",
-        "description": "Claude Code, GSD et autres emplacements",
+        "description": "GSD et autres emplacements des arbres de travail",
         "shown": "Affichés par défaut"
       },
       "openIn": {
@@ -8860,7 +8860,7 @@
           "1188e56af4": "Copier l'exemple de prompt",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "Collez l'un de ces exemples dans Claude Code, Codex ou un autre agent, dans un projet où la skill est installée.",
+          "c5325e91f6": "Collez un de ces exemples dans un agent, dans un projet où la compétence est installée.",
           "2a180694f7": "Essayez — exemples de prompts",
           "5ec620ccc4": "Échec de la copie.",
           "a602d43069": "{{value0}} copié."
@@ -9073,7 +9073,7 @@
             "shellEnvNamesEmpty": "Aucune variable ajoutée pour le moment.",
             "shellEnvNamesAlwaysPassed": "PATH, les paramètres régionaux et SSH_AUTH_SOCK sont toujours transmis. S'applique au prochain démarrage ou à la prochaine reprise d'un chat.",
             "shellEnvTitle": "Utiliser l'environnement de votre shell",
-            "shellEnvCopy": "Les chats Codex et Claude démarrent avec toutes les variables exportées par votre shell de connexion, comme un terminal. Désactivez pour choisir celles qu'ils reçoivent.",
+            "shellEnvCopy": "Comme le terminal, les chats d’agents héritent de toutes les variables exportées par votre shell de connexion. Désactivez cette option pour choisir celles à transmettre.",
             "shellEnvToggleLabel": "Activer l'utilisation de l'environnement de votre shell",
             "resumeTitle": "Reprendre automatiquement les discussions de travail après un redémarrage",
             "resumeCopy": "Lorsqu'Orca quitte ou installe une mise à jour, les discussions en cours reprennent automatiquement à la réouverture d'Orca.",

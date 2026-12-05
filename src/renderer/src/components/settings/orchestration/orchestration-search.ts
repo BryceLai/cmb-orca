@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -75,14 +76,18 @@ const getAllOrchestrationPaneSearchEntries = createLocalizedCatalog(() => [
         'auto.components.settings.orchestration.search.21c28ccdf7',
         'coordinator'
       ),
-      ...translateSearchKeyword(
-        'auto.components.settings.orchestration.search.32c5098e7b',
-        'claude'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.orchestration.search.f278fd04db',
-        'codex'
-      ),
+      ...(isShippedTuiAgent('claude')
+        ? translateSearchKeyword(
+            'auto.components.settings.orchestration.search.32c5098e7b',
+            'claude'
+          )
+        : []),
+      ...(isShippedTuiAgent('codex')
+        ? translateSearchKeyword(
+            'auto.components.settings.orchestration.search.f278fd04db',
+            'codex'
+          )
+        : []),
       ...translateSearchKeyword(
         'auto.components.settings.orchestration.search.08c65b12a2',
         'examples'

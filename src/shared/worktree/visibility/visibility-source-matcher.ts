@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import {
   createNormalizedPathInsideOrEqualMatcher,
   normalizeRuntimePathForComparison
@@ -11,7 +12,9 @@ export const BUILT_IN_WORKTREE_VISIBILITY_SOURCES: readonly {
   id: BuiltInWorktreeVisibilitySourceId
   relativeRootSegments: readonly string[]
 }[] = [
-  { id: 'claude', relativeRootSegments: ['.claude', 'worktrees'] },
+  ...(isShippedTuiAgent('claude')
+    ? [{ id: 'claude' as const, relativeRootSegments: ['.claude', 'worktrees'] }]
+    : []),
   { id: 'gsd', relativeRootSegments: ['.gsd-workspaces'] }
 ]
 

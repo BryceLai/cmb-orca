@@ -1322,7 +1322,7 @@
         "customRules": "사용자 지정 규칙",
         "cancelAdd": "취소",
         "hidden": "모두 숨김",
-        "description": "Claude Code, GSD 및 기타 위치",
+        "description": "GSD 및 기타 작업 트리 위치",
         "shown": "기본적으로 표시"
       },
       "openIn": {
@@ -8289,7 +8289,7 @@
           "1188e56af4": "예시 프롬프트 복사",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "이 중 하나를 Claude Code, Codex 또는 해당 스킬이 설치된 프로젝트의 다른 에이전트에 붙여넣으세요.",
+          "c5325e91f6": "스킬이 설치된 프로젝트에서 예시를 에이전트에 붙여넣으세요.",
           "2a180694f7": "시도해 보세요 - 예시 프롬프트",
           "5ec620ccc4": "복사하지 못했습니다.",
           "a602d43069": "{{value0}}을(를) 복사했습니다."
@@ -8502,7 +8502,7 @@
             "shellEnvNamesEmpty": "아직 추가된 변수가 없습니다.",
             "shellEnvNamesAlwaysPassed": "PATH, 로캘, SSH_AUTH_SOCK은 항상 전달됩니다. 다음에 채팅을 시작하거나 재개할 때 적용됩니다.",
             "shellEnvTitle": "셸 환경 사용",
-            "shellEnvCopy": "Codex 및 Claude 채팅은 터미널과 마찬가지로 로그인 셸이 내보내는 모든 변수를 가지고 시작합니다. 끄면 전달할 변수를 선택할 수 있습니다.",
+            "shellEnvCopy": "에이전트 채팅은 터미널과 마찬가지로 로그인 셸이 내보내는 모든 변수를 상속합니다. 끄면 전달할 변수를 선택할 수 있습니다.",
             "shellEnvToggleLabel": "셸 환경 사용 전환",
             "resumeTitle": "다시 시작한 후 작업 중인 채팅을 자동으로 재개합니다.",
             "resumeCopy": "Orca가 종료되거나 업데이트를 설치하면 Orca가 다시 열릴 때 작업 중이던 채팅이 자동으로 재개됩니다.",

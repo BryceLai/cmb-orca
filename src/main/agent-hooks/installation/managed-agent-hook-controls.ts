@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type {
   AgentHookInstallStatus,
   AgentHookTarget
@@ -89,11 +90,9 @@ function skippedStatus(
 }
 
 function selectedInstallers(options: InstallOptions): readonly ManagedAgentHookInstaller[] {
-  if (!options.agents) {
-    return MANAGED_AGENT_HOOK_INSTALLERS
-  }
-  const allowed = new Set(options.agents)
-  return MANAGED_AGENT_HOOK_INSTALLERS.filter(([agent]) => allowed.has(agent))
+  return MANAGED_AGENT_HOOK_INSTALLERS.filter(
+    ([agent]) => isShippedTuiAgent(agent) && (!options.agents || options.agents.includes(agent))
+  )
 }
 
 async function runInstaller(
@@ -119,7 +118,7 @@ async function runInstaller(
 async function refreshExistingManagedScripts(options: InstallOptions): Promise<void> {
   const allowed = options.agents ? new Set(options.agents) : null
   for (const [agent, refresh] of MANAGED_AGENT_HOOK_SCRIPT_REFRESHERS) {
-    if (allowed !== null && !allowed.has(agent)) {
+    if (!isShippedTuiAgent(agent) || (allowed !== null && !allowed.has(agent))) {
       continue
     }
     try {
@@ -235,8 +234,12 @@ export async function removeManagedAgentHooksAsync(
   )
 }
 
-export function getManagedAgentHookStatuses(): AgentHookInstallStatus[] {
-  return MANAGED_AGENT_HOOK_STATUS_READERS.map(([agent, getStatus]) => {
+export function getManagedAgentHookStatuses(
+  agents?: readonly AgentHookTarget[]
+): AgentHookInstallStatus[] {
+  return MANAGED_AGENT_HOOK_STATUS_READERS.filter(
+    ([agent]) => !agents || agents.includes(agent)
+  ).map(([agent, getStatus]) => {
     try {
       return getStatus()
     } catch (error) {
@@ -251,12 +254,13 @@ export async function applyAgentStatusHooksEnabled(
   options: ApplyOptions = {}
 ): Promise<AgentHookInstallStatus[]> {
   if (!enabled) {
+    const agents = selectedInstallers(options).map(([agent]) => agent)
     return options.keepSharedEntries
-      ? getManagedAgentHookStatuses()
-      : await removeManagedAgentHooks()
+      ? getManagedAgentHookStatuses(agents)
+      : await removeManagedAgentHooks({ agents })
   }
   const disabled = normalizeDisabledTuiAgents(settings?.disabledTuiAgents).filter(
-    isManagedAgentHookTarget
+    (agent): agent is AgentHookTarget => isManagedAgentHookTarget(agent) && isShippedTuiAgent(agent)
   )
   const installed = await installManagedAgentHooks(settings, options)
   const disabledToRemove = options.shouldContinue

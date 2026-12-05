@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import {
   WorkspaceCleanupCodexHistoryDiskUsageParams,
   WorkspaceCleanupPreviewParams,
@@ -23,6 +24,9 @@ async function readCodexHistoryDiskUsage(
   consumerId: string | undefined,
   { runtime, connectionId, signal }: RpcContext
 ): ReturnType<typeof getCodexHistoryDiskUsage> {
+  if (!isShippedTuiAgent('codex')) {
+    return { bytes: 0, rollouts: 0, complete: true }
+  }
   const settings = runtime.requireStore().getSettings()
   if (!consumerId) {
     return getCodexHistoryDiskUsage(settings)

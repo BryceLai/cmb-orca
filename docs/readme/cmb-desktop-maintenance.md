@@ -18,6 +18,8 @@
 
 内网桌面版提供 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）、DeepSeek Harness（`dsh`）、CodeBuddy（`codebuddy`）和 MiMo Code（`mimo-code`）。设置、终端启动、原生聊天和 CLI 共同使用 [内置名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
 
+内网版停用 Codex 和 Claude Code 的配置维护、外部会话自动清理及 MCP 配置发现。旧用户文件和会话保留，项目通用的 `.mcp.json` 仍可在设置中查看。
+
 ## 分支与配置
 
 | 分支                | 用途                                                             |

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 // Where each agent keeps its own MCP servers on this host, and how each file spells them.
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -153,6 +154,9 @@ export function agentMcpProjectConfigLocations(
   agent: McpConfigAgent,
   projectPath: string
 ): AgentMcpConfigLocation[] {
+  if ((agent === 'claude' || agent === 'codex') && !isShippedTuiAgent(agent)) {
+    return []
+  }
   const format = formatOf(agent)
   return projectFiles(agent, projectPath).map((path) => ({
     agent,
@@ -168,6 +172,9 @@ export async function agentMcpConfigLocations(
   context: AgentMcpConfigContext,
   projectPath?: string
 ): Promise<AgentMcpConfigLocation[]> {
+  if ((agent === 'claude' || agent === 'codex') && !isShippedTuiAgent(agent)) {
+    return []
+  }
   const format = formatOf(agent)
   return [
     ...(await userFiles(agent, context)).map((path) => ({

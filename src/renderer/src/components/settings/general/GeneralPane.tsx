@@ -219,7 +219,7 @@ function GeneralRootSettings({
                 title={getGeneralSubPageTitle('worktrees', t)}
                 description={t(
                   'settings.general.worktrees.description',
-                  'Claude Code, GSD and other locations'
+                  'GSD and other worktree locations'
                 )}
                 value={visibilitySummary}
                 onClick={() => onSelectSubPage('worktrees')}

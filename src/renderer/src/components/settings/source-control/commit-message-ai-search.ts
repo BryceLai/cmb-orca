@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -35,14 +36,18 @@ export const getCommitMessageAiPaneSearchEntries = createLocalizedCatalog(() => 
         'auto.components.settings.commit.message.ai.search.3766941527',
         'agent'
       ),
-      ...translateSearchKeyword(
-        'auto.components.settings.commit.message.ai.search.f121bec167',
-        'claude'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.commit.message.ai.search.542e1a00a7',
-        'codex'
-      ),
+      ...(isShippedTuiAgent('claude')
+        ? translateSearchKeyword(
+            'auto.components.settings.commit.message.ai.search.f121bec167',
+            'claude'
+          )
+        : []),
+      ...(isShippedTuiAgent('codex')
+        ? translateSearchKeyword(
+            'auto.components.settings.commit.message.ai.search.542e1a00a7',
+            'codex'
+          )
+        : []),
       ...translateSearchKeyword(
         'auto.components.settings.commit.message.ai.search.82109d627d',
         'source control'

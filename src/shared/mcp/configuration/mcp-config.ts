@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import {
   isMcpConfigInspectionNameWithinLimit,
   isMcpConfigInspectionTextWithinLimit,
@@ -40,32 +41,34 @@ export type McpConfigInspection = {
   error?: string
 }
 
-export const MCP_CONFIG_CANDIDATES: McpConfigCandidate[] = [
-  {
-    format: 'workspace',
-    label: 'Workspace',
-    relativePath: '.mcp.json',
-    serversPath: ['mcpServers']
-  },
-  {
-    format: 'cursor',
-    label: 'Cursor',
-    relativePath: '.cursor/mcp.json',
-    serversPath: ['mcpServers']
-  },
-  {
-    format: 'claude',
-    label: 'Claude',
-    relativePath: '.claude.json',
-    serversPath: ['mcpServers']
-  },
-  {
-    format: 'claude',
-    label: 'Claude workspace',
-    relativePath: '.claude/mcp.json',
-    serversPath: ['mcpServers']
-  }
-]
+export const MCP_CONFIG_CANDIDATES = (
+  [
+    {
+      format: 'workspace',
+      label: 'Workspace',
+      relativePath: '.mcp.json',
+      serversPath: ['mcpServers']
+    },
+    {
+      format: 'cursor',
+      label: 'Cursor',
+      relativePath: '.cursor/mcp.json',
+      serversPath: ['mcpServers']
+    },
+    {
+      format: 'claude',
+      label: 'Claude',
+      relativePath: '.claude.json',
+      serversPath: ['mcpServers']
+    },
+    {
+      format: 'claude',
+      label: 'Claude workspace',
+      relativePath: '.claude/mcp.json',
+      serversPath: ['mcpServers']
+    }
+  ] satisfies McpConfigCandidate[]
+).filter(({ format }) => format !== 'claude' || isShippedTuiAgent('claude'))
 
 export const MCP_STARTER_CONFIG = `{
   "mcpServers": {}

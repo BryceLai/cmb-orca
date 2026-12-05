@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import type { NativeChatProviderChoices } from './native-chat-providers'
 
 export type NativeChatAppearanceSettings = {
@@ -167,9 +168,12 @@ export function resetNativeChatAppearanceSettings(
   )
 }
 
+export const SUGGESTED_CHAT_PROMPTS_AVAILABLE =
+  isShippedTuiAgent('claude') || isShippedTuiAgent('codex')
+
 /** Only explicit OFF stops this client asking for, and showing, suggested next prompts. */
 export function nativeChatShowsPromptSuggestions(
   settings: { readonly nativeChatPromptSuggestions?: unknown } | null | undefined
 ): boolean {
-  return settings?.nativeChatPromptSuggestions !== false
+  return SUGGESTED_CHAT_PROMPTS_AVAILABLE && settings?.nativeChatPromptSuggestions !== false
 }

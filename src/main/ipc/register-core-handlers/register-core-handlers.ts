@@ -1,4 +1,3 @@
-import type { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
 import { registerNonWindowsWslIpcStubs } from '../wsl/non-windows-wsl-ipc-stubs'
@@ -67,7 +66,6 @@ export async function registerCoreHandlers(
   store: Store,
   runtime: OrcaRuntimeService,
   stats: StatsCollector,
-  codexRuntimeHome: CodexRuntimeHomeService,
   mainWindowWebContentsId: number | null = null,
   automations?: AutomationService,
   commitMessageAgentEnv?: CommitMessageAgentEnvironmentResolvers,
@@ -96,7 +94,7 @@ export async function registerCoreHandlers(
       onBeforeRelaunchExit: () => closeNotificationDismissalsBeforeRelaunch(runtime)
     })
     registerLazyRareIpcHandlers(store)
-    registerLazySetupIpcHandlers(store, codexRuntimeHome, keybindings)
+    registerLazySetupIpcHandlers(store, keybindings)
     registerAgentHookHandlers(runtime, { getPtyIdForPaneKey })
     registerLazyDiagnosticIpcHandlers()
     registerGitHubHandlers(store, stats, runtime)

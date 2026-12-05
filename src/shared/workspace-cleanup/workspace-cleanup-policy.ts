@@ -1,3 +1,7 @@
+import { isShippedTuiAgent } from '../agent-launch/catalog/shipped-agent-roster'
+export const CAN_CLEAN_AGENT_CLI_TRANSCRIPTS =
+  isShippedTuiAgent('claude') || isShippedTuiAgent('codex')
+
 export const WORKSPACE_CLEANUP_POLICY_MIN_DAYS = 1
 export const WORKSPACE_CLEANUP_POLICY_MAX_DAYS = 3650
 

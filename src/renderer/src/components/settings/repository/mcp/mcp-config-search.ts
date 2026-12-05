@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { SettingsSearchEntry } from '../../search/settings-search'
 import { translate } from '@/i18n/i18n'
@@ -31,14 +32,18 @@ export function getRepositoryMcpConfigSearchEntries(
           'auto.components.settings.repository.search.26f42fe773',
           '.cursor/mcp.json'
         ),
-        ...translateSearchKeyword(
-          'auto.components.settings.repository.search.db11b337c4',
-          '.claude.json'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.repository.search.d73fb47b45',
-          '.claude/mcp.json'
-        )
+        ...(isShippedTuiAgent('claude')
+          ? translateSearchKeyword(
+              'auto.components.settings.repository.search.db11b337c4',
+              '.claude.json'
+            )
+          : []),
+        ...(isShippedTuiAgent('claude')
+          ? translateSearchKeyword(
+              'auto.components.settings.repository.search.d73fb47b45',
+              '.claude/mcp.json'
+            )
+          : [])
       ]
     }
   ]

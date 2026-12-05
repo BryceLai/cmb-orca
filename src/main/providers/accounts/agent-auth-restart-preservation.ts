@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
 import type { Store } from '../../persistence/loading-store/store'
 
@@ -19,9 +20,10 @@ export async function preserveAgentAuthBeforeRestart({
   store
 }: AgentAuthRestartPreservationOptions): Promise<void> {
   const startedAt = Date.now()
-  runCodexPreservationStep(codexRuntimeHome)
+  const codex = isShippedTuiAgent('codex') ? codexRuntimeHome : undefined
+  runCodexPreservationStep(codex)
   // The WSL drain owns guest timeouts; a shared cutoff could relaunch before credential promotion.
-  const wslCodexPreservation = runWslCodexPreservationStep(codexRuntimeHome)
+  const wslCodexPreservation = runWslCodexPreservationStep(codex)
 
   const storePreservation = store
     ? runWithinLifecycleTimeout(

@@ -16,7 +16,8 @@ import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/inpu
 import {
   nativeChatMarksNewMessages,
   nativeChatScrollsToLatestOnSend,
-  nativeChatShowsPromptSuggestions
+  nativeChatShowsPromptSuggestions,
+  SUGGESTED_CHAT_PROMPTS_AVAILABLE
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
@@ -67,7 +68,7 @@ export function ChatBehaviorSetting({
     entries.linkPreviews,
     entries.composerSpellcheck,
     entries.composerDetails,
-    entries.promptSuggestions,
+    ...(SUGGESTED_CHAT_PROMPTS_AVAILABLE ? [entries.promptSuggestions] : []),
     entries.shellEnvironment
   ]
   if (!forceVisible && !matchesSettingsSearch(query, rows)) {
@@ -225,20 +226,23 @@ export function ChatBehaviorSetting({
           onChange={() => updateSettings({ nativeChatComposerDetails: !composerDetailsShown })}
         />
       </SearchableSetting>
-      <SearchableSetting
-        {...entries.promptSuggestions}
-        id={entries.promptSuggestions.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.promptSuggestions.title}
-          description={entries.promptSuggestions.description}
-          checked={promptSuggestions}
-          ariaLabel={entries.promptSuggestions.title}
-          onChange={() => updateSettings({ nativeChatPromptSuggestions: !promptSuggestions })}
-        />
-      </SearchableSetting>
+      {SUGGESTED_CHAT_PROMPTS_AVAILABLE ? (
+        <SearchableSetting
+          {...entries.promptSuggestions}
+          id={entries.promptSuggestions.targetSectionId}
+          forceVisible={forceVisible}
+          className="max-w-none"
+        >
+          <SettingsSwitchRow
+            label={entries.promptSuggestions.title}
+            description={entries.promptSuggestions.description}
+            checked={promptSuggestions}
+            ariaLabel={entries.promptSuggestions.title}
+            onChange={() => updateSettings({ nativeChatPromptSuggestions: !promptSuggestions })}
+          />
+        </SearchableSetting>
+      ) : null}
+
       <SearchableSetting
         {...entries.shellEnvironment}
         id={entries.shellEnvironment.targetSectionId}

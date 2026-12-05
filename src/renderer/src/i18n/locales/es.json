@@ -1355,7 +1355,7 @@
         "customRules": "Reglas personalizadas",
         "cancelAdd": "Cancelar",
         "hidden": "Todos ocultos",
-        "description": "Claude Code, GSD y otras ubicaciones",
+        "description": "GSD y otras ubicaciones de árboles de trabajo",
         "shown": "Visibles de forma predeterminada"
       },
       "openIn": {
@@ -8486,7 +8486,7 @@
           "1188e56af4": "Copiar prompt de ejemplo",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "Pega cualquiera de estos en Claude Code, Codex u otro agente en un proyecto donde el skill esté instalado.",
+          "c5325e91f6": "Pega cualquiera de estos ejemplos en un agente de un proyecto donde esté instalada la habilidad.",
           "2a180694f7": "Pruébalo: prompts de ejemplo",
           "5ec620ccc4": "No se pudo copiar.",
           "a602d43069": "Copiado {{value0}}."
@@ -8699,7 +8699,7 @@
             "shellEnvNamesEmpty": "Aún no se han agregado variables.",
             "shellEnvNamesAlwaysPassed": "PATH, la configuración regional y SSH_AUTH_SOCK se pasan siempre. Se aplica la próxima vez que un chat se inicie o se reanude.",
             "shellEnvTitle": "Usar el entorno de tu shell",
-            "shellEnvCopy": "Los chats de Codex y Claude empiezan con todas las variables que exporta tu shell de inicio de sesión, igual que un terminal. Desactívalo para elegir cuáles reciben.",
+            "shellEnvCopy": "Los chats de agentes heredan todas las variables exportadas por tu shell de inicio de sesión, como el terminal. Desactiva esta opción para elegir cuáles reciben.",
             "shellEnvToggleLabel": "Alternar el uso del entorno de tu shell",
             "resumeCopy": "Cuando Orca se cierra o instala una actualización, los chats que estaban trabajando se reanudan automáticamente al volver a abrir Orca.",
             "resumeTitle": "Reanudar los chats de trabajo automáticamente después de reiniciar",

@@ -2520,7 +2520,7 @@
         "customRules": "Regras personalizadas",
         "cancelAdd": "Cancelar",
         "hidden": "Todas ocultas",
-        "description": "Claude Code, GSD e outros locais",
+        "description": "GSD e outros locais de árvores de trabalho",
         "shown": "Exibidas por padrão"
       },
       "openIn": {
@@ -7017,7 +7017,7 @@
             "shellEnvNamesEmpty": "Nenhuma variável adicionada ainda.",
             "shellEnvNamesAlwaysPassed": "PATH, locale e SSH_AUTH_SOCK são sempre passados. Aplica-se na próxima vez que uma conversa iniciar ou for retomada.",
             "shellEnvTitle": "Usar o ambiente do seu shell",
-            "shellEnvCopy": "As conversas do Codex e Claude iniciam com todas as variáveis exportadas pelo seu shell de login, assim como um terminal. Desative para escolher quais elas recebem.",
+            "shellEnvCopy": "Os chats de agentes herdam todas as variáveis exportadas pelo shell de login, assim como o terminal. Desative para escolher quais variáveis serão transmitidas.",
             "shellEnvToggleLabel": "Alternar o uso do ambiente do seu shell"
           },
           "agentDashboard": {
@@ -9578,7 +9578,7 @@
           "1188e56af4": "Copiar prompt de exemplo",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "Cole qualquer um destes no Claude Code, Codex, ou outro agente em um projeto onde a skill está instalada.",
+          "c5325e91f6": "Cole um destes exemplos em um agente de um projeto em que a habilidade esteja instalada.",
           "2a180694f7": "Experimente — prompts de exemplo",
           "5ec620ccc4": "Falha ao copiar.",
           "a602d43069": "{{value0}} copiado."

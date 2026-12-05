@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
@@ -40,7 +41,9 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
       ...translateSearchKeyword('settings.general.search.keywords.root', 'root'),
       ...translateSearchKeyword('settings.general.search.keywords.custom', 'custom'),
       ...translateSearchKeyword('settings.general.search.keywords.location', 'location'),
-      ...translateSearchKeyword('settings.general.search.keywords.claude', 'Claude'),
+      ...(isShippedTuiAgent('claude')
+        ? translateSearchKeyword('settings.general.search.keywords.claude', 'Claude')
+        : []),
       ...translateSearchKeyword('settings.general.search.keywords.gsd', 'GSD'),
       ...translateSearchKeyword(
         'auto.components.settings.general.search.externalKeyword',

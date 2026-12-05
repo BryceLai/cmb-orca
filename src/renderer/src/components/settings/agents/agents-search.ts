@@ -1,3 +1,4 @@
+import { CAN_CLEAN_AGENT_CLI_TRANSCRIPTS } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { getAgentSettingsRowId } from './agent-settings-navigation'
 import {
@@ -284,8 +285,9 @@ export function getAgentsPaneSearchEntries({
     hiddenIds.add(AGENT_AWAKE_SEARCH_ENTRY_ID)
   }
   if (!includeDeleteAgentHistory) {
+    hiddenIds.add(DELETE_ORCA_CHATS_SEARCH_ENTRY_ID).add(DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID)
+  } else if (!CAN_CLEAN_AGENT_CLI_TRANSCRIPTS) {
     hiddenIds.add(DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID)
-    hiddenIds.add(DELETE_ORCA_CHATS_SEARCH_ENTRY_ID)
   }
   if (!includeAgentChatChoice) {
     hiddenIds.add(AGENT_CHAT_CHOICE_SEARCH_ENTRY_ID)

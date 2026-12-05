@@ -972,7 +972,7 @@
         "customRules": "自定义规则",
         "cancelAdd": "取消",
         "hidden": "全部隐藏",
-        "description": "Claude Code、GSD 及其他位置",
+        "description": "GSD 和其他工作树位置",
         "shown": "默认显示"
       },
       "openIn": {
@@ -8198,7 +8198,7 @@
           "1188e56af4": "复制示例提示",
           "b84807f228": "”",
           "59722f31b4": "“",
-          "c5325e91f6": "将其中任何内容粘贴到 Claude Code、Codex 或安装该技能的项目中的其他代理中",
+          "c5325e91f6": "在已安装该技能的项目中，将任一示例粘贴到 Agent。",
           "2a180694f7": "尝试一下 - 示例提示",
           "5ec620ccc4": "复制失败",
           "a602d43069": "复制{{value0}}"
@@ -8411,7 +8411,7 @@
             "shellEnvNamesEmpty": "尚未添加任何变量",
             "shellEnvNamesAlwaysPassed": "PATH、区域设置和 SSH_AUTH_SOCK 始终会传递，在下次聊天开始或恢复时生效",
             "shellEnvTitle": "使用 shell 环境",
-            "shellEnvCopy": "Codex 和 Claude 聊天启动时会带上登录 shell 导出的所有变量，与终端一致，关闭后可选择传递哪些变量",
+            "shellEnvCopy": "Agent 聊天会像终端一样继承登录 Shell 导出的所有变量。关闭后可选择要传递的变量。",
             "shellEnvToggleLabel": "切换使用 shell 环境",
             "resumeTitle": "重启后自动重新连接进行中的聊天",
             "resumeCopy": "Orca 退出或安装更新时，进行到一半的聊天会在下次启动时再次提供恢复选项，开启后，Orca 会直接重新连接而不再询问，并在完成后通知你——效果与在该提示中勾选“不再询问”相同，关闭后，每次都由你从列表中选择，重新连接会将聊天恢复到中断位置，但不会继续生成被中断的回复",

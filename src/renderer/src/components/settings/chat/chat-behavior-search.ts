@@ -1,3 +1,4 @@
+import { SUGGESTED_CHAT_PROMPTS_AVAILABLE } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import type { Translate } from '@/i18n/use-translate'
@@ -202,7 +203,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ),
     description: translate(
       'auto.components.settings.ExperimentalPane.nativeChat.shellEnvCopy',
-      'Codex and Claude chats start with every variable your login shell exports, the same as a terminal. Turn off to choose which ones they get.'
+      'Agent chats start with every variable your login shell exports, the same as a terminal. Turn off to choose which ones they get.'
     ),
     keywords: [
       ...translateSearchKeyword(
@@ -216,5 +217,11 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
 }))
 
 export function getChatBehaviorSearchEntries(t?: Translate): SettingsSearchEntry[] {
-  return [{ title: getChatBehaviorTitle(t) }, ...Object.values(getChatBehaviorEntriesByKey())]
+  const entries = getChatBehaviorEntriesByKey()
+  return [
+    { title: getChatBehaviorTitle(t) },
+    ...Object.values(entries).filter(
+      (entry) => SUGGESTED_CHAT_PROMPTS_AVAILABLE || entry !== entries.promptSuggestions
+    )
+  ]
 }

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import { randomUUID } from 'node:crypto'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -277,31 +278,35 @@ export async function composeDesktopCore(
   )
   scheduleDeferredMaintenance(runtime, store, deps, () => releaseProviderMaintenance())
   native.startThemeAndSpeech(WORKTREE_TRASH_SWEEP_FALLBACK_MS)
-  void providerMaintenanceReady.then(async () => {
-    const [{ startCodexStateDbBackfillRecoveryInBackground }, { getOrcaManagedCodexHomePath }] =
-      await Promise.all([
-        import('../codex/history/index/codex-state-db-backfill-recovery'),
-        import('../codex/configuration/homes/codex-home-paths')
-      ])
-    startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
-  })
+  if (isShippedTuiAgent('codex')) {
+    void providerMaintenanceReady.then(async () => {
+      const [{ startCodexStateDbBackfillRecoveryInBackground }, { getOrcaManagedCodexHomePath }] =
+        await Promise.all([
+          import('../codex/history/index/codex-state-db-backfill-recovery'),
+          import('../codex/configuration/homes/codex-home-paths')
+        ])
+      startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
+    })
+  }
   // Grok's, Cursor's and Droid's own MCP files follow the host list.
   void providerMaintenanceReady.then(async () => {
     const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
     deps.registerCleanup(startMcpAgentFileSync())
   })
-  // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
-  startCodexHooks({
-    startAfter: providerMaintenanceReady,
-    pathReady: paths.isPackaged ? hydrateAgentCliShellPath() : Promise.resolve(),
-    isEnabled: () => isAgentStatusHooksEnabledForAgent(store.getSettings(), 'codex'),
-    resolveLaunchHome: () => {
-      if (!core.codexRuntimeHome) {
-        throw new Error('Codex runtime home service is not initialized')
+  if (isShippedTuiAgent('codex')) {
+    // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
+    startCodexHooks({
+      startAfter: providerMaintenanceReady,
+      pathReady: paths.isPackaged ? hydrateAgentCliShellPath() : Promise.resolve(),
+      isEnabled: () => isAgentStatusHooksEnabledForAgent(store.getSettings(), 'codex'),
+      resolveLaunchHome: () => {
+        if (!core.codexRuntimeHome) {
+          throw new Error('Codex runtime home service is not initialized')
+        }
+        return core.codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnly()
       }
-      return core.codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnly()
-    }
-  })
+    })
+  }
   if (shouldInstallManagedHooks(!paths.isPackaged)) {
     reconcileStartupManagedAgentHooks({
       getSettings: () => store.getSettings(),

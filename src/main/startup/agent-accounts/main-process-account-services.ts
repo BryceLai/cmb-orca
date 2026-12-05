@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { getClaudeAgentViewService } from '../../claude/agent-view/agent-view-service'
 import { ClaudeRuntimeAuthService } from '../../claude-accounts/runtime-auth-service'
 import { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
@@ -29,28 +30,30 @@ export function initializeMainProcessAccountServices(
   if (!core.claudeUsage || !core.codexUsage) {
     throw new Error('Usage stores must be initialized before account services')
   }
-  core.codexSessionMigration = createDesktopCodexSessionMigration(
-    store,
-    () => core.codexRuntimeHome,
-    isQuitting
-  )
   const agentView = getClaudeAgentViewService()
   void agentView.reconcile(store.getSettings())
   store.onSettingsChanged((_updates, settings) => void agentView.reconcile(settings))
   const codexRuntimeHome = new CodexRuntimeHomeService(store)
   core.codexRuntimeHome = codexRuntimeHome
   core.claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
-  // Saving the field rewrites it even unchanged; only a new host folder or sharing switch counts.
-  const importSetting = (): string =>
-    `${store.getSettings().codexSessionSourceHome?.host ?? ''}\0${store.getSettings().codexShareHistoryAcrossAccounts}`
-  let lastImportSetting = importSetting()
-  store.onSettingsChanged(() => {
-    const next = importSetting()
-    if (next !== lastImportSetting) {
-      lastImportSetting = next
-      codexRuntimeHome.importCodexHistoryInBackground({ settingChanged: true })
-    }
-  })
+  if (isShippedTuiAgent('codex')) {
+    core.codexSessionMigration = createDesktopCodexSessionMigration(
+      store,
+      () => core.codexRuntimeHome,
+      isQuitting
+    )
+    // Saving the field rewrites it even unchanged; only a new host folder or sharing switch counts.
+    const importSetting = (): string =>
+      `${store.getSettings().codexSessionSourceHome?.host ?? ''}\0${store.getSettings().codexShareHistoryAcrossAccounts}`
+    let lastImportSetting = importSetting()
+    store.onSettingsChanged(() => {
+      const next = importSetting()
+      if (next !== lastImportSetting) {
+        lastImportSetting = next
+        codexRuntimeHome.importCodexHistoryInBackground({ settingChanged: true })
+      }
+    })
+  }
   core.orcaAccount = createDesktopOrcaAccountService(openExternal)
   const orcaAccount = core.orcaAccount
   // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
@@ -63,8 +66,7 @@ export function initializeMainProcessAccountServices(
     return new GoogleConnect({ openBrowser: openExternal })
   })
   setBotToolSignInBrowser(openExternal)
-  // Defer shared-home migration; compatibility launches re-arm non-destructive scans for new rollouts (#4444, #8612, #12480).
-  core.codexSessionMigration.scheduleInitialRun()
+  core.codexSessionMigration?.scheduleInitialRun()
   core.keybindings = new KeybindingService({
     homePath,
     getLegacyOverrides: () => store.getSettings().keybindings,

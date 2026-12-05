@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { GENERAL_SETTING_ANCHORS } from './general-setting-anchors'
 import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages'
 import type React from 'react'
@@ -123,7 +124,7 @@ export function GeneralWorkspaceSettingsSection({
               'source',
               'location',
               'root',
-              'Claude',
+              ...(isShippedTuiAgent('claude') ? ['Claude'] : []),
               'GSD'
             ]}
           >

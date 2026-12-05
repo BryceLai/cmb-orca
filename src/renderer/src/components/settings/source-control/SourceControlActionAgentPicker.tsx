@@ -53,7 +53,7 @@ export function SourceControlActionAgentPicker(props: PickerProps) {
         detectionTarget: { kind: 'local' as const }
       }
   const observation = useAgentMenuObservation(rows.target, !props.disabled, rows.detectionTarget)
-  const canSaveSurface = canSaveSourceControlActionSurface(rows.target, props.agent ?? 'claude')
+  const canSaveSurface = canSaveSourceControlActionSurface(rows.target, props.agent ?? undefined)
   return (
     <SourceControlActionAgentPickerView
       {...props}
@@ -66,7 +66,7 @@ export function SourceControlActionAgentPicker(props: PickerProps) {
 
 export function canSaveSourceControlActionSurface(
   target: SourceControlAgentRows['target'],
-  agent: TuiAgent = 'claude'
+  agent: TuiAgent = 'pi'
 ): boolean {
   const route = buildAgentLaunchRouteInput(useAppStore.getState(), {
     agent,

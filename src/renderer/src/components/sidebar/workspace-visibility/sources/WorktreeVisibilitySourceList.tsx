@@ -14,6 +14,7 @@ import type {
 } from '../../../../../../shared/repository/repo-types'
 import type { DetectedWorktree } from '../../../../../../shared/worktree/types'
 import {
+  BUILT_IN_WORKTREE_VISIBILITY_SOURCES,
   createWorktreeVisibilitySourceMatcher,
   effectiveDefaultBuiltInWorktreeSourceVisibility,
   effectiveDefaultCustomWorktreeSourceVisibility,
@@ -177,8 +178,7 @@ export default function WorktreeVisibilitySourceList({
   )
   const sources = useMemo<WorktreeVisibilitySourceRow[]>(
     () => [
-      { kind: 'built-in', id: 'claude' },
-      { kind: 'built-in', id: 'gsd' },
+      ...BUILT_IN_WORKTREE_VISIBILITY_SOURCES.map(({ id }) => ({ kind: 'built-in' as const, id })),
       ...customSources.map((source) => ({ kind: 'custom' as const, source })),
       { kind: 'other' }
     ],

@@ -7,6 +7,7 @@ import type {
 } from '../../../../../../shared/repository/repo-types'
 import { effectiveExternalWorktreeVisibility } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 import {
+  BUILT_IN_WORKTREE_VISIBILITY_SOURCES,
   effectiveDefaultBuiltInWorktreeSourceVisibility,
   effectiveDefaultCustomWorktreeSourceVisibility,
   normalizeCustomWorktreeVisibilitySources,
@@ -71,8 +72,7 @@ export function listInheritedWorktreeVisibilitySources(
     ) ?? []
   )
   const sources: WorktreeVisibilitySourceRow[] = [
-    { kind: 'built-in', id: 'claude' },
-    { kind: 'built-in', id: 'gsd' },
+    ...BUILT_IN_WORKTREE_VISIBILITY_SOURCES.map(({ id }) => ({ kind: 'built-in' as const, id })),
     ...(normalizeCustomWorktreeVisibilitySources(defaults.customSources) ?? []).map((source) => ({
       kind: 'custom' as const,
       source

@@ -66,7 +66,6 @@ async function installMainWindowCoreServices(
     store,
     runtime,
     stats,
-    codexRuntimeHome,
     window.webContents.id,
     automations,
     {

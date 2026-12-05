@@ -1,3 +1,4 @@
+import { CAN_CLEAN_AGENT_CLI_TRANSCRIPTS } from '../../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
@@ -36,7 +37,7 @@ export function DeleteAgentHistoryWithWorkspaceSetting(
   return (
     <>
       <DeleteOrcaChatsSwitch {...props} />
-      <DeleteCliHistorySwitch {...props} />
+      {CAN_CLEAN_AGENT_CLI_TRANSCRIPTS ? <DeleteCliHistorySwitch {...props} /> : null}
     </>
   )
 }
@@ -49,7 +50,9 @@ function DeleteOrcaChatsSwitch(props: HistorySettingProps): React.JSX.Element {
       settingKey="deleteOrcaChatsWithWorkspace"
       search={getDeleteOrcaChatsSearchEntry()}
       // An older host has only the combined switch: keep it visible so it can still be turned off.
-      whenUnsupported={<LegacyCombinedHistorySwitch {...props} />}
+      whenUnsupported={
+        CAN_CLEAN_AGENT_CLI_TRANSCRIPTS ? <LegacyCombinedHistorySwitch {...props} /> : null
+      }
       badge={t('components.settings.agents.deleteHistoryWithWorkspace.recommended', 'Recommended')}
       confirmTitle={t(
         'components.settings.agents.deleteHistoryWithWorkspace.orcaConfirmTitle',

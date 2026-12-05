@@ -2161,7 +2161,7 @@
         "customRules": "自訂規則",
         "cancelAdd": "取消",
         "hidden": "全部隱藏",
-        "description": "Claude Code、GSD 與其他位置",
+        "description": "GSD 和其他工作樹位置",
         "shown": "預設顯示"
       },
       "openIn": {
@@ -8905,7 +8905,7 @@
           "1188e56af4": "複製提示詞範例",
           "b84807f228": "」",
           "59722f31b4": "「",
-          "c5325e91f6": "在已安裝該技能的專案中，將任一範例貼到 Claude Code、Codex 或其他代理程式中。",
+          "c5325e91f6": "在已安裝該技能的專案中，將任一範例貼到 Agent。",
           "2a180694f7": "嘗試一下 — 提示詞範例",
           "5ec620ccc4": "複製失敗。",
           "a602d43069": "已複製 {{value0}}。"
@@ -9121,7 +9121,7 @@
             "shellEnvNamesEmpty": "尚未新增任何變數。",
             "shellEnvNamesAlwaysPassed": "PATH、區域設定和 SSH_AUTH_SOCK 始終會傳遞。在下次聊天開始或恢復時生效。",
             "shellEnvTitle": "使用 shell 環境",
-            "shellEnvCopy": "Codex 和 Claude 聊天啟動時會帶上登入 shell 匯出的所有變數，與終端機一致。關閉後可選擇傳遞哪些變數。",
+            "shellEnvCopy": "Agent 聊天會像終端機一樣繼承登入 Shell 匯出的所有變數。關閉後可選擇要傳遞的變數。",
             "shellEnvToggleLabel": "切換使用 shell 環境"
           },
           "agentDashboard": {

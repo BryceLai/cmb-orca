@@ -1434,7 +1434,7 @@
         "customRules": "Benutzerdefinierte Regeln",
         "cancelAdd": "Abbrechen",
         "hidden": "Alle ausgeblendet",
-        "description": "Claude Code, GSD und andere Speicherorte",
+        "description": "GSD und andere Worktree-Speicherorte",
         "shown": "Standardmäßig angezeigt"
       },
       "openIn": {
@@ -9062,7 +9062,7 @@
           "1188e56af4": "Beispiel-Prompt kopieren",
           "b84807f228": "„",
           "59722f31b4": "“",
-          "c5325e91f6": "Eines dieser Beispiele in Claude Code, Codex oder einen anderen Agenten in einem Projekt einfügen, in dem der Skill installiert ist.",
+          "c5325e91f6": "Füge ein Beispiel in einem Projekt mit installiertem Skill in einen Agenten ein.",
           "2a180694f7": "Ausprobieren – Beispiel-Prompts",
           "5ec620ccc4": "Kopieren fehlgeschlagen.",
           "a602d43069": "{{value0}} kopiert."
@@ -9278,7 +9278,7 @@
             "shellEnvNamesEmpty": "Noch keine Variablen hinzugefügt.",
             "shellEnvNamesAlwaysPassed": "PATH, Gebietsschema und SSH_AUTH_SOCK werden immer übergeben. Gilt ab dem nächsten Start oder Fortsetzen eines Chats.",
             "shellEnvTitle": "Shell-Umgebung verwenden",
-            "shellEnvCopy": "Codex- und Claude-Chats starten mit allen von der Login-Shell exportierten Variablen, genau wie ein Terminal. Deaktivieren, um die übergebenen Variablen einzeln auszuwählen.",
+            "shellEnvCopy": "Agent-Chats übernehmen wie das Terminal alle von deiner Login-Shell exportierten Variablen. Deaktiviere die Option, um die Variablen auszuwählen.",
             "shellEnvToggleLabel": "Verwendung der Shell-Umgebung umschalten"
           },
           "agentDashboard": {

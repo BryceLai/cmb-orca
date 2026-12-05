@@ -1631,7 +1631,7 @@
         "customRules": "Custom rules",
         "cancelAdd": "Cancel",
         "hidden": "All hidden",
-        "description": "Claude Code, GSD and other locations",
+        "description": "GSD and other worktree locations",
         "shown": "Shown by default"
       },
       "openIn": {
@@ -9429,7 +9429,7 @@
           "1188e56af4": "Copy example prompt",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "Paste any of these into Claude Code, Codex, or another agent in a project where the skill is installed.",
+          "c5325e91f6": "Paste any of these into an agent in a project where the skill is installed.",
           "2a180694f7": "Try it — example prompts",
           "5ec620ccc4": "Failed to copy.",
           "a602d43069": "Copied {{value0}}."
@@ -9645,7 +9645,7 @@
             "shellEnvNamesEmpty": "No variables added yet.",
             "shellEnvNamesAlwaysPassed": "PATH, locale, and SSH_AUTH_SOCK are always passed. Applies the next time a chat starts or resumes.",
             "shellEnvTitle": "Use your shell environment",
-            "shellEnvCopy": "Codex and Claude chats start with every variable your login shell exports, the same as a terminal. Turn off to choose which ones they get.",
+            "shellEnvCopy": "Agent chats start with every variable your login shell exports, the same as a terminal. Turn off to choose which ones they get.",
             "shellEnvToggleLabel": "Toggle using your shell environment"
           },
           "agentDashboard": {

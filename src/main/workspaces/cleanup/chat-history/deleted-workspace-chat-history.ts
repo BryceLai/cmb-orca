@@ -1,3 +1,4 @@
+import { CAN_CLEAN_AGENT_CLI_TRANSCRIPTS } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import {
   AI_VAULT_SCOPE_PATHS_MAX_COUNT,
@@ -284,7 +285,9 @@ export function deleteChatHistoryOfDeletedWorkspaces(
       : listHostNativeChats,
     forgetNativeChats: forgetHostNativeChats,
     isEnabled: () =>
-      !onlyOrcaChats && store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
+      !onlyOrcaChats &&
+      CAN_CLEAN_AGENT_CLI_TRANSCRIPTS &&
+      store.getSettings().deleteAgentTranscriptsWithWorkspace === true,
     isOrcaChatsEnabled: () => store.getSettings().deleteOrcaChatsWithWorkspace === true
   }).finally(async () => {
     await references.save()

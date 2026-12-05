@@ -1,3 +1,4 @@
+import { CAN_CLEAN_AGENT_CLI_TRANSCRIPTS } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
 import type { RuntimeStore } from '../../../runtime/construction/runtime-store-contract'
 import type {
   WorkspaceCleanupRun,
@@ -48,7 +49,7 @@ export class ChatHistorySweepSchedule {
     if (settings.deleteOrcaChatsWithWorkspace === true) {
       parts.add('orca-chats')
     }
-    if (settings.deleteAgentTranscriptsWithWorkspace === true) {
+    if (CAN_CLEAN_AGENT_CLI_TRANSCRIPTS && settings.deleteAgentTranscriptsWithWorkspace === true) {
       parts.add('transcripts')
     }
     return parts
@@ -93,7 +94,8 @@ export class ChatHistorySweepSchedule {
       reportDeletedChatsSweep({
         trigger,
         orcaChatsOn: settings.deleteOrcaChatsWithWorkspace === true,
-        transcriptsOn: settings.deleteAgentTranscriptsWithWorkspace === true,
+        transcriptsOn:
+          CAN_CLEAN_AGENT_CLI_TRANSCRIPTS && settings.deleteAgentTranscriptsWithWorkspace === true,
         orcaChats,
         transcripts,
         elapsedMs: performance.now() - started
@@ -191,7 +193,8 @@ export class ChatHistorySweepSchedule {
       reportDeletedChatsSweep({
         trigger: 'retry',
         orcaChatsOn: true,
-        transcriptsOn: settings.deleteAgentTranscriptsWithWorkspace === true,
+        transcriptsOn:
+          CAN_CLEAN_AGENT_CLI_TRANSCRIPTS && settings.deleteAgentTranscriptsWithWorkspace === true,
         orcaChats,
         transcripts,
         elapsedMs: performance.now() - started

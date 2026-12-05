@@ -1665,7 +1665,7 @@
         "customRules": "Özel kurallar",
         "shown": "Varsayılan olarak gösterilir",
         "hidden": "Tümü gizli",
-        "description": "Claude Code, GSD ve diğer konumlar"
+        "description": "GSD ve diğer çalışma ağacı konumları"
       },
       "tabs": {
         "title": "Sekmeler"
@@ -9065,7 +9065,7 @@
           "1188e56af4": "Örnek istemi kopyala",
           "b84807f228": "\"",
           "59722f31b4": "\"",
-          "c5325e91f6": "Bunlardan herhangi birini, becerinin yüklü olduğu bir projede Claude Code, Codex veya başka bir ajana yapıştırın.",
+          "c5325e91f6": "Bu örneklerden birini becerinin yüklü olduğu bir projede bir ajana yapıştırın.",
           "2a180694f7": "Deneyin: örnek istemler",
           "5ec620ccc4": "Kopyalanamadı.",
           "a602d43069": "{{value0}} kopyalandı."
@@ -9281,7 +9281,7 @@
             "shellEnvNamesEmpty": "Henüz değişken eklenmedi.",
             "shellEnvNamesAlwaysPassed": "PATH, yerel ayar ve SSH_AUTH_SOCK her zaman aktarılır. Bir sohbetin sonraki başlatılışında veya devam ettirilişinde geçerli olur.",
             "shellEnvTitle": "Kabuk ortamınızı kullanın",
-            "shellEnvCopy": "Codex ve Claude sohbetleri, tıpkı bir terminal gibi, oturum açma kabuğunuzun dışa aktardığı tüm değişkenlerle başlar. Hangi değişkenleri alacaklarını seçmek için kapatın.",
+            "shellEnvCopy": "Ajan sohbetleri terminal gibi oturum açma kabuğunun dışa aktardığı tüm değişkenleri devralır. Aktarılacak değişkenleri seçmek için bu ayarı kapatın.",
             "shellEnvToggleLabel": "Kabuk ortamını kullanmayı aç/kapat"
           },
           "agentDashboard": {

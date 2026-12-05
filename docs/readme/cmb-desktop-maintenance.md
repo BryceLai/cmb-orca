@@ -12,6 +12,8 @@
 
 首版也关闭外部 AI 厂商账号管理、登录和订阅额度轮询。本地 Agent 仍可使用自身的内网配置。开发时可在构建或启动 Electron 前设置 `ORCA_CMB_PROVIDER_ACCOUNTS_ENABLED=1`，恢复厂商账号功能。
 
+后续接入内网厂商额度查询时，在 Electron 主进程里对接厂商的只读接口，将结果转换成 [QuotaSnapshot](../../src/shared/agent-usage/rate-limits/rate-limit-types.ts)。它支持额度窗口、重置时间、按模型分组的额度、余额和查询状态。内网适配可以独立提供给界面，外部厂商账号开关保持关闭。现有 `rateLimits:*` IPC 继续兼容内置厂商的账号和额度结构。
+
 ## 分支与配置
 
 | 分支                | 用途                                                             |

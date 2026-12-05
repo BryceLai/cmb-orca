@@ -113,7 +113,25 @@ export type UsageRateLimitMetadata = {
   account?: { id: string | null; email: string | null }
 }
 
-export type ProviderRateLimits = {
+/** Quota data shared by providers, independent of account and authentication details. */
+export type QuotaSnapshot = {
+  /** Short usage window, null if not reported. */
+  session: RateLimitWindow | null
+  weekly: RateLimitWindow | null
+  monthly?: RateLimitWindow | null
+  /** Overage or pay-as-you-go balance. */
+  extraUsage?: ExtraUsageBalance | null
+  prepaidBalance?: PrepaidAccountBalance | null
+  /** Named quota pools, such as per-model limits. */
+  buckets?: RateLimitBucket[]
+  /** Unix ms timestamp of the last successful data update. */
+  updatedAt: number
+  /** Human-readable error message, null when status is 'ok'. */
+  error: string | null
+  status: ProviderRateLimitStatus
+}
+
+export type ProviderRateLimits = QuotaSnapshot & {
   provider:
     | 'claude'
     | 'codex'
@@ -127,20 +145,8 @@ export type ProviderRateLimits = {
     | 'zcode'
     | 'muse'
     | 'deepseek'
-  /** 5-hour session window, null if not available. */
-  session: RateLimitWindow | null
-  /** 7-day weekly window, null if not available. */
-  weekly: RateLimitWindow | null
   /** Claude Fable 7-day weekly window, null if not available. */
   fableWeekly?: RateLimitWindow | null
-  /** 30-day monthly window (OpenCode Go, Grok unified billing, Cursor plan pools), null if not available. */
-  monthly?: RateLimitWindow | null
-  /** Overage / pay-as-you-go balance the plan spends into once its windows cap. */
-  extraUsage?: ExtraUsageBalance | null
-  /** Prepaid monetary account balance for providers without percentage windows (DeepSeek). */
-  prepaidBalance?: PrepaidAccountBalance | null
-  /** Named per-model buckets (Cursor plan pools). */
-  buckets?: RateLimitBucket[]
   /** Available earned Codex rate-limit reset credits, if reported. */
   rateLimitResetCredits?: {
     availableCount: number
@@ -156,11 +162,6 @@ export type ProviderRateLimits = {
   } | null
   /** Subscription plan tier for the active account (Codex `plan_type`, e.g. "plus"). */
   planType?: string | null
-  /** Unix ms timestamp of the last successful data update. */
-  updatedAt: number
-  /** Human-readable error message, null when status is 'ok'. */
-  error: string | null
-  status: ProviderRateLimitStatus
   usageMetadata?: UsageRateLimitMetadata
 }
 

@@ -1,6 +1,8 @@
 // `bots.create`: the owner's New bot, in Orca (desktop or phone). A bot only proposes one
 // (`bots.createOffer`); creating from its card records the new bot against that card.
+import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import { BotCreate } from '../../../../shared/rpc-contract/bots-params'
+import { DEFAULT_BOT_AGENT } from '../../../../shared/bots/bot-agent-choices'
 import { botFirstKickoff } from '../../../../shared/bots/bot-import'
 import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
@@ -24,6 +26,10 @@ export const BOT_CREATE_METHOD = defineMethod({
     ownerOnly(
       context,
       'A bot can’t create a bot. Propose one with `orca bot create --offer`; your owner creates it from the card.'
+    )
+    assertTuiAgentLaunchEnabled(
+      params.agent ?? DEFAULT_BOT_AGENT,
+      runtime.requireStore().getSettings().disabledTuiAgents
     )
     let bot
     if (fromShare) {

@@ -1,3 +1,4 @@
+import { SHOW_PROVIDER_USAGE_ANALYTICS } from '@/components/stats/stats-search'
 import { StatsPane } from '../../stats/StatsPane'
 import { AppearancePane } from '../appearance/AppearancePane'
 import { ChatSettingsSection } from '../chat/ChatSettingsSection'
@@ -180,10 +181,14 @@ export function renderStatsSettingsSection(
     <SettingsSection
       id="stats"
       title={t('auto.components.settings.Settings.084f34826d', 'Stats & usage')}
-      description={t(
-        'auto.components.settings.Settings.8acf3f22e0',
-        'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
-      )}
+      description={
+        SHOW_PROVIDER_USAGE_ANALYTICS
+          ? t(
+              'auto.components.settings.Settings.8acf3f22e0',
+              'Orca stats plus Claude, Codex, OpenCode, Muse token analytics and Grok subscription usage.'
+            )
+          : null
+      }
       searchEntries={navigation.getSectionSearchEntries('stats')}
     >
       {!view.isSectionMounted('stats') ? null : !model.settingsHostScope.available ? (

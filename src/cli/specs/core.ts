@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { WORKTREE_LISTING_SCOPE_NOTES } from './worktree-listing-scope-notes'
@@ -8,7 +9,7 @@ import { TERMINAL_SEND_COMMAND_SPEC } from './terminal-send'
 import { TERMINAL_CLOSE_COMMAND_SPEC } from './terminal-close'
 import { TERMINAL_SET_PANE_TITLE_COMMAND_SPEC } from './terminal-set-pane-title'
 
-export const CORE_COMMAND_SPECS: CommandSpec[] = [
+const CORE_PRESET_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Orca and wait for the runtime to be reachable',
@@ -239,3 +240,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     ]
   }
 ]
+
+export const CORE_COMMAND_SPECS = CORE_PRESET_COMMAND_SPECS.filter(
+  ({ path }) => path[0] !== 'claude-teams' || isShippedTuiAgent('claude-agent-teams')
+)

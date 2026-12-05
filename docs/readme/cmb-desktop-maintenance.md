@@ -14,6 +14,10 @@
 
 后续接入内网厂商额度查询时，在 Electron 主进程里对接厂商的只读接口，将结果转换成 [QuotaSnapshot](../../src/shared/agent-usage/rate-limits/rate-limit-types.ts)。它支持额度窗口、重置时间、按模型分组的额度、余额和查询状态。接入时由内网适配提供读取入口。旧厂商的 `rateLimits:*` IPC、账号管理 RPC 和 `orca account` 命令已移除。旧用户数据仍可用于本地 Agent 启动和历史会话读取。
 
+## 内置 Agent
+
+内网桌面版提供 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）、DeepSeek Harness（`dsh`）、CodeBuddy（`codebuddy`）和 MiMo Code（`mimo-code`）。设置、终端启动、原生聊天和 CLI 共同使用 [内置名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
+
 ## 分支与配置
 
 | 分支                | 用途                                                             |

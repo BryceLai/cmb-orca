@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import {
   getTerminalAdvancedSearchEntries,
@@ -59,7 +60,7 @@ const getTerminalAppearanceSearchEntriesWithImports = createLocalizedCatalog(
     ...getTerminalConfigImportSearchEntries(),
     ...getTerminalWarpImportSearchEntries(),
     ...getTerminalYamlImportSearchEntries(),
-    ...getClaudeCodeThemeSyncSearchEntry()
+    ...(isShippedTuiAgent('claude') ? getClaudeCodeThemeSyncSearchEntry() : [])
   ]
 )
 

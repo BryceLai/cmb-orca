@@ -231,6 +231,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       CMB_ORCA_CLOUD_ENABLED: CMB_ORCA_CLOUD_ENABLED_LITERAL,
+      CMB_UPSTREAM_AGENT_TEST_CATALOG: 'false',
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -257,6 +258,7 @@ export const electronViteConfig: UserConfig = {
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       CMB_ORCA_CLOUD_ENABLED: CMB_ORCA_CLOUD_ENABLED_LITERAL,
+      CMB_UPSTREAM_AGENT_TEST_CATALOG: 'false',
       ...DARK_BUILD_DEFINES
     },
     resolve: {

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { Cat } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
@@ -303,7 +304,7 @@ export function TerminalAppearanceSection({
           )
         : null}
 
-      {showDesktopThemeImports ? (
+      {showDesktopThemeImports && isShippedTuiAgent('claude') ? (
         <ClaudeCodeThemeSyncSetting settings={settings} updateSettings={updateSettings} />
       ) : null}
 

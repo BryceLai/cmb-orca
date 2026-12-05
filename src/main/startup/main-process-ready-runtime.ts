@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import { readBrowserTabLiveRowFields } from '../browser/guest-lifecycle/manager/browser-tab-live-row-fields'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import { app, nativeTheme, shell, webContents } from 'electron'
@@ -117,6 +118,9 @@ function startThemeAndSpeech(store: Store, fallbackMs: number): void {
     startWarmupOnce()
   }, fallbackMs)
   runAfterFirstWindowShown(() => {
+    if (!isShippedTuiAgent('claude')) {
+      return
+    }
     void import('../claude/theme-sync/claude-code-theme-sync-schedule')
       .then(({ startClaudeCodeThemeSync }) => {
         startClaudeCodeThemeSync({

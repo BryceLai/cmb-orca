@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { acquireAgentLaunchChoices } from '../inventory/host-chat-program-acquisition'
 import { agentTabActionId } from '../../../../../../shared/keybindings/definitions'
 import type {
@@ -39,7 +40,7 @@ export function listBoundAgentTabActions(
   const disabled = new Set(normalizeDisabledTuiAgents(disabledTuiAgents))
   const bound: BoundAgentTabAction[] = []
   for (const agent of ALL_TUI_AGENTS) {
-    if (disabled.has(agent)) {
+    if (disabled.has(agent) || !isShippedTuiAgent(agent)) {
       continue
     }
     const actionId = agentTabActionId(agent)

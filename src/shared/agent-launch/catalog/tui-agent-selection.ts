@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from './shipped-agent-roster'
 import type { TuiAgent } from './tui-agent'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import { isTuiAgent } from './tui-agent-config'
@@ -21,7 +22,7 @@ export function installedAgentRefusal(
 }
 
 // Match desktop catalog order: this determines fallback priority without a selected default.
-export const TUI_AGENT_AUTO_PICK_ORDER = [
+const TUI_AGENT_PREFERENCE_ORDER = [
   'claude',
   'claude-agent-teams',
   'openclaude',
@@ -69,7 +70,8 @@ export const TUI_AGENT_AUTO_PICK_ORDER = [
   'jcode'
 ] as const satisfies readonly TuiAgent[]
 
-// Fresh installs show Agent Teams; the migration separately preserves legacy hidden defaults.
+export const TUI_AGENT_AUTO_PICK_ORDER = TUI_AGENT_PREFERENCE_ORDER.filter(isShippedTuiAgent)
+
 export const DEFAULT_DISABLED_TUI_AGENTS = [] as const satisfies readonly TuiAgent[]
 
 export function pickTuiAgent(
@@ -85,7 +87,7 @@ export function pickTuiAgent(
   const detectedSet = detected instanceof Set ? detected : new Set(detected)
   // An older host can still name a removed agent (Gemini CLI) as its default.
   if (
-    isTuiAgent(preferred) &&
+    isShippedTuiAgent(preferred) &&
     (detectedSet.has(preferred) || chosenUsable?.(preferred)) &&
     !disabledSet.has(preferred)
   ) {
@@ -101,7 +103,7 @@ export function pickTuiAgent(
 
 /** A saved default naming a removed agent (Gemini CLI) falls back to automatic selection. */
 export function normalizeDefaultTuiAgent(value: unknown): TuiAgent | 'blank' | null {
-  return value === 'blank' || isTuiAgent(value) ? value : null
+  return value === 'blank' || isShippedTuiAgent(value) ? value : null
 }
 
 export function normalizeDisabledTuiAgents(value: unknown): TuiAgent[] {
@@ -124,7 +126,7 @@ export function haveSameDisabledTuiAgents(left: unknown, right: unknown): boolea
 }
 
 export function isTuiAgentEnabled(agent: TuiAgent, disabled?: Iterable<unknown> | null): boolean {
-  return !normalizeDisabledTuiAgents(disabled).includes(agent)
+  return isShippedTuiAgent(agent) && !normalizeDisabledTuiAgents(disabled).includes(agent)
 }
 
 export function buildAgentAvailabilitySettingsUpdate(
@@ -150,5 +152,5 @@ export function filterEnabledTuiAgents<T extends TuiAgent>(
   disabled?: Iterable<unknown> | null
 ): T[] {
   const disabledSet = new Set(normalizeDisabledTuiAgents(disabled))
-  return [...agents].filter((agent) => !disabledSet.has(agent))
+  return [...agents].filter((agent) => isShippedTuiAgent(agent) && !disabledSet.has(agent))
 }

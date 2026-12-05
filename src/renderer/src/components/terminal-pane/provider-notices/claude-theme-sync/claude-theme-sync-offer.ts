@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -70,7 +71,7 @@ export function useClaudeThemeSyncOffer(): void {
 
   useEffect(() => {
     // Why: a paired web client's Claude runs on the host, whose settings this window does not own.
-    if (!due || isPairedWebClientWindow()) {
+    if (!due || !isShippedTuiAgent('claude') || isPairedWebClientWindow()) {
       return
     }
     return whenAgentTerminalAppears('claude', showClaudeThemeSyncOffer)

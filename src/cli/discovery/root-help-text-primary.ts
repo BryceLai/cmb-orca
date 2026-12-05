@@ -1,3 +1,5 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
+
 export const ROOT_HELP_TEXT_PRIMARY = [
   'orca',
   '',
@@ -151,7 +153,9 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  agent send                Send a message to a chat agent, by its Orca session ID',
   '  agent wait                Wait for the turn that took an agent send to end',
   '  agent hooks               Inspect and toggle Orca agent lifecycle hooks',
-  '  claude-teams              Start Claude Code Agent Teams in the current Orca terminal',
+  ...(isShippedTuiAgent('claude-agent-teams')
+    ? ['  claude-teams              Start Claude Code Agent Teams in the current Orca terminal']
+    : []),
   '',
   'Chats:',
   '  chat rename               Rename a chat tab',

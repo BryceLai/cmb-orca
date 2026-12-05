@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
@@ -7,6 +8,12 @@ export function assertTuiAgentLaunchEnabled(
   agent: TuiAgent,
   disabledTuiAgents: Iterable<unknown> | null | undefined
 ): void {
+  if (!isShippedTuiAgent(agent)) {
+    throw new OrchestrationError(
+      'agent_unconfigured',
+      `Agent ${agent} is unavailable in this build.`
+    )
+  }
   if (!isTuiAgentEnabled(agent, disabledTuiAgents)) {
     throw new OrchestrationError(
       'agent_unconfigured',

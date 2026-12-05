@@ -1,3 +1,4 @@
+import { assertTuiAgentLaunchEnabled } from '../../../agent-launch/disabled-agent-launch-refusal'
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
 import { OrcaRuntimeWithSplitPaneInMain } from './terminal-split-in-main'
 import { resolveTerminalSessionWorktreeId } from '../../workspaces/catalog/runtime-worktree-path-identity'
@@ -159,6 +160,7 @@ export abstract class OrcaRuntimeWithResolveTerminalSplitSourceAuthority extends
     baseEnv?: Record<string, string>
     prepareAuth?: boolean
   }): Promise<{ env: Record<string, string>; envToDelete?: string[] }> {
+    assertTuiAgentLaunchEnabled('claude-agent-teams', this.store?.getSettings().disabledTuiAgents)
     const baseEnv = {
       ...process.env,
       ...args.baseEnv

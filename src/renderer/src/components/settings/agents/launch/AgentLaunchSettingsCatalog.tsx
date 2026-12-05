@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { AgentCliUpdateButton } from '@/components/agent-cli-update/AgentCliUpdateButton'
@@ -341,7 +342,8 @@ export function AgentLaunchSettingsCatalog({
               choice={permissionSettings.agentPermissionDefault ?? 'own'}
               withoutAutoChoice={sharedChoice(
                 PERMISSION_CHOICE_AGENTS.filter(
-                  (agent) => !agentPermissionChoices(agent).includes('auto')
+                  (agent) =>
+                    isShippedTuiAgent(agent) && !agentPermissionChoices(agent).includes('auto')
                 ).map((agent) => resolveAgentPermission(agent, permissionSettings).choice)
               )}
               onChange={(choice) => save({ type: 'permission', choice })}

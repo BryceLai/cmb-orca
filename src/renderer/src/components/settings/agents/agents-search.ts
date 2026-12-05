@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { getAgentSettingsRowId } from './agent-settings-navigation'
 import {
   getClaudeSubagentNavigationTitle,
@@ -217,6 +218,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     keywords: getAgentWorkspaceTrustSearchKeywords()
   },
   {
+    id: 'codex-history-sharing',
     title: getCodexHistorySharingTitle(),
     description: getCodexHistorySharingDescription(),
     keywords: getCodexHistorySharingSearchKeywords()
@@ -266,7 +268,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.agents.search.checks', 'checks')
     ]
   },
-  ...getAgentCacheTimerSearchEntries()
+  ...(isShippedTuiAgent('claude') ? getAgentCacheTimerSearchEntries() : [])
 ])
 
 export function getAgentsPaneSearchEntries({
@@ -294,7 +296,13 @@ export function getAgentsPaneSearchEntries({
   if (!includeAgentWorkspaceTrust) {
     hiddenIds.add(AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID)
   }
-  if (!includeCodexTerminalServerIsolation) {
+  if (!isShippedTuiAgent('claude')) {
+    hiddenIds.add('claude-subagent-navigation')
+  }
+  if (!isShippedTuiAgent('codex')) {
+    hiddenIds.add('codex-history-sharing')
+  }
+  if (!includeCodexTerminalServerIsolation || !isShippedTuiAgent('codex')) {
     hiddenIds.add(CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID)
   }
   return getAllAgentsPaneSearchEntries().filter(

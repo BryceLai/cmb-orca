@@ -2,6 +2,7 @@
 // link must still serve the reviewed version. The bot is made the normal way first, so its record is the
 // handle any failure after it deletes it by; then its home gets the reviewed files and paused schedules.
 import { mascotAvatar } from '../../../shared/bot-avatar'
+import { DEFAULT_BOT_AGENT } from '../../../shared/bots/bot-agent-choices'
 import type { Bot } from '../../../shared/bot-types'
 import type { BotPackagePlan, BotPackageV1 } from '../../../shared/bots/bot-package'
 import type { BotCreateParams } from '../../../shared/rpc-contract/bots-params'
@@ -63,7 +64,7 @@ export async function createBotFromShare(
 ): Promise<Bot> {
   const { fromShare, ...params } = input
   const recipient = await deps.reviewed(fromShare.reviewId)
-  const agent = params.agent ?? 'claude'
+  const agent = params.agent ?? DEFAULT_BOT_AGENT
   const plan = recipientPlan(recipient, { agent, toolIds: fromShare.toolIds })
   const { source } = recipient
   const bot = await deps.bots.create(

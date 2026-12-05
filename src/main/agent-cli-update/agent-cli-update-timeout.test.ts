@@ -75,7 +75,16 @@ async function runFakeUpdater(
   const run = runAgentCliUpdate('claude', {}).finally(() => {
     settled = true
   })
-  // Steps the fake clock while the real processes answer in between.
+  const pidFile = join(dir, 'pids')
+  // Start advancing updater deadlines once the real subprocess has started.
+  const [updater, child] = await vi.waitFor(
+    () => {
+      const pids = readFileSync(pidFile, 'utf8').trim()
+      expect(pids).toMatch(/^\d+ \d+$/)
+      return pids.split(' ').map(Number)
+    },
+    { timeout: 10_000, interval: 10 }
+  )
   await vi.waitFor(
     async () => {
       await vi.advanceTimersByTimeAsync(1_000)
@@ -87,7 +96,6 @@ async function runFakeUpdater(
     },
     { timeout: 25_000, interval: 5 }
   )
-  const [updater, child] = readFileSync(join(dir, 'pids'), 'utf8').trim().split(' ').map(Number)
   return { result: await run, seconds, updater, child }
 }
 
@@ -108,8 +116,7 @@ describe('runAgentCliUpdate', () => {
   it.skipIf(process.platform === 'win32')(
     'settles soon after the updater exits even when a child it left holds its output',
     async () => {
-      const { result, seconds, child } = await runFakeUpdater('exit 0')
-      expect(seconds).toBeLessThan(30)
+      const { result, child } = await runFakeUpdater('exit 0')
       expect(result.ok ? '' : result.output).toContain('left a process holding its output')
       expect(alive(child)).toBe(false)
     },

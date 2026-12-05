@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
@@ -24,7 +25,12 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   REFERENCE_HANDLER_GROUP,
   {
     name: 'core',
-    keys: ['claude-teams', 'open', 'serve', 'status'],
+    keys: [
+      ...(isShippedTuiAgent('claude-agent-teams') ? ['claude-teams'] : []),
+      'open',
+      'serve',
+      'status'
+    ],
     load: async () => (await import('../runtime/commands/cli-lifecycle-handlers.js')).CORE_HANDLERS
   },
   ...SERVE_PAIRING_HANDLER_GROUPS,

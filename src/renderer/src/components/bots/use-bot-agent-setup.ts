@@ -7,7 +7,7 @@ import {
   savedChatPermissionMode
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { AgentChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { newBotAgent } from '../../../../shared/bots/bot-agent-choices'
+import { DEFAULT_BOT_AGENT, newBotAgent } from '../../../../shared/bots/bot-agent-choices'
 import type { BotAgentMenu } from './use-bot-agent-choices'
 
 /** The owner's permission for the bot, whichever agent it ends up on: a mode, or the chats' own. */
@@ -85,7 +85,7 @@ export function useBotAgentSetup(
   >(null)
   const [intent, setIntent] = useState<BotPermissionIntent | undefined>(keptPermission)
   const fallback = newBotAgent(choices, defaultAgent)
-  const chatDefaultAgent = fallback ?? defaultAgent ?? 'claude'
+  const chatDefaultAgent = fallback ?? defaultAgent ?? DEFAULT_BOT_AGENT
   const ownPick = picked === 'chat-default' || picked?.hostId === hostId
   const initialHere =
     initialAgent &&

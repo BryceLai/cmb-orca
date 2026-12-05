@@ -1,5 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
   ManagedRuntimeAgentParams,
@@ -43,6 +44,9 @@ const revisionClocks = new Map<string, RevisionClock>()
 
 /** What Orca keeps for `agent`: its ACP launch's own server, its copy of the CLI, or both. */
 function installationPrograms(agent: string): ManagedRuntimeProgram[] {
+  if (!isShippedTuiAgent(agent)) {
+    return []
+  }
   const kinds: ManagedRuntimeProgram[] = []
   if (acpLaunchSpecFor(agent)?.managedRuntime || !isManagedAgentCli(agent)) {
     kinds.push('server')
@@ -85,6 +89,9 @@ function selectedInstallation(
   program?: ManagedRuntimeProgram
 ): ManagedRuntimeInstallation {
   const programs = installationPrograms(agent)
+  if (programs.length === 0) {
+    throw noRuntimeError(agent)
+  }
   if (program && programs.includes(program)) {
     return installationOf(agent, program, runtime)
   }

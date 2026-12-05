@@ -6,6 +6,7 @@ import {
   type ChatUnavailableReason,
   type NewTabAgentMenuRow
 } from '../agent-launch/picker/agent-launch-picker-rows'
+import { isShippedTuiAgent } from '../agent-launch/catalog/shipped-agent-roster'
 import { BOT_AGENTS, BOT_NEW_AGENT_PRIORITY, type Bot, type BotAgent } from '../bot-types'
 
 /** What these choices read of a host's agent menu; `detectedIds` is null when the check failed. */
@@ -16,6 +17,8 @@ export type BotAgentMenuModel =
       rows: readonly NewTabAgentMenuRow[]
       detection: { detectedIds: readonly string[] | null }
     }
+
+export const DEFAULT_BOT_AGENT: BotAgent = isShippedTuiAgent('claude') ? 'claude' : 'pi'
 
 export type BotNewChatAgent = {
   agent: BotAgent

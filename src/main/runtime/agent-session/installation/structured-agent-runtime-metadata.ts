@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { applyStructuredCodexWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { ACP_LAUNCH_SPECS } from '../../../acp/launch/acp-launch-registry'
@@ -159,7 +160,7 @@ async function resolveCodexAccountHomePath(
 }
 
 // One roster supplies both metadata readers and the host's synchronous adapter factories.
-export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] = [
+const STRUCTURED_AGENT_PRESETS: readonly StructuredAgentRuntimeCatalogEntry[] = [
   { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
   {
     kind: 'codex',
@@ -205,6 +206,10 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
     spec
   }))
 ]
+
+export const STRUCTURED_AGENT_RUNTIME_CATALOG = STRUCTURED_AGENT_PRESETS.filter(({ metadata }) =>
+  isShippedTuiAgent(metadata.definition.agent)
+)
 
 export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(({ metadata }) => metadata)

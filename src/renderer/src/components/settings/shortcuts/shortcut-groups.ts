@@ -1,5 +1,6 @@
 import {
   KEYBINDING_DEFINITIONS,
+  UNSHIPPED_AGENT_TAB_ACTION_IDS,
   agentTabActionId
 } from '../../../../../shared/keybindings/definitions'
 import type {
@@ -20,7 +21,10 @@ export const EMPTY_DISABLED_TUI_AGENTS: readonly TuiAgent[] = []
 export function disabledAgentTabActionIds(
   disabledTuiAgents: readonly TuiAgent[]
 ): KeybindingActionId[] {
-  return normalizeDisabledTuiAgents(disabledTuiAgents).map((agent) => agentTabActionId(agent))
+  return [
+    ...UNSHIPPED_AGENT_TAB_ACTION_IDS,
+    ...normalizeDisabledTuiAgents(disabledTuiAgents).map(agentTabActionId)
+  ]
 }
 
 export function groupDefinitions(

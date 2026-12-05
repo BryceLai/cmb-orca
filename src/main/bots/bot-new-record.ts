@@ -1,6 +1,7 @@
 // A new bot's record before its home exists: its id, defaults, and what an import made it from.
 import { randomUUID } from 'node:crypto'
 import { randomMascotAvatar } from '../../shared/bot-avatar'
+import { DEFAULT_BOT_AGENT } from '../../shared/bots/bot-agent-choices'
 import type { Bot } from '../../shared/bot-types'
 import type { BotImportedFrom } from '../../shared/bots/bot-import'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
@@ -22,7 +23,7 @@ export function newBotRecord(
     id: randomUUID(),
     name: input.name,
     hostId: LOCAL_EXECUTION_HOST_ID,
-    agent: input.agent ?? 'claude',
+    agent: input.agent ?? DEFAULT_BOT_AGENT,
     ...(input.launch ? { launch: input.launch } : {}),
     ...(input.permissionMode ? { permissionMode: input.permissionMode } : {}),
     avatar: input.avatar === undefined ? randomMascotAvatar(null) : input.avatar,

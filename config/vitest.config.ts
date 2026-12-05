@@ -103,6 +103,7 @@ const transforms = {
   ],
   define: {
     CMB_ORCA_CLOUD_ENABLED: 'true',
+    CMB_UPSTREAM_AGENT_TEST_CATALOG: 'true',
     ORCA_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
     ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),

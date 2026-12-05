@@ -231,6 +231,9 @@ async function updateAgentCli(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliUpdateRunResult> {
+  if (!isTuiAgentEnabled(agent, settings.disabledTuiAgents)) {
+    return { ok: false, output: `Agent ${agent} is unavailable for updates.` }
+  }
   const cli = await findOwnAgentCli(agent, settings)
   if (!cli) {
     return { ok: false, output: `No ${agent} command of your own was found on this computer.` }

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { useAppStore } from '@/store/index'
 import {
   getClaudeSubagentNavigationTitle,
@@ -70,16 +71,21 @@ export function AgentsPane({
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
       />
-      <SettingsGroup>
-        <CodexHistorySharingSetting
-          settings={settings}
-          updateSettings={updateSettings}
-          hostScope={hostScope}
-        />
-        {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
-          <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
-        ) : null}
-      </SettingsGroup>
+
+      {isShippedTuiAgent('codex') || (showDeleteAgentHistory && !isPairedWebClientWindow()) ? (
+        <SettingsGroup>
+          {isShippedTuiAgent('codex') ? (
+            <CodexHistorySharingSetting
+              settings={settings}
+              updateSettings={updateSettings}
+              hostScope={hostScope}
+            />
+          ) : null}
+          {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
+            <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
+          ) : null}
+        </SettingsGroup>
+      ) : null}
       <SettingsGroup title={translateLocalExecutionHostLabel()}>
         <AgentRuntimeSetting
           settings={settings}
@@ -96,24 +102,28 @@ export function AgentsPane({
         />
         <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
         <AgentCliUpdateCheckSetting settings={settings} updateSettings={updateSettings} />
-        <SettingsSwitchRow
-          label={getClaudeSubagentNavigationTitle(t)}
-          description={getClaudeSubagentNavigationDescription(t)}
-          checked={settings.claudeSubagentNavigationEnabled !== false}
-          onChange={() =>
-            updateSettings({
-              claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
-            })
-          }
-          ariaLabel={getClaudeSubagentNavigationTitle(t)}
-        />
+        {isShippedTuiAgent('claude') ? (
+          <SettingsSwitchRow
+            label={getClaudeSubagentNavigationTitle(t)}
+            description={getClaudeSubagentNavigationDescription(t)}
+            checked={settings.claudeSubagentNavigationEnabled !== false}
+            onChange={() =>
+              updateSettings({
+                claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
+              })
+            }
+            ariaLabel={getClaudeSubagentNavigationTitle(t)}
+          />
+        ) : null}
         {!isPairedWebClientWindow() ? (
           <>
             <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
-            <CodexTerminalServerIsolationSetting
-              settings={settings}
-              updateSettings={updateSettings}
-            />
+            {isShippedTuiAgent('codex') ? (
+              <CodexTerminalServerIsolationSetting
+                settings={settings}
+                updateSettings={updateSettings}
+              />
+            ) : null}
           </>
         ) : null}
         <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
@@ -121,7 +131,9 @@ export function AgentsPane({
           <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
-      <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
+      {isShippedTuiAgent('claude') ? (
+        <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
+      ) : null}
     </div>
   )
 }

@@ -1,5 +1,8 @@
 import { isFloatingWorkspaceKeybindingActionId } from '../../../../../shared/settings/floating-workspace-cohort'
-import { KEYBINDING_DEFINITIONS } from '../../../../../shared/keybindings/definitions'
+import {
+  KEYBINDING_DEFINITIONS,
+  UNSHIPPED_AGENT_TAB_ACTION_IDS
+} from '../../../../../shared/keybindings/definitions'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
@@ -64,6 +67,7 @@ export function getShortcutsPaneSearchEntries(options?: {
     ...getShortcutDefinitionSearchEntries()
       .filter(
         ({ actionId }) =>
+          !UNSHIPPED_AGENT_TAB_ACTION_IDS.includes(actionId) &&
           (includeManagedBrowser ||
             (actionId !== 'tab.newBrowser' && actionId !== 'tab.newBrowserSplitRight')) &&
           (includeMobileEmulator || actionId !== 'tab.newSimulator') &&

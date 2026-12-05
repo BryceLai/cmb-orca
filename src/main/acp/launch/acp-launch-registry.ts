@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { join } from 'node:path'
 import { GROK_ACP_DIALECT } from '../acp-dialects/grok-dialect'
 import { OMP_ACP_DIALECT } from '../acp-dialects/omp-dialect'
@@ -173,7 +174,7 @@ const OMP_LAUNCH_SPEC: AcpLaunchSpec = {
   sessionHistory: OMP_SESSION_HISTORY
 }
 
-export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
+const ACP_AGENT_SPECS: readonly AcpLaunchSpec[] = [
   GROK_LAUNCH_SPEC,
   OPENCODE_LAUNCH_SPEC,
   OPENCODE2_LAUNCH_SPEC,
@@ -195,6 +196,8 @@ export const ACP_LAUNCH_SPECS: readonly AcpLaunchSpec[] = [
   CODEBUDDY_LAUNCH_SPEC,
   DSH_LAUNCH_SPEC
 ]
+
+export const ACP_LAUNCH_SPECS = ACP_AGENT_SPECS.filter(({ agent }) => isShippedTuiAgent(agent))
 
 export function acpLaunchSpecFor(agent: string): AcpLaunchSpec | null {
   return ACP_LAUNCH_SPECS.find((spec) => spec.agent === agent) ?? null

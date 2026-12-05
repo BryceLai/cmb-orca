@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../agent-launch/catalog/shipped-agent-roster'
 import type { GenerationArgument } from './generation-argument'
 import {
   OMP_MODEL_LIST_ARGS,
@@ -178,7 +179,7 @@ export function isCustomAgentId(id: string | null | undefined): id is CustomAgen
 }
 
 export function getCommitMessageAgentSpec(agentId: TuiAgent): CommitMessageAgentSpec | undefined {
-  return COMMIT_MESSAGE_AGENT_SPECS[agentId]
+  return isShippedTuiAgent(agentId) ? COMMIT_MESSAGE_AGENT_SPECS[agentId] : undefined
 }
 
 export function resolveCommitMessageAgentChoice(
@@ -187,7 +188,9 @@ export function resolveCommitMessageAgentChoice(
   disabledTuiAgents?: Iterable<unknown> | null
 ): CommitMessageAgentChoice | null {
   if (configuredAgentId) {
-    return configuredAgentId
+    return isCustomAgentId(configuredAgentId) || isShippedTuiAgent(configuredAgentId)
+      ? configuredAgentId
+      : null
   }
   if (
     defaultTuiAgent &&
@@ -246,7 +249,7 @@ export function getCommitMessageAgentCapability(
 
 /** Ordered list of agents that have a non-interactive mode wired up. */
 export function listCommitMessageAgentIds(): TuiAgent[] {
-  return Object.keys(COMMIT_MESSAGE_AGENT_SPECS) as TuiAgent[]
+  return Object.keys(COMMIT_MESSAGE_AGENT_SPECS).filter(isShippedTuiAgent)
 }
 
 export function listCommitMessageAgentCapabilities(

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -66,7 +67,7 @@ export function useCodexTerminalServerIsolationNotice(): void {
 
   useEffect(() => {
     // Why: a paired web client's terminals follow the host's setting, not this window's.
-    if (!due || isPairedWebClientWindow()) {
+    if (!due || !isShippedTuiAgent('codex') || isPairedWebClientWindow()) {
       return
     }
     return whenAgentTerminalAppears('codex', showCodexTerminalServerIsolationNotice)

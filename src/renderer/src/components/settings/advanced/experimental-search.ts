@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -13,7 +14,7 @@ import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 /** Only a desktop's own chats read the switch: a web client's chats run on a host the switch
  *  never reaches. */
 export function sharedCodexServersSettingAvailable(): boolean {
-  return !isWebClientLocation()
+  return isShippedTuiAgent('codex') && !isWebClientLocation()
 }
 
 export const getExperimentalSearchEntry = createLocalizedCatalog(

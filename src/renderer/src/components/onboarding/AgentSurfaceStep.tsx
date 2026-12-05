@@ -151,13 +151,13 @@ function SurfaceOption({
 
 // Code and CLI output, not prose: they stay untranslated, like the source and tools they mimic.
 const PREVIEW_FILE = 'api.ts'
-const TERMINAL_TITLE = 'zsh — claude'
+const TERMINAL_TITLE = 'zsh — pi'
 const TERMINAL_LINES: {
   id: string
   tone: 'prompt' | 'input' | 'step' | 'detail' | 'removed' | 'added'
   text: string
 }[] = [
-  { id: 'launch', tone: 'prompt', text: 'claude' },
+  { id: 'launch', tone: 'prompt', text: 'pi' },
   { id: 'request', tone: 'input', text: '> add retry to fetchUser' },
   { id: 'update', tone: 'step', text: 'Update(src/api.ts)' },
   { id: 'diff-summary', tone: 'detail', text: '⎿ 1 addition, 1 removal' },

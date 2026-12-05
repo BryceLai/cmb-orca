@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { BookOpen, Download, RefreshCw } from 'lucide-react'
 import { RailPageNotice } from '@/components/rail-page/RailPage'
 import { Button } from '@/components/ui/button'
@@ -73,18 +74,22 @@ export function SkillsEmptyState({
         <h2 className="text-sm font-semibold">
           {t('auto.components.skills.SkillsPage.4acd6d68ec', 'No skills found')}
         </h2>
-        <p className="max-w-sm text-xs leading-5 text-muted-foreground">
-          {t(
-            'auto.components.skills.SkillsPage.emptyCopy',
-            'The scanned skill folders are empty. Install a shared bundle, or refresh after adding a skill.'
-          )}
-        </p>
+        {ORCA_CLOUD_ENABLED ? (
+          <p className="max-w-sm text-xs leading-5 text-muted-foreground">
+            {t(
+              'auto.components.skills.SkillsPage.emptyCopy',
+              'The scanned skill folders are empty. Install a shared bundle, or refresh after adding a skill.'
+            )}
+          </p>
+        ) : null}
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onInstallFromLink}>
-          <Download className="size-4" />
-          {t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')}
-        </Button>
+        {ORCA_CLOUD_ENABLED ? (
+          <Button variant="outline" size="sm" onClick={onInstallFromLink}>
+            <Download className="size-4" />
+            {t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')}
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" onClick={onRefresh}>
           <RefreshCw className="size-4" />
           {t('auto.components.skills.SkillsPage.cb142070b4', 'Refresh')}

@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Blocks, BookOpen, CalendarClock, Files, Layers, List } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -230,7 +231,8 @@ export function AppRail({
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   // Every page but Workspaces, in rail order, shown or not.
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
-    (id) => id !== 'plugins' || !isWebClientLocation()
+    (id) =>
+      (ORCA_CLOUD_ENABLED || id !== 'artifacts') && (id !== 'plugins' || !isWebClientLocation())
   ).map((id) => ({
     id,
     label: destinationLabel(id),

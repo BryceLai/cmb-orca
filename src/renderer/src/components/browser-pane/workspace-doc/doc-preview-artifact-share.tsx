@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import type { ArtifactWriteRequest } from '../../../../../shared/artifacts/artifacts'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { DocPreviewGrantOwner } from '../../../../../preload/api/document-preview/doc-preview-api'
@@ -107,7 +108,7 @@ export function buildDocPreviewShareControl(
   filePath: string,
   location: DocPreviewGrantLocation | null
 ): React.ReactNode {
-  if (!location || !isShareableHtmlPath(filePath)) {
+  if (!ORCA_CLOUD_ENABLED || !location || !isShareableHtmlPath(filePath)) {
     return undefined
   }
   const sourceKey = fileArtifactSourceKey(docPreviewGrantFileOwner(location.owner), filePath)

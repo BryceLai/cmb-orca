@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 // The one way a bot surface asks for Orca sign-in before an Orca Cloud feature: a reason, Sign in that
 // opens the browser right away, then the action the owner started carries on in the same place.
 import React, { useState } from 'react'
@@ -46,8 +47,11 @@ function SignInButton({
 }: Omit<React.ComponentProps<typeof Button>, 'onClick' | 'type'> & {
   busy: boolean
   onClick: () => void
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
+  if (!ORCA_CLOUD_ENABLED) {
+    return null
+  }
   return (
     <Button {...props} type="button" disabled={busy || disabled} onClick={onClick}>
       {busy ? (
@@ -195,9 +199,12 @@ export function OrcaCloudSignInLine({
   onSignedIn?: () => unknown
   link?: boolean
   className?: string
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { start, busy } = useSignInThen(onSignedIn)
   const waiting = useAppStore((state) => Boolean(state.orcaProfileSignInProgress?.link))
+  if (!ORCA_CLOUD_ENABLED) {
+    return null
+  }
   if (waiting) {
     return <OrcaSignInWaitNotice className={className} />
   }

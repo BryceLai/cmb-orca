@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import React from 'react'
 import { BookOpen, CalendarClock, Files, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,7 @@ export function shouldShowAutomationsButton(
 export function shouldShowArtifactsButton(
   settings: Partial<Pick<GlobalSettings, 'showArtifactsButton'>> | null | undefined
 ): boolean {
-  return settings?.showArtifactsButton === true
+  return ORCA_CLOUD_ENABLED && settings?.showArtifactsButton === true
 }
 
 export function shouldShowSkillsButton(

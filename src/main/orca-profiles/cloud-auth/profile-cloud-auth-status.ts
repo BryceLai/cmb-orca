@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../shared/orca-profiles/orca-cloud-enabled'
 import type { OrcaProfileAuthStatus } from '../../../shared/orca-profiles/orca-profiles'
 import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-managed-auth-gate'
 import type { ActiveOrcaProfileState } from '../profile-index-store'
@@ -19,7 +20,7 @@ export function getOrcaProfileAuthStatusFromProfile(
   const devAuthEnabled = isOrcaCloudDevAuthEnabled()
   const configured = configState.configured || devAuthEnabled
   const cloud = active.profile.cloud
-  if (!cloud) {
+  if (!ORCA_CLOUD_ENABLED || !cloud) {
     return withManagedGate({
       activeProfileId: active.profile.id,
       configured,

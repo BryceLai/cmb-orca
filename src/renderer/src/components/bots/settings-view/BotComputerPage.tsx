@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 // Where the bot runs, read-only: its computer, the Orca account that computer runs as, and its folder.
 import { Copy, Folder, Laptop, Server, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
@@ -82,11 +83,13 @@ export function BotComputerPage({
             : t('bots.settingsView.thisComputerDetail', 'This computer')
         }
       />
-      <SettingsInsetRow
-        icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
-        detail={accountLine()}
-      />
+      {ORCA_CLOUD_ENABLED ? (
+        <SettingsInsetRow
+          icon={<UserRound />}
+          title={t('bots.settingsView.orcaAccount', 'Orca account')}
+          detail={accountLine()}
+        />
+      ) : null}
       <SettingsInsetRow
         icon={<Folder />}
         title={t('bots.settingsView.folder', 'Folder')}

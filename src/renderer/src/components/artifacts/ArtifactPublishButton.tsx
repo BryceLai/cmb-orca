@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowRight, Loader2, Share2 } from 'lucide-react'
 import type { ArtifactWriteRequest } from '../../../../shared/artifacts/artifacts'
@@ -45,10 +46,10 @@ export function ArtifactPublishButton({
       open: boolean
       onOpenChange: (open: boolean) => void
     }
-)): React.JSX.Element {
+)): React.JSX.Element | null {
   const t = useTranslate()
   const [ownOpen, setOwnOpen] = useState(false)
-  const open = controlledOpen ?? ownOpen
+  const open = ORCA_CLOUD_ENABLED && (controlledOpen ?? ownOpen)
   const setOpen = onOpenChange ?? setOwnOpen
   const [publishing, setPublishing] = useState(false)
   const [lookupRevision, setLookupRevision] = useState(0)
@@ -158,6 +159,10 @@ export function ArtifactPublishButton({
   }
 
   const label = t('auto.components.artifacts.ArtifactPublishButton.a4a49da6af', 'Share as artifact')
+  if (!ORCA_CLOUD_ENABLED) {
+    return null
+  }
+
   return (
     <Popover open={open} onOpenChange={(nextOpen) => !busy && setOpen(nextOpen)}>
       {anchorRef ? (

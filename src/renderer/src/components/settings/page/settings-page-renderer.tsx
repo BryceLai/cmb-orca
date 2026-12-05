@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { SettingsHeader } from '../navigation/SettingsHeader'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { ActiveSettingsSectionProvider } from '../section-layout/SettingsSection'
@@ -178,16 +179,16 @@ export function renderSettingsPage(
                   {renderOrchestrationSettingsSection(context, t)}
                   {renderLinearSettingsSection(context, t)}
                   {renderDesktopCapabilitySettingsSections(context, t)}
-                  {renderOrcaAccountSettingsSection(context, t)}
+                  {ORCA_CLOUD_ENABLED ? renderOrcaAccountSettingsSection(context, t) : null}
                   {renderSetupGuideSettingsSection(context, t)}
                   {renderGeneralSettingsSection(context, t)}
                   {renderWorkspaceCleanupSettingsSection(context, t)}
                   {renderIntegrationsSettingsSection(context, t)}
                   {renderBotsSettingsSections(context)}
                   {renderAutomationsSettingsSection(context, t)}
-                  {renderArtifactsSettingsSection(context, t)}
-                  {renderShareSkillsSettingsSection(context, t)}
-                  {renderSharedLinksSettingsSection(context, t)}
+                  {ORCA_CLOUD_ENABLED ? renderArtifactsSettingsSection(context, t) : null}
+                  {ORCA_CLOUD_ENABLED ? renderShareSkillsSettingsSection(context, t) : null}
+                  {ORCA_CLOUD_ENABLED ? renderSharedLinksSettingsSection(context, t) : null}
                   {renderSessionHistorySettingsSection(context, t)}
                   {renderGitSettingsSection(context, t)}
                   {renderTasksSettingsSection(context, t)}

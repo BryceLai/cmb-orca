@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 // The top of a bot's Activity tab: its picture (edited in place), name, what it is doing now or does next,
 // and its settings.
 import { useMemo, useState } from 'react'
@@ -259,10 +260,12 @@ export function BotPanelHeader({
               {bot.paused ? <Play /> : <Pause />}
               {bot.paused ? t('bots.row.resume', 'Resume bot') : t('bots.row.pause', 'Pause bot')}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setSharing(true)}>
-              <Share2 />
-              {t('bots.share.shareBot', 'Share bot…')}
-            </DropdownMenuItem>
+            {ORCA_CLOUD_ENABLED ? (
+              <DropdownMenuItem onSelect={() => setSharing(true)}>
+                <Share2 />
+                {t('bots.share.shareBot', 'Share bot…')}
+              </DropdownMenuItem>
+            ) : null}
             {folderPath ? (
               <>
                 <DropdownMenuSeparator />

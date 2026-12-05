@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { shallow } from 'zustand/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useSupportedGroupHookSettings } from '../repository/hooks/use-supported-group-hook-settings'
@@ -159,8 +160,15 @@ export function buildSettingsNavigationMetadata(
     // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ]
+  ].filter((section) => ORCA_CLOUD_ENABLED || !ORCA_CLOUD_SETTINGS_SECTIONS.has(section.id))
 }
+
+const ORCA_CLOUD_SETTINGS_SECTIONS = new Set([
+  'orca-account',
+  'artifacts',
+  'share-skills',
+  'shared-links'
+])
 
 const NO_SETTINGS_NAV_SECTIONS: SettingsNavSection[] = []
 

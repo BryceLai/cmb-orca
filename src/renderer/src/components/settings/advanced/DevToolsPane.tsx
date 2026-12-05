@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { toast } from 'sonner'
 import { Bell, Info, OctagonX, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '../../ui/button'
@@ -305,7 +306,7 @@ export function DevToolsPane(): React.JSX.Element {
         </div>
       </SettingsGroup>
 
-      <OrcaCloudDevSubsection />
+      {ORCA_CLOUD_ENABLED ? <OrcaCloudDevSubsection /> : null}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
@@ -25,6 +26,9 @@ export function BotHostSignInButton({
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const signInFromHere = useBotHostSignInFromHere(bot.hostId)
+  if (!ORCA_CLOUD_ENABLED) {
+    return null
+  }
   if (host && signInFromHere !== 'start') {
     return signInFromHere === null ? null : (
       <div className="flex flex-col gap-1 text-sm text-muted-foreground">

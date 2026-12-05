@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../shared/orca-profiles/orca-cloud-enabled'
 import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
@@ -42,6 +43,9 @@ export function getOrcaCloudAuthConfig(
   packaged: boolean = isPackagedOrcaBuild(),
   managed: boolean = isDeviceManaged()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  if (!ORCA_CLOUD_ENABLED) {
+    return { configured: false, setupMessage: 'Orca Cloud is disabled in this build.' }
+  }
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof orca-cloud.
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
   // Plain HTTP token endpoints are development-only.
@@ -126,5 +130,10 @@ export function isOrcaCloudDevAuthEnabled(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild()
 ): boolean {
-  return env.ORCA_CLOUD_DEV_AUTH === '1' && env.NODE_ENV !== 'production' && !packaged
+  return (
+    ORCA_CLOUD_ENABLED &&
+    env.ORCA_CLOUD_DEV_AUTH === '1' &&
+    env.NODE_ENV !== 'production' &&
+    !packaged
+  )
 }

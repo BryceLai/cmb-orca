@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../shared/orca-profiles/orca-cloud-enabled'
 import { memo, Suspense, useCallback, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
@@ -143,13 +144,13 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
     <>
       {activeView === 'settings' ? <Settings /> : null}
       {activeView === 'skills' ? <SkillsPage /> : null}
-      {activeView === 'artifacts' ? <ArtifactsPage /> : null}
+      {ORCA_CLOUD_ENABLED && activeView === 'artifacts' ? <ArtifactsPage /> : null}
       {activeView === 'tasks' ? <TaskPage /> : null}
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
-      <BotShareReceiveMount />
+      {ORCA_CLOUD_ENABLED ? <BotShareReceiveMount /> : null}
       <BotTemplatesMount />
       <HandToBotMount />
       <Suspense fallback={null}>

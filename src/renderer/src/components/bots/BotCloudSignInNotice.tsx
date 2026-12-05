@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 // The bot's one quiet line about Orca sign-in, atop its connectors: signed out, or a sign-in the cloud refused.
 import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -47,6 +48,9 @@ export function BotCloudSignInNotice({
   const refused =
     useConnectorNeedsSignIn(LOCAL_EXECUTION_HOST_ID) && bot.hostId === LOCAL_EXECUTION_HOST_ID
   const resume = (): Promise<void> => refreshBotCloudReads(bot)
+  if (!ORCA_CLOUD_ENABLED) {
+    return null
+  }
   if (signedOut && usesOrcaCloud(bot, webhooks)) {
     return (
       <OrcaCloudSignInLine

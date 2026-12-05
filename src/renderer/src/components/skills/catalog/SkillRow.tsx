@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { useId, useRef } from 'react'
 import { ClipboardCopy, FolderOpen, Info, MoreHorizontal, Share2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -111,13 +112,17 @@ export function SkillRow({
       icon: <Info />,
       onSelect: onOpenDetail
     },
-    {
-      key: 'share',
-      label: t('auto.components.skills.SkillCard.d25a1b8ae6', 'Share skill'),
-      icon: <Share2 />,
-      disabled: !shareable,
-      onSelect: onShare
-    },
+    ...(ORCA_CLOUD_ENABLED
+      ? [
+          {
+            key: 'share',
+            label: t('auto.components.skills.SkillCard.d25a1b8ae6', 'Share skill'),
+            icon: <Share2 />,
+            disabled: !shareable,
+            onSelect: onShare
+          }
+        ]
+      : []),
     {
       key: 'reveal',
       label: t('auto.components.skills.SkillsPage.dc4c3328ee', 'Reveal file'),

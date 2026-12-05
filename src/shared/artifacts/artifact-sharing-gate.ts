@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../orca-profiles/orca-cloud-enabled'
 // Public artifact URLs require a user-granted capability; main/CLI/Settings share this gate.
 import type { GlobalSettings } from '../settings/global-settings-types'
 
@@ -27,7 +28,7 @@ export class ArtifactSharingDisabledError extends Error {
 export function isArtifactSharingEnabled(
   settings: Pick<GlobalSettings, 'artifactSharingEnabled'> | null | undefined
 ): boolean {
-  return settings?.artifactSharingEnabled === true
+  return ORCA_CLOUD_ENABLED && settings?.artifactSharingEnabled === true
 }
 
 export function assertArtifactSharingAllowed(isEnabled: () => boolean): void {

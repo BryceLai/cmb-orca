@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../shared/orca-profiles/orca-cloud-enabled'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 
 const PRODUCTION_ARTIFACTS_API_URL = 'https://share.onorca.dev'
@@ -15,6 +16,9 @@ export function resolveArtifactCloudApiUrl(
   env: NodeJS.ProcessEnv = process.env,
   packaged = isPackaged()
 ): string {
+  if (!ORCA_CLOUD_ENABLED) {
+    throw new Error('Orca Cloud sharing is disabled in this build.')
+  }
   const candidate = override?.trim() || env.ORCA_ARTIFACTS_API_URL?.trim()
   const url = new URL(candidate || PRODUCTION_ARTIFACTS_API_URL)
   const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)

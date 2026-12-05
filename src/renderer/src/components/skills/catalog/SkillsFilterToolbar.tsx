@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import { useRef } from 'react'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -88,12 +89,16 @@ export function SkillsFilterToolbar({
                 label: sourceKindLabel(kind, t),
                 count: totalCount === null ? null : sourceCounts[kind]
               })),
-              {
-                value: 'shared',
-                label: t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links'),
-                count: linkCountKnown ? linkCount : null,
-                separatorBefore: true
-              }
+              ...(ORCA_CLOUD_ENABLED
+                ? [
+                    {
+                      value: 'shared' as const,
+                      label: t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links'),
+                      count: linkCountKnown ? linkCount : null,
+                      separatorBefore: true
+                    }
+                  ]
+                : [])
             ]}
           />
         }

@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../shared/orca-profiles/orca-cloud-enabled'
 import React from 'react'
 import { Bot as BotIcon, Download, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -91,12 +92,14 @@ export function BotSidebarNewMenu({
                 {t('bots.templates.browse', 'Browse templates')}
               </span>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
-              <span className={BOT_MENU_ROW}>
-                <Link2 className="size-3.5" />
-                {t('bots.share.receive.fromLinkMenu', 'From a link…')}
-              </span>
-            </DropdownMenuItem>
+            {ORCA_CLOUD_ENABLED ? (
+              <DropdownMenuItem onSelect={() => openBotShareLink(null)}>
+                <span className={BOT_MENU_ROW}>
+                  <Link2 className="size-3.5" />
+                  {t('bots.share.receive.fromLinkMenu', 'From a link…')}
+                </span>
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem onSelect={onImport}>
               <span className={BOT_MENU_ROW}>
                 <Download className="size-3.5" />

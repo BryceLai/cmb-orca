@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../../../../shared/orca-profiles/orca-cloud-enabled'
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
@@ -89,9 +90,11 @@ export function BotsSettingsPane({
       ) : null}
       {enabled ? (
         <div className="space-y-6">
-          {accounts.map((account) => (
-            <BotAccountGroup key={account.email ?? ''} account={account} />
-          ))}
+          {ORCA_CLOUD_ENABLED
+            ? accounts.map((account) => (
+                <BotAccountGroup key={account.email ?? ''} account={account} />
+              ))
+            : null}
           {computers.map((computer) => (
             <BotComputerGroup key={computer.hostId} computer={computer} />
           ))}

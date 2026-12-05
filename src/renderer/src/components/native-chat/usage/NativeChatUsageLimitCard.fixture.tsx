@@ -1,7 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { RealComposer } from '../tools/tasks/dock/worker-dock-stack-fixture'
-import { NativeChatAntigravityAuthContext } from '../antigravity-auth/native-chat-antigravity-auth'
 import { MessageRow } from '../messages/rows/NativeChatMessageRow'
 import { NativeChatUsageLimitDock } from './NativeChatUsageLimitDock'
 import { useUsageLimitDockFocusRecovery } from './native-chat-usage-limit-dock-focus'
@@ -71,18 +70,6 @@ export const codexSession = fixture({
   resetIn: 134,
   frame: true
 })
-export const claudeSwitch = fixture({
-  agent: 'Claude',
-  window: 'session',
-  resetIn: 134,
-  account: 'switch'
-})
-export const claudeAccountLoading = fixture({
-  agent: 'Claude',
-  window: 'session',
-  resetIn: 134,
-  account: 'loading'
-})
 export const weekly = fixture({ agent: 'Codex', window: 'weekly', resetIn: 2 * 24 * 60 + 90 })
 export const noResetTime = fixture({ agent: 'Codex' })
 export const autoOff = fixture({ agent: 'Codex', window: 'session', resetIn: 134, auto: 'off' })
@@ -90,8 +77,7 @@ export const autoScheduled = fixture({
   agent: 'Claude',
   window: 'session',
   resetIn: 134,
-  auto: 'scheduled',
-  account: 'switch'
+  auto: 'scheduled'
 })
 export const autoScheduledLater = fixture({
   agent: 'Codex',
@@ -125,7 +111,6 @@ export const extraUsageAllTools = fixture({
   window: 'credits',
   resetIn: 134,
   auto: 'off',
-  account: 'switch',
   frame: true
 })
 // The chat continued: the card is gone and nothing else changes.
@@ -136,7 +121,7 @@ export const resumed = fixture(
 
 // The narrowest and widest panes the row must hold, with every tool showing.
 export const allToolsExtremes = fixture(
-  { agent: 'Claude', window: 'weeklyModel', resetIn: 134, auto: 'scheduled', account: 'switch' },
+  { agent: 'Claude', window: 'weeklyModel', resetIn: 134, auto: 'scheduled' },
   { widths: [220, 800] }
 )
 
@@ -169,7 +154,6 @@ export const antigravityAccountOutOfQuota = fixture({
   agent: 'Antigravity',
   window: 'session',
   resetIn: 40,
-  account: 'switch',
   limitedAccount: { email: 'personal@example.com', resetIn: 190 }
 })
 
@@ -178,7 +162,6 @@ export const antigravityUnnamedAccountOutOfQuota = fixture({
   agent: 'Antigravity',
   window: 'session',
   resetIn: 40,
-  account: 'switch',
   limitedAccount: { email: '', resetIn: 190 }
 })
 
@@ -257,24 +240,6 @@ export const focusRecoveryTwoPanes = defineFixture({
   )
 })
 
-const ANTIGRAVITY_FIXTURE_AUTH = {
-  host: { kind: 'local' as const },
-  ownLogin: false,
-  keyAndAdc: true,
-  switching: null,
-  switchTo: () => {},
-  signInWithGoogle: () => {},
-  openSettings: () => {},
-  refresh: () => {},
-  detection: {
-    method: 'oauth-personal' as const,
-    googleSignIn: { personal: true, business: false },
-    apiKey: { available: true, source: 'saved' as const },
-    adc: { available: false, project: null },
-    liveChats: 0
-  }
-}
-
 /** Mixed-block system message vs pure historical usage-limit row vs Antigravity auth recovery. */
 export const mixedAndHistoricalRows = defineFixture({
   width: 480,
@@ -319,20 +284,18 @@ export const mixedAndHistoricalRows = defineFixture({
           />
         </div>
         <div data-row="antigravity-historical">
-          <NativeChatAntigravityAuthContext.Provider value={ANTIGRAVITY_FIXTURE_AUTH}>
-            <MessageRow
-              message={{
-                id: 'ag-1',
-                role: 'system',
-                blocks: [antigravityBlock],
-                timestamp: null,
-                source: 'transcript'
-              }}
-              agentName="Antigravity"
-              expandSignal={false}
-              onScrollMessageToTop={() => {}}
-            />
-          </NativeChatAntigravityAuthContext.Provider>
+          <MessageRow
+            message={{
+              id: 'ag-1',
+              role: 'system',
+              blocks: [antigravityBlock],
+              timestamp: null,
+              source: 'transcript'
+            }}
+            agentName="Antigravity"
+            expandSignal={false}
+            onScrollMessageToTop={() => {}}
+          />
         </div>
       </div>
     )

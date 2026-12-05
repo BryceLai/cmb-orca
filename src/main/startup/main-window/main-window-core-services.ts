@@ -44,9 +44,6 @@ async function installMainWindowCoreServices(
   const nativeSettings = state.nativeSettings
   const runtime = state.core.runtime
   const stats = state.core.stats
-  const codexAccounts = state.core.codexAccounts
-  const claudeAccounts = state.core.claudeAccounts
-  const rateLimits = state.core.rateLimits
   const automations = state.core.automations
   const keybindings = state.core.keybindings
   const codexRuntimeHome = state.core.codexRuntimeHome
@@ -57,9 +54,6 @@ async function installMainWindowCoreServices(
     !nativeSettings ||
     !runtime ||
     !stats ||
-    !codexAccounts ||
-    !claudeAccounts ||
-    !rateLimits ||
     !automations ||
     !keybindings ||
     !codexRuntimeHome ||
@@ -72,9 +66,7 @@ async function installMainWindowCoreServices(
     store,
     runtime,
     stats,
-    codexAccounts,
-    claudeAccounts,
-    rateLimits,
+    codexRuntimeHome,
     window.webContents.id,
     automations,
     {
@@ -186,5 +178,4 @@ async function installMainWindowCoreServices(
   }
   // Attach durable diagnostic pulls now, defer process launch past first paint.
   initTccPromptNotice(window, { deferWatchUntilReadyToShow: true })
-  rateLimits.attach(window)
 }

@@ -1,5 +1,4 @@
 import type React from 'react'
-import { useLayoutEffect } from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
@@ -14,7 +13,6 @@ import {
   selectDrawsNewWorktreeCards
 } from '@/store/appearance/worktree-card-style'
 import { getWorktreeCardStyleEntry } from './appearance-worktree-card-style-search'
-import { USAGE_PERCENTAGE_DISPLAY_SETTING_ID } from './appearance-usage-percentage-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
 import {
   getCodeEditorThemeEntries,
@@ -76,10 +74,6 @@ export function AppearancePane({
 }: AppearancePaneProps): React.JSX.Element {
   const t = useTranslate()
   const searchQuery = useAppStore((state) => state.settingsSearchQuery)
-  const appearanceAccordionDeepLink = useAppStore((state) => state.appearanceAccordionDeepLink)
-  const clearAppearanceAccordionDeepLink = useAppStore(
-    (state) => state.clearAppearanceAccordionDeepLink
-  )
   const isWebClient = isWebClientLocation()
   // Windows web clients have no local system tray; require desktop Electron.
   const isDesktopWindows = getRendererAppPlatform() === 'win32' && !isWebClient
@@ -93,20 +87,6 @@ export function AppearancePane({
     ? getWorktreeCardStyleEntry()
     : undefined
 
-  useLayoutEffect(() => {
-    if (!appearanceAccordionDeepLink) {
-      return
-    }
-    clearAppearanceAccordionDeepLink()
-    const frameId = requestAnimationFrame(() => {
-      document
-        .getElementById(USAGE_PERCENTAGE_DISPLAY_SETTING_ID)
-        ?.scrollIntoView({ block: 'nearest' })
-    })
-    return () => {
-      cancelAnimationFrame(frameId)
-    }
-  }, [appearanceAccordionDeepLink, clearAppearanceAccordionDeepLink])
   const interfaceTitle = t('auto.components.settings.AppearancePane.interfaceTitle', 'Interface')
   const terminalTitle = t('auto.components.settings.AppearancePane.terminalTitle', 'Terminal')
   const windowSidebarTitle = t(

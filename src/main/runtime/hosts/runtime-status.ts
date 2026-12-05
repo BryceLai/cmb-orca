@@ -36,7 +36,6 @@ import {
   MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
   USAGE_CREDENTIALS_RUNTIME_CAPABILITY
 } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import { hostAccountSignInRunsOn } from '../agent-session/environment/host-account-sign-in-flows'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
   RUNTIME_CAPABILITIES,
@@ -119,8 +118,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       process.env.ORCA_E2E_DISABLE_AUTHORITATIVE_SESSION_TABS_INVENTORY === '1'
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
-    const hasUsageRateLimits = this.getUsageRateLimits() !== null
-    const hostAccountSignIn = hostAccountSignInRunsOn(process.platform)
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
@@ -146,8 +143,6 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (disableAuthSessionTabs ? 1 << 8 : 0) |
       (durablePromptDelivery ? 1 << 9 : 0) |
       (remoteUpdater ? 1 << 10 : 0) |
-      (hasUsageRateLimits ? 1 << 11 : 0) |
-      (hostAccountSignIn ? 1 << 12 : 0) |
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
@@ -185,8 +180,8 @@ export abstract class OrcaRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           (capability !== REMOTE_SERVER_UPDATE_CAPABILITY || remoteUpdater) &&
           (capability !== REMOTE_SERVER_UPDATE_PINNED_CAPABILITY || remoteUpdater) &&
           // Only hosts running their own usage poller can consume saved keys.
-          (capability !== USAGE_CREDENTIALS_RUNTIME_CAPABILITY || hasUsageRateLimits) &&
-          (capability !== MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY || hostAccountSignIn)
+          capability !== USAGE_CREDENTIALS_RUNTIME_CAPABILITY &&
+          capability !== MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY
       )
       capabilities.push(BOTS_ITEM_SET_VERSION_RUNTIME_CAPABILITY)
       if (hasOffscreen || hasHeadlessCommands) {

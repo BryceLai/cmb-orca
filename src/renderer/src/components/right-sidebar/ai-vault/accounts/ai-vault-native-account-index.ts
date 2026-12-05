@@ -3,7 +3,7 @@ import type {
   CodexManagedAccountSummary
 } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
-import type { ProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import type { SessionAccounts } from './ai-vault-session-account'
 import { accountRuntimeScope, type NativeAccountBinding } from './ai-vault-account-binding'
 import {
   SavedAccountIndex,
@@ -49,7 +49,7 @@ export class NativeAccountEvidence {
   readonly displayPeers = new Map<string, AccountDisplayPeers>()
   constructor(
     readonly inputs: NativeAccountInputs,
-    readonly snapshot: Partial<ProviderAccountsSnapshot>
+    readonly snapshot: SessionAccounts
   ) {
     if (!snapshot.failedProviders?.includes('claude')) {
       for (const account of snapshot.claude?.accounts ?? []) {

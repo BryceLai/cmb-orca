@@ -546,25 +546,15 @@
         "german": "Deutsch"
       },
       "statusBar": {
-        "claudeToggleDescription": "Afficher l'utilisation des tokens et des coûts de Claude pour l'espace de travail actif.",
-        "codexToggleDescription": "Afficher l'utilisation des tokens et des coûts de Codex pour l'espace de travail actif.",
-        "opencodeGoToggleDescription": "Afficher l'utilisation des tokens et des coûts d'OpenCode Go pour l'espace de travail actif.",
-        "kimiToggleDescription": "Afficher l'utilisation de l'abonnement Kimi pour l'espace de travail actif.",
-        "minimaxToggleDescription": "Afficher l'utilisation de l'abonnement MiniMax pour l'espace de travail actif.",
         "sshToggleDescription": "Afficher les hôtes SSH et les hôtes Orca distants configurés lorsqu'ils sont disponibles.",
         "resourceUsageToggleDescription": "Afficher le gestionnaire de ressources. Cliquez dessus pour le CPU, la mémoire, les sessions, les contrôles des daemons et les analyses disque des espaces de travail.",
         "portsToggleDescription": "Afficher les ports actifs de l'espace de travail. Cliquez dessus pour les ports par espace de travail et les écouteurs externes.",
-        "grokToggleDescription": "Afficher l'utilisation des crédits de l'abonnement Grok lorsque vous êtes connecté via Grok CLI.",
-        "cursorToggleDescription": "Afficher l'utilisation du forfait Cursor lorsque vous êtes connecté via cursor-agent ou Cursor IDE.",
-        "zcodeToggleDescription": "Afficher l'utilisation du quota du plan de codage ZCode.",
-        "museToggleDescription": "Afficher le quota d'abonnement Muse depuis le CLI Muse.",
         "gitBlameTitle": "Git blame",
         "gitBlameDescription": "Afficher dans la barre d'état qui a modifié en dernier la ligne du curseur.",
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "auteur",
         "gitBlameKeywordCommit": "commit",
-        "gitBlameToggleDescription": "Afficher l'auteur et l'ancienneté de la ligne du curseur. Cliquez dessus pour ouvrir le commit.",
-        "antigravityToggleDescription": "Afficher l'utilisation de l'abonnement Antigravity pour l'espace de travail actif."
+        "gitBlameToggleDescription": "Afficher l'auteur et l'ancienneté de la ligne du curseur. Cliquez dessus pour ouvrir le commit."
       },
       "menuBarIcon": {
         "description": "Garder un raccourci Orca et un indicateur d'activité dans la barre de menus macOS.",
@@ -989,10 +979,6 @@
     },
     "followSymlinkedDirectories": "Suivre les dossiers liés symboliquement",
     "followSymlinkedDirectoriesDescription": "Recherchez les dossiers liés dans Quick Open et développez les dossiers liés locaux dans l'Explorateur de fichiers.",
-    "accounts": {
-      "codexRemoveHome": "Orca supprime le dossier Codex de ce compte sur {{host}}, y compris sa connexion et ses connexions MCP. Cette action est irréversible. Si ce compte est sélectionné, le prochain Codex que vous démarrez utilise la valeur par défaut du système.",
-      "claudeRemoveProfile": "Orca supprime le dossier Claude propre à ce compte et la connexion qui y est enregistrée sur {{host}}. Votre connexion par défaut du système et l'historique de chat partagé avec elle sont conservés. Si ce compte est sélectionné, le prochain Claude que vous démarrez utilise la valeur par défaut du système."
-    },
     "sourceControl": {
       "gitOperationInAnotherWorkspace": "Opération Git en cours ailleurs",
       "remoteOperationInAnotherWorkspace": "Un autre espace de travail exécute une opération Git, par exemple un push, un pull ou un force push. Attendez qu’elle se termine avant d’utiliser cette action pour éviter des opérations simultanées.",
@@ -1649,11 +1635,6 @@
     },
     "artifacts": {
       "teamDisabled": "Le partage d’artefacts est désactivé par votre équipe."
-    },
-    "navigation": {
-      "accounts": {
-        "description": "Changement de compte et suivi de l'utilisation facultatifs pour Claude, Codex, Antigravity, OpenCode Go, MiniMax et Grok."
-      }
     },
     "general": {
       "openInMenu": {
@@ -2813,7 +2794,6 @@
       "codex": {
         "session": {
           "restart": {
-            "4bd4a3a9c7": "Valeur par défaut du système",
             "9f0b1c2d3e": "Compte Codex"
           }
         }
@@ -3263,8 +3243,6 @@
         "b35e92364b": "Computer Use",
         "cd50cec5d7": "Coordonnez plusieurs agents de codage via Orca.",
         "58a868e8e4": "Orchestration",
-        "7c79d3b7bf": "Facultatif",
-        "f70ac54d38": "Comptes de fournisseurs d'IA",
         "4121f7a0a2": "Gérez les agents IA, définissez-en un par défaut et personnalisez les commandes.",
         "b49abbd2f7": "Agents",
         "dev": "Outils dev",
@@ -3356,13 +3334,6 @@
       "BrowserCookieImportDisclosure": {
         "title": "Connexions Google non importées",
         "description": "Connectez-vous à Google directement dans Orca."
-      },
-      "CodexRestartChip": {
-        "a4c8e1b2f7": "Codex est toujours connecté en tant que {{value0}}",
-        "c72a5fb234": "Redémarrer",
-        "d3e8a1f4b2": "Compte changé",
-        "9375620cc3": "Redémarrez cette session pour utiliser {{value0}}. Elle reste sur le compte précédent tant que vous ne l'avez pas fait.",
-        "6133594b12": "Conserver l'ancien compte"
       },
       "FirstLaunchBanner": {
         "b9e1b966c7": "Masquer l'avis",
@@ -5826,69 +5797,10 @@
             "9659e38343": "Ports",
             "d1e1a7a6bf": "Gestionnaire de ressources",
             "24ac89df1a": "Hôtes distants",
-            "5e59007df4": "Utilisation Kimi",
-            "8c86cd77b0": "Utilisation OpenCode Go",
-            "c0909c686e": "Utilisation Codex",
-            "3885eb74d8": "Utilisation Claude",
-            "c8857b40f7": "Actualiser les données d'utilisation",
-            "75ded02687": "Gérer les comptes…",
-            "ff0fbe9311": "Actif",
-            "38b5647724": "Runtime d'utilisation Codex",
-            "ba55303942": "Ouvrir les détails Codex et le sélecteur de compte",
-            "c35af53b73": "Se connecter",
-            "f19a63e7cd": "Se connecter pour voir l'utilisation",
             "5c938d39ac": "sem.",
-            "54e8d6bb2d": "Fable",
-            "a79c64f87e": "Fable",
-            "11e2354daf": "Runtime d'utilisation Claude",
-            "3dd7ddfae1": "Ouvrir les détails Claude et le sélecteur de compte",
-            "59c6e7b4e0": "Les sessions visibles redémarrent maintenant. Les autres redémarrent quand leur worktree devient actif.",
             "c676918adc": "Valeur par défaut du système",
-            "3325d996cb": "Actualiser les limites de débit",
-            "cd9d7b40ff": "Redémarrer {{value0}} sessions",
-            "6cd6650b4c": "Redémarrer la session",
-            "25d8bbde69": "Utilisation de la réinitialisation…",
-            "e159fc1fd7": "Réinitialiser maintenant",
-            "972a1ff497": "Réinitialiser les limites Codex ?",
-            "6d1042aa6f": "Cela consomme un crédit de réinitialisation de limite de débit Codex pour le compte actif et réinitialise immédiatement toute fenêtre d'utilisation éligible.",
-            "confirmHostReset": "Cette action utilise un crédit de réinitialisation des limites Codex pour {{account}} sur {{host}} et réinitialise immédiatement toutes les fenêtres d'utilisation éligibles.",
-            "f077f586db": "Ne plus demander",
-            "c0e972d726": "Annuler",
-            "3bbf140864": "Utilisation MiniMax",
-            "remoteServerLabel": "Serveur distant",
-            "grokUsageMenu": "Utilisation Grok",
             "floatingTerminalNewActivity": "{{label}}, nouvelle activité",
-            "4fba7dc1e7": "solde {{value0}}",
-            "codexSignInSuccess": "Connecté à Codex",
-            "codexSignInError": "Échec de la connexion à Codex. Veuillez réessayer.",
-            "cursorUsageMenu": "Utilisation Cursor",
-            "hiddenUsageProviders": "Aussi : {{value0}}",
-            "zcodeUsageMenu": "Utilisation du code Z",
-            "rateLimitResetsUnsupportedWsl_one": "{{count}} réinitialisation disponible · pas encore dans WSL",
-            "rateLimitResetsUnsupportedWsl_other": "{{count}} réinitialisations disponibles · pas encore dans WSL",
-            "rateLimitResetsUnsupportedWsl_many": "{{count}} réinitialisations disponibles · pas encore dans WSL",
-            "rateLimitResetsAvailable_one": "{{count}} réinitialisation de limite de débit disponible",
-            "rateLimitResetsAvailable_other": "{{count}} réinitialisations de limite de débit disponibles",
-            "signedOutAccounts": "Connexion requise",
-            "addAnotherAccount": "Ajouter un autre compte…",
-            "rateLimitResetsAvailable_many": "{{count}} réinitialisations de limite de débit disponibles",
-            "staleCodexSessions_one": "{{count}} session Codex utilise encore l’ancien compte.",
-            "staleCodexSessions_other": "{{count}} sessions Codex utilisent encore l’ancien compte.",
-            "windowWeeks": "{{value0}} sem.",
-            "museUsageMenu": "Utilisation de Muse",
-            "staleCodexSessions_many": "{{count}} sessions Codex utilisent encore l’ancien compte.",
-            "antigravityUsageMenu": "Utilisation d’Antigravity"
-          },
-          "StatusBarUsageEmptyCta": {
-            "828c764a79": "Connecter un compte",
-            "caa0f39811": "Prend en charge :",
-            "97957ad3a3": "Connectez vos comptes de fournisseurs d'IA pour voir leur utilisation en temps réel et basculer facilement entre les comptes.",
-            "9a542f46c7": "Masquer de la barre d'état",
-            "84c3b15dca": "Limites d'utilisation des agents",
-            "d663430cf9": "Configurer le suivi d'utilisation",
-            "remoteLabel": "Aucune utilisation sur {{host}}",
-            "remoteNoUsageYet": "Aucune utilisation pour l’instant. Connectez-vous là-bas.",
-            "remoteAccounts": "Comptes"
+            "windowWeeks": "{{value0}} sem."
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Mise à jour des skills",
@@ -6081,8 +5993,6 @@
             "remoteOwnerSignInSavedHere": "Sa connexion est enregistrée uniquement sur cet ordinateur.",
             "claudeNoUsageFromHost": "Aucun usage depuis {{server}}",
             "claudeUnknownOnHost": "L’usage de Claude n’est pas disponible depuis {{server}}. Il n’y est peut-être pas connecté, ou il utilise peut-être la facturation par clé API.",
-            "remoteOwnerUnreachable": "Utilisation indisponible – impossible d'atteindre {{server}}",
-            "remoteOwnerNoUsage": "Utilisation indisponible : {{server}} ne signale pas l'utilisation. Mettez à jour Orca sur cet hôte.",
             "justNow": "à l’instant",
             "minutesAgo": "il y a {{minutes}} min",
             "hoursAgo": "il y a {{hours}} h",
@@ -6090,7 +6000,6 @@
             "notYetUpdated": "Pas encore mis à jour",
             "rateLimitResetsAvailable_one": "{{count}} réinitialisation de limite de débit disponible",
             "rateLimitResetsAvailable_other": "{{count}} réinitialisations de limite de débit disponibles",
-            "unsupportedOwner": "Utilisation indisponible pour {{server}}",
             "rateLimitResetsAvailable_many": "{{count}} réinitialisations de limite de débit disponibles"
           },
           "SshTargetStatusRow": {
@@ -6101,37 +6010,7 @@
             "remaining": "{{value0}} % restants",
             "bare": "{{value0}} %"
           },
-          "usageUnitLabel": {
-            "used": "Utilisé",
-            "remaining": "Restant"
-          },
-          "StatusBarUsageChangeNotices": {
-            "compactTitle": "L’affichage de l’utilisation est désormais compact",
-            "compactBody": "Une mesure principale par fournisseur. Choisissez <detailed>Détaillé</detailed> dans le menu Utilisation pour afficher plus de limites."
-          },
-          "UsagePercentageDisplayChangeNotice": {
-            "title": "L'utilisation affiche désormais le pourcentage consommé",
-            "body": "Vous préférez le restant ? Changez ce choix dans les paramètres.",
-            "dismiss": "Ignorer",
-            "openSettings": "Ouvrir les paramètres",
-            "gotIt": "Compris"
-          },
           "UsageRosterPanel": {
-            "wslUsageNotShown": "L’utilisation de WSL n’est pas encore affichée",
-            "title": "Utilisation",
-            "openDetails": "Ouvrir les détails d'utilisation",
-            "notSignedIn": "non connecté",
-            "allAgents": "tous les agents",
-            "usageDetails": "Détails et historique d'utilisation",
-            "loadingUsage": "Chargement de l'utilisation…",
-            "usageUnavailable": "Utilisation indisponible",
-            "noUsageData": "Aucune donnée d'utilisation",
-            "detailed": "Détaillé",
-            "compact": "Compact",
-            "detailedTooltip": "Utilisation complète avec barres, libellés et pourcentages",
-            "compactTooltip": "Utilisation condensée : un résumé par fournisseur",
-            "footerDetailAria": "Détail du pied de page d'utilisation",
-            "notChecked": "Non vérifié",
             "modelWeeklyLimit": "Limite hebdomadaire {{model}} : {{usage}}",
             "resetsIn": "Réinitialisation dans {{duration}}",
             "resetsNow": "Réinitialisation maintenant"
@@ -6238,9 +6117,6 @@
             "unknownSession": "(session inconnue)",
             "unknown": "inconnu"
           },
-          "runtimeTargets": {
-            "wslDefault": "WSL par défaut"
-          },
           "floatingWorkspace": {
             "minimize": "Réduire l’espace de travail flottant",
             "show": "Afficher l’espace de travail flottant"
@@ -6308,11 +6184,9 @@
           },
           "AccountSwitchList": {
             "used": "Utilisé",
-            "left": "Restant",
-            "accounts": "Comptes"
+            "left": "Restant"
           },
           "InlineUsageBars": {
-            "now": "maintenant",
             "resetsNow": "réinitialisation maintenant",
             "resetsIn": "réinitialisation dans {{duration}}"
           },
@@ -6494,7 +6368,6 @@
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
           "b2cf4310ce": "Vue d'ensemble",
-          "grokUsageTab": "Grok",
           "trackingSince": "Suivi depuis {{value0}}"
         },
         "UsageOverviewPane": {
@@ -6602,17 +6475,6 @@
         "UsageBreakdownSection": {
           "7765a4c3e1": "n/d",
           "247c93ca92": "• tarification déduite"
-        },
-        "GrokUsagePane": {
-          "g8h9i0j1k2": "Utilisation Grok",
-          "b2d3e4f5c6": "Crédits hebdomadaires de l'abonnement via OAuth du Grok CLI (~/.grok/auth.json). Même source que la barre d'état.",
-          "c3e4f5a6b7": "Configurer dans Comptes",
-          "h9i0j1k2l3": " • {{value0}}",
-          "i0j1k2l3m4": "Actualiser l'utilisation Grok",
-          "d4f5a6b7c8": "Actualiser",
-          "e5a6b7c8d9": "Crédits hebdomadaires utilisés",
-          "f6b7c8d9e0": "Réinitialisation de la période de facturation",
-          "a7b8c9d0e1": "Paramètres du compte Grok"
         },
         "MuseUsagePane": {
           "title": "Suivi de l'utilisation de Muse",
@@ -8795,146 +8657,8 @@
           }
         },
         "AccountsPane": {
-          "locationSaveFailed": "Impossible d’enregistrer l’emplacement des comptes. Réessayez.",
-          "dbb9626ed1": "Annuler",
-          "63843e37e2": "Supprimer le compte Claude ?",
-          "0d47394635": "Supprimer le compte Codex ?",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
-          "51c9104e13": "Trouvez-le dans l'URL après connexion à opencode.ai (par ex.",
-          "b398b834c9": "Effacer",
-          "316ca4e610": "Oublier le cookie",
-          "a122332371": "wrk_… (laisser vide pour une recherche automatique)",
-          "dbdb0b0bd8": "Remplacement de l'ID d'espace de travail",
-          "d70a5287a4": "Remplacement facultatif de l'ID d'espace de travail si la recherche automatique échoue.",
-          "67e3c33670": "Cookie de session OpenCode Go",
-          "ea631977b5": "Configurer les paramètres du fournisseur OpenCode Go.",
-          "4ac10b4d08": "OpenCode Go",
-          "db209ee572": "Supprimer",
-          "8a0f870153": "Réauthentifier",
-          "3d245ef7d9": "Codex signale que cette connexion est périmée",
-          "589eba1eee": "Réauthentification requise",
-          "e74831fb6b": "Actif",
-          "b4c9450319": "Aucun compte Codex géré pour {{value0}}. Orca utilisera la connexion Codex par défaut du système de cet environnement jusqu'à ce que vous en ajoutiez un ici.",
-          "93c47b333a": "Connexion requise",
-          "f2a265f8c7": "Valeur par défaut du système",
-          "c0a52abfc5": "Affiche les comptes pour {{value0}}. Les nouveaux comptes y sont ajoutés.",
-          "94d351af4a": "Comptes",
-          "d0d53b7eb0": "Gérer le compte Codex qu'Orca utilise pour récupérer les rate limits en direct.",
-          "340d6f7a85": "Chaque compte garde son propre contexte de connexion local dans Orca. L'authentification des comptes reste sur cet appareil.",
-          "cedfab35ab": "Facultatif. Orca peut utiliser votre connexion Codex habituelle ; ajoutez des comptes seulement si vous voulez changer rapidement de compte dans Orca.",
-          "ef91cfa06b": "Codex",
-          "3fe7862418": "Aucun compte Claude géré pour {{value0}}. Orca utilisera la connexion Claude par défaut du système de cet environnement jusqu'à ce que vous en ajoutiez un ici.",
-          "fcc4093fc1": "Utilisez votre connexion Codex {{value0}} actuelle.",
-          "72b36ea174": "Facultatif. Orca peut utiliser votre connexion Claude habituelle ; ajoutez des comptes seulement si vous voulez changer rapidement sans déplacer les sessions de chat.",
-          "26ef4b55be": "Claude",
-          "2743cdc0af": "Échec de la mise à jour du compte Claude.",
-          "f921d32606": "Compte Claude mis à jour.",
-          "5bf8764953": "Échec de la mise à jour du compte Codex.",
-          "9baf45d071": "Cet appareil",
-          "2358ac71d2": "WSL par défaut",
-          "ad47a33f72": "Chargement de WSL",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "Emplacement des comptes",
-          "0b4591ff93": "Choisissez l'environnement local à inspecter et l'emplacement où les nouveaux comptes Claude et Codex gérés sont ajoutés.",
-          "0c67a2a1aa": "WSL n'est pas disponible sur cette machine.",
-          "2cd197025c": "Choisissez si les comptes des fournisseurs sont inspectés et ajoutés dans {{value0}} ou WSL.",
-          "fd62f37c24": "Codex signale que cette connexion {{value0}} est périmée.",
-          "e4a28e8894": "Codex signale que la connexion {{value0}} doit être refaite. Reconnectez-vous avant de démarrer de nouvelles sessions Codex.",
-          "75ca9b718e": "Codex signale que le compte actif doit être reconnecté. Réauthentifiez-le avant de démarrer de nouvelles sessions Codex.",
-          "e05d0ff737": "Utilisez votre connexion Claude {{value0}} actuelle.",
-          "2f24f244a4": "Le cookie MiniMax est requis.",
-          "8e6f0cb1d8": "Le cookie MiniMax n'a pas été enregistré.",
-          "8d61637a77": "Cookie MiniMax enregistré.",
-          "b43e761fe5": "Échec de la mise à jour du cookie MiniMax.",
-          "5d63bbfbec": "MiniMax",
-          "33bba5ad83": "Collez votre cookie de session MiniMax pour récupérer les rate limits localement.",
-          "73ea15f24b": "Enregistré",
-          "23afe8f226": "Non enregistré",
-          "f38b9cc4bd": "Remplacer",
-          "590a3130f9": "Enregistrer",
-          "9dd50d3f75": "Avancé",
-          "174fb408f9": "Ne touchez pas à ces valeurs par défaut, sauf si l'actualisation de consommation MiniMax vise le mauvais espace de travail ou modèle.",
-          "bf160bb6c0": "Remplacement du group ID",
-          "b1e2743313": "Facultatif. Laissez vide pour utiliser minimax_group_id_v2 du cookie.",
-          "0747d6391a": "Utiliser le group ID du cookie",
-          "4ff2af7524": "Noms de modèles pour la consommation",
-          "5cf4b0f85f": "Noms de modèles facultatifs, séparés par des virgules. Laissez general sauf si MiniMax renvoie une erreur propre à un modèle.",
-          "3c92b0d31c": "general",
-          "0d8e77bc40": "Ouvrir la console",
-          "0b8c1c7e02": "Stocké localement",
-          "43d7a45b97": "Comment copier",
-          "b8a4f21c3e": "Collez l'en-tête Cookie depuis les DevTools",
-          "53f7b8c7a2": "Dernière actualisation : {{value0}}",
-          "31d24a4e87": "Le cookie expire quand vous vous déconnectez dans le navigateur.",
-          "3a30aaf526": "à l'instant",
-          "24560fe830": "Ouvrez les DevTools.",
-          "4cab0fa42d": "Allez dans l'onglet Network et activez Preserve log.",
-          "bee4e63e1c": "Rechargez la page.",
-          "87f814af6f": "Filtrez sur remains et sélectionnez la requête coding_plan/remains.",
-          "435df0ee51": "Sous Request Headers, copiez la valeur Cookie.",
-          "7492fb3bba": "Collez-la ici et cliquez sur Enregistrer.",
-          "9fec52de4b": "Comment copier le cookie",
-          "remoteServerFallback": "le serveur distant",
-          "loadAccountsFailed": "Impossible de charger les comptes du fournisseur.",
-          "accountScopePrefix": "Portée des comptes",
           "accountScopeRemoteServerUnnamed": "Serveur distant",
-          "remoteScopeAuthContext": "Chaque compte garde son propre contexte de connexion sur {{value0}}.",
-          "remoteEmptyClaudeAccounts": "Aucun compte Claude géré sur {{value0}}. Il utilise sa connexion Claude par défaut du système ; ajoutez des comptes sur ce serveur.",
-          "remoteEmptyCodexAccounts": "Aucun compte Codex géré sur {{value0}}. Il utilise sa connexion Codex par défaut du système ; ajoutez des comptes sur ce serveur.",
-          "codexSystemDefaultCustomProvider": "Fournisseur personnalisé — aucune consommation suivie.",
-          "codexSystemDefaultNeedsSignIn": "Aucune connexion Codex trouvée pour {{value0}}.",
-          "codexConfigSyncMissingSource": "Codex utilise toujours les derniers paramètres synchronisés car {{value0}} est absent. Restaurez ce fichier pour reprendre la synchronisation.",
-          "codexConfigSyncBlankSource": "Codex utilise toujours les derniers paramètres synchronisés car {{value0}} est vide. C'est attendu tant qu'un dossier synchronisé finit de se télécharger.",
-          "codexConfigSyncManagedHomeUnavailable": "Orca n'a pas réussi à lire les fichiers Codex de ce compte à l'instant ; les paramètres peuvent donc ne plus se synchroniser. Cela se résout généralement tout seul — un antivirus ou un outil de sauvegarde les verrouille brièvement.",
-          "codexConfigSyncUnreadableSource": "Codex utilise toujours les derniers paramètres synchronisés car {{value0}} n'a pas pu être lu. Vérifiez les permissions de ce fichier.",
-          "d5267cce63": "). Le cookie d'authentification couvre toujours la découverte de l'espace de travail ; l'authentification seule n'est pas suffisante pour l'utilisation. L'authentification OpenCode Go est basée sur le Web et partagée sur les terminaux Windows et WSL.",
-          "62ab430f94": "Collez l'en-tête Cookie complet depuis DevTools → Réseau → toute requête opencode.ai, y compris __Host-console_session (par ex.",
-          "37b4b4a3f7": "auth=…; __Host-console_session=…",
-          "0335bd31d5": "Collez l'en-tête complet du cookie opencode.ai, y compris __Host-console_session, pour la récupération de la limite de débit.",
-          "codexLoginLinkPending": "Codex a ouvert ce lien de connexion dans votre navigateur. Copiez-le pour terminer la connexion ailleurs : une fenêtre privée ou un autre profil.",
-          "codexLoginLinkCopied": "Copié",
-          "codexLoginLinkCopy": "Copier le lien",
-          "codexLoginLinkOpen": "Ouvrir",
-          "codexLoginLinkCopyFailed": "Impossible de copier le lien.",
-          "d6f1b9b6a2": "La clé API MiniMax est requise.",
-          "7c5d8a4e1b": "La clé API MiniMax n'a pas été enregistrée.",
-          "4d2c7b9e83": "Clé API MiniMax enregistrée.",
-          "f8a4b9d210": "Point de terminaison MiniMax",
-          "0b3a9f6c2e": "Choisissez l'hébergeur qui correspond à votre compte. L'étranger (platform.minimax.io) et la Chine (platform.minimaxi.com) acceptent soit un cookie de session, soit une clé API.",
-          "83b6a1f7c4": "Clé API MiniMax",
-          "4f2c8a7e1b": "Collez votre clé API MiniMax",
-          "a7b1e3c5d2": "Clé oubliée",
-          "usageTracking": "Configurez le suivi de l'utilisation de MiniMax pour votre compte.",
-          "credentialsNotSet": "Identifiants non définis",
-          "selectedEndpointStorage": "Stocké localement et envoyé au point de terminaison MiniMax sélectionné pour les actualisations d'utilisation.",
-          "endpointOverseas": "À l’étranger (platform.minimax.io)",
-          "endpointChina": "Chine (platform.minimaxi.com)",
-          "openSelectedConsole": "Ouvrez {{url}} dans votre navigateur et connectez-vous.",
-          "cookieSelectedEndpoint": "Stocké localement et envoyé au point de terminaison MiniMax sélectionné pour les actualisations d'utilisation.",
-          "copySelectedConsoleCookie": "Ouvrez la console sélectionnée, connectez-vous, puis copiez l'en-tête de demande de cookie depuis DevTools (Réseau → toute demande de reste → Cookie).",
-          "apiKeySelectedEndpoint": "Collez la clé API depuis votre console MiniMax → Clés API. Stocké localement et envoyé au point de terminaison MiniMax sélectionné pour les actualisations d'utilisation. La clé API est prioritaire sur le cookie.",
-          "apiKeyInstructions": "Copiez la clé API depuis votre console MiniMax → Clés API. Une clé API enregistrée est prioritaire sur le cookie ; utilisez la touche Oublier pour revenir au cookie.",
-          "opencodeGo": {
-            "apiKey": {
-              "description": "Optionnel. Sinon, Orca utilise la clé qu'OpenCode a enregistrée quand vous avez exécuté /connect, puis OPENCODE_API_KEY.",
-              "label": "Clé API OpenCode Go",
-              "placeholder": "Laissez vide pour utiliser la clé enregistrée par /connect ou OPENCODE_API_KEY",
-              "help": "Utilisé pour l'utilisation d'OpenCode Go dans la barre d'état. Le cookie de session ci-dessous n'est nécessaire que pour les anciens comptes console (OpenCode Black).",
-              "checking": "Vérification…",
-              "unavailable": "Statut indisponible",
-              "9447604f08": "Clé API OpenCode Go"
-            }
-          },
-          "remoteScopeLocalAccountsKeptHostPicker": "Les comptes gérés sur ce bureau sont inchangés. Choisissez cet ordinateur dans le menu Hôte en haut des Paramètres pour les afficher.",
-          "apiKeyUpdateFailed": "Échec de la mise à jour de la clé API MiniMax.",
-          "91a1b78e67": "Emplacement des comptes",
-          "699680a328": "Supprimer le compte",
-          "89b9a151c3": "Comptes Claude",
-          "bd16d363ed": "Comptes Codex",
-          "4d274a02f0": "Cookie de session OpenCode Go",
-          "4d41177f74": "Cookie de session MiniMax",
-          "7e9977b560": "Ajouter un compte",
-          "109431f707": "ID d'espace de travail OpenCode Go"
+          "remoteScopeLocalAccountsKeptHostPicker": "Les comptes gérés sur ce bureau sont inchangés. Choisissez cet ordinateur dans le menu Hôte en haut des Paramètres pour les afficher."
         },
         "AdvancedPane": {
           "40b29e0bf3": "Redémarrer",
@@ -10311,7 +10035,6 @@
           "7118953f14": "Permettez aux agents de contrôler n'importe quelle app de votre ordinateur.",
           "475980f53d": "Coordonnez plusieurs agents de codage via Orca.",
           "00c3a7950d": "Orchestration",
-          "21f09426ea": "Facultatif. Orca fonctionne avec vos connexions de fournisseurs existantes ; ajoutez des comptes uniquement si vous voulez qu'Orca aide à basculer entre eux.",
           "ec1ba547f7": "Gérez les agents IA, définissez-en un par défaut et personnalisez les commandes.",
           "8afa676615": "Agents",
           "c7ad095d96": "Chargement des paramètres...",
@@ -10334,7 +10057,6 @@
           "129ae9859c": "Émulateur mobile",
           "d09b9d8f00": "Git & gestion de code source",
           "3eac6fb97f": "Outils dev",
-          "4198aae333": "Comptes de fournisseurs d'IA",
           "3f3e11cb5d": "Computer Use",
           "084f34826d": "Statistiques & usage",
           "742ca66ea6": "Confidentialité & télémétrie",
@@ -10894,80 +10616,7 @@
         },
         "accounts": {
           "search": {
-            "86edc96bc9": "barre d'état",
-            "e949b08ffb": "limite de débit",
-            "7e67d7d1b6": "wrk",
-            "421c6be25e": "id",
-            "be8b621bdc": "espace de travail",
-            "8dcbef1856": "opencode",
-            "38d22ff8d6": "Remplacement facultatif de l'ID de workspace si la recherche automatique échoue.",
-            "9c4e40cf6b": "session",
-            "61f7d1fcbe": "cookie",
-            "35b461d817": "connexion",
-            "f2d666a886": "facultatif",
-            "8b06729e0f": "actif",
-            "5b3f18ef4a": "bascule",
-            "06662af91e": "compte",
-            "70d1b8def5": "codex",
-            "87a4a8584e": "Choisissez le compte Codex facultatif enregistré qui alimente la lecture des quotas en temps réel.",
-            "042885c07c": "périmé",
-            "02c438bc7b": "expiré",
-            "77e32a2ad3": "réauthentifier",
-            "c759741d77": "quota",
-            "b40d5b6570": "Changement de compte facultatif pour Codex et récupération en direct des limites de débit.",
-            "e14049e1a8": "claude",
-            "dd75a73991": "Changement de compte facultatif pour Claude tout en préservant le contexte de conversation partagé.",
-            "e02c136ad0": "auth",
-            "9f70aa706c": "fournisseur",
-            "488a7e9206": "linux",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "windows",
-            "593720c17f": "emplacement",
-            "b84a5b0c8a": "Choisissez si les comptes des fournisseurs sont inspectés et ajoutés sur cet appareil ou dans WSL.",
-            "f8374c3151": "Collez votre cookie de session platform.minimax.io pour récupérer localement les limites de débit.",
-            "f4a8c2e1b7": "Utilisation Grok (xAI)",
-            "e3b7d1f9a2": "Connexion OAuth via Grok CLI (grok login) pour l'utilisation hebdomadaire des crédits.",
-            "d2c6a0e8f1": "grok",
-            "c1b5f9d7e0": "xai",
-            "b0a4e8c6d9": "oauth",
-            "a9f3d7b5c8": "connexion",
-            "37020a02c2": "console",
-            "25591bf95b": "Collez l'en-tête complet du cookie opencode.ai, y compris __Host-console_session, pour la récupération de la limite de débit.",
-            "d16378a88f": "minimax",
-            "b2c4e7f1a8": "point final",
-            "3a9b6d2c4e": "clé API",
-            "5d8f1a3b7c": "Chine",
-            "7e2a4b8c1d": "outre-mer",
-            "cursor": {
-              "description": "Utilisation du forfait lue depuis la connexion Cursor déjà présente sur cet ordinateur (cursor-agent login).",
-              "kw": {
-                "cursor": "cursor",
-                "rateLimit": "limite de débit",
-                "spend": "dépenses",
-                "statusBar": "barre d'état",
-                "usage": "utilisation"
-              },
-              "39bbdebe13": "Utilisation Cursor"
-            },
-            "zcodePlan": {
-              "description": "Suivez l'utilisation du plan de codage GLM Z.AI ou Zhipu (BigModel). Choisissez le site et enregistrez la clé API du plan.",
-              "kw": {
-                "glm": "GLM",
-                "zai": "zaï",
-                "zhipu": "zhipu",
-                "bigmodel": "grand modèle",
-                "codingPlan": "plan de codage",
-                "rateLimit": "limite de taux"
-              },
-              "0db9d0465f": "Plan de codage GLM"
-            },
-            "5e2101f61f": "Emplacement des comptes",
-            "f0e6678f99": "Cookie de session OpenCode Go",
-            "8eef999193": "ID de workspace OpenCode Go",
-            "54c541fc6e": "Comptes Codex",
-            "4518496456": "Compte Codex actif",
-            "be3a748ebb": "Comptes Claude",
-            "9b6ce52c36": "Utilisation MiniMax"
+            "06662af91e": "compte"
           }
         },
         "advanced": {
@@ -11132,26 +10781,6 @@
             "a278406ed5": "distant",
             "6ecad74eb3": "ssh",
             "f17d66d0d2": "Afficher l'état de connexion à l'hôte distant dans la barre d'état.",
-            "35565867cb": "moonshot",
-            "de586def95": "abonnement",
-            "00a028f25f": "utilisation",
-            "40e5c3c285": "kimi",
-            "c927a155d5": "Afficher l'utilisation de l'abonnement Kimi dans la barre d'état.",
-            "25e51b62ee": "limite de débit",
-            "d9e7cef86f": "cookie",
-            "d16378a88f": "minimax",
-            "e46178eb1b": "Afficher l'utilisation de l'abonnement MiniMax dans la barre d'état.",
-            "edbf0f63a0": "coût",
-            "afbb6a3767": "tokens",
-            "d77537b580": "opencode-go",
-            "a9d56852eb": "opencode",
-            "7f72de7cbe": "Afficher l'utilisation des tokens et des coûts d'OpenCode Go dans la barre d'état.",
-            "97957e374e": "openai",
-            "8dfd676c28": "codex",
-            "e9e4412545": "Afficher l'utilisation des tokens et des coûts de Codex dans la barre d'état.",
-            "dea0a9a665": "anthropic",
-            "c9fe3a7876": "claude",
-            "de50c6f516": "Afficher l'utilisation des tokens et des coûts de Claude dans la barre d'état.",
             "language": {
               "locale": "paramètres régionaux",
               "i18n": "i18n",
@@ -11187,11 +10816,6 @@
               "pr": "pr",
               "duplicate": "Doublon"
             },
-            "e7d1b0f3a5": "Afficher l'utilisation hebdomadaire des crédits Grok issue de l'OAuth de Grok CLI.",
-            "d6c0a9e2f4": "grok",
-            "c5b9f8d1e3": "xai",
-            "usagePercentageDisplayTitle": "Pourcentages d'utilisation",
-            "usagePercentageDisplayDescription": "Choisissez si les limites des fournisseurs affichent le pourcentage utilisé ou restant.",
             "tray": {
               "tray": "plateau",
               "system": "barre d'état système",
@@ -11200,50 +10824,17 @@
               "notification": "zone de notification",
               "background": "arrière-plan"
             },
-            "cursor": {
-              "description": "Afficher l'utilisation du forfait Cursor à partir de la connexion Cursor sur cet ordinateur.",
-              "kw": {
-                "cursor": "cursor"
-              },
-              "34f2b8c539": "Utilisation Cursor"
-            },
-            "zcodeUsageDescription": "Afficher l'utilisation du quota du plan de codage ZCode dans la barre d'état.",
-            "zcode": "code z",
-            "zai": "zaï",
-            "glm": "GLM",
             "matchTerminal": "Comme le terminal",
-            "museUsageDescription": "Afficher le quota d'abonnement Muse dans la barre d'état.",
-            "muse": "muse",
-            "meta": "meta",
-            "statusBarUsageFormat": {
-              "title": "Format d'utilisation",
-              "description": "Personnalisez avec des espaces réservés la façon dont l'utilisation de chaque fournisseur est affichée dans la barre d'état.",
-              "format": "format",
-              "template": "modèle",
-              "placeholder": "espace réservé"
-            },
             "37e6b58b0e": "Zoom de l'interface",
-            "931c53cd16": "Utilisation Claude",
-            "183e6b8ef9": "Utilisation du code Z",
             "d408ece868": "Réduire dans la zone de notification à la fermeture",
-            "20e7d30150": "Utilisation OpenCode Go",
-            "ca64c95969": "Utilisation Grok",
             "7f5d534f81": "Afficher le bouton Automatisations",
             "fb2353b8dd": "Nom de l'app dans la barre de titre",
             "4af9002a0c": "Afficher les fichiers ignorés par Git",
             "b8dc238d07": "Gestionnaire de ressources",
             "20b33a61c8": "Hôtes distants",
-            "40c10c4deb": "Utilisation Codex",
             "19aa904233": "Icône de l'app",
             "9bc701a4d1": "Afficher le bouton Tâches",
-            "c29089716e": "Utilisation Kimi",
-            "96e32c1118": "Utilisation MiniMax",
-            "e8d2710689": "Utilisation de Muse",
-            "aff6e6afdf": "Police de l'IDE",
-            "ba1f9d39a6": "Utilisation d’Antigravity",
-            "antigravityUsageDescription": "Afficher l'utilisation de l'abonnement Antigravity dans la barre d'état.",
-            "antigravityKeyword": "antigravity",
-            "51b0ccd6a2": "google"
+            "aff6e6afdf": "Police de l'IDE"
           }
         },
         "auto": {
@@ -13175,29 +12766,6 @@
             }
           }
         },
-        "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Affiche l'utilisation hebdomadaire de crédits issue de votre connexion Grok CLI (fichier de session ~/.grok/auth.json).",
-          "0d8e77bc40": "Documentation Grok CLI",
-          "ad47a33f72": "Chargement…",
-          "b2c3d4e5f6": "Connecté",
-          "e5f6a7b8c9": "Non connecté à Grok CLI",
-          "f6a7b8c9d0": "Dans un terminal, exécutez grok login, puis cliquez ici sur Actualiser l'utilisation.",
-          "3325d996cb": "Actualiser l'utilisation",
-          "a8f3e2c1b4": "Crédits hebdomadaires",
-          "b7e2d9f0a3": "Même % de crédits hebdomadaires que l'écran grok /usage dans le terminal.",
-          "c6d1a8f4e2": "Réinitialisation {{when}}",
-          "e6dadc1e2b": "Utilisation mensuelle",
-          "75e396bf42": "Utilisation mensuelle incluse pour les comptes Grok à facturation unifiée.",
-          "b36fa2c908": "Connecté. Orca lit la session Grok CLI stockée sur disque.",
-          "f08c41de73": "Session expirée — lancez grok sur l'ordinateur qui exécute Orca et attendez son démarrage. Complétez la connexion si une invite apparaît, puis cliquez sur Actualiser l'utilisation. Aucun message dans le chat n'est nécessaire.",
-          "0bb18642b7": "Utilisation",
-          "a8f4139350": "Grok n'a signalé aucun pourcentage d'utilisation pour ce compte."
-        },
-        "AppearanceWindowSidebarSection": {
-          "usagePercentageDisplayUsed": "Utilisé",
-          "usagePercentageDisplayRemaining": "Restant"
-        },
         "TerminalInteractionSection": {
           "567633ff50": "Le clic droit colle le presse-papiers dans le terminal. Control-clic pour ouvrir le menu contextuel.",
           "c64497148a": "Le clic droit colle le presse-papiers. Control-clic ouvre le menu contextuel."
@@ -13979,32 +13547,6 @@
           "fffab5890b": "Affichez les images directement dans le terminal à l'aide des protocoles graphiques SIXEL, iTerm2 (IIP) et Kitty.",
           "08db7947d8": "Images en ligne"
         },
-        "CursorAccountsSection": {
-          "dashboardLink": "Tableau de bord Cursor",
-          "expired": "Connexion expirée — exécutez cursor-agent login sur l'ordinateur qui exécute Orca, puis cliquez sur Actualiser l'utilisation.",
-          "loading": "Chargement…",
-          "noAllowance": "Cursor n'a signalé aucun quota d'utilisation pour ce compte.",
-          "planTotal": "Forfait",
-          "refreshUsage": "Actualiser l'utilisation",
-          "resets": "Réinitialisation {{when}}",
-          "signedIn": "Connecté",
-          "signedInFrom": "Connecté. Orca lit la session stockée dans {{source}}.",
-          "signedInGeneric": "Connecté. Orca lit la session Cursor stockée sur cet ordinateur.",
-          "signedOut": "Aucune connexion Cursor trouvée sur cet ordinateur",
-          "signedOutHelp": "Connectez-vous avec Cursor IDE, ou exécutez cursor-agent login dans un terminal, puis cliquez ici sur Actualiser l'utilisation.",
-          "source": {
-            "cli": "Fichier d'authentification du CLI Cursor",
-            "desktop": "Cursor IDE",
-            "keychain": "Trousseau macOS (cursor-agent)",
-            "keyring": "Trousseau Linux (cursor-agent)"
-          },
-          "staleUsage": "Dernière utilisation connue — la dernière actualisation a échoué : {{reason}}",
-          "subtitle": "Affiche l'utilisation de votre forfait Cursor à partir de la connexion déjà présente sur cet ordinateur. Orca se contente de la lire — il ne modifie jamais votre connexion Cursor.",
-          "title": "Cursor",
-          "usageDescription": "Cursor facture deux enveloppes qui se réinitialisent avec votre cycle de facturation, plus des dépenses à la demande une fois épuisées.",
-          "usageLabel": "Utilisation",
-          "usageTitle": "Utilisation du forfait"
-        },
         "NotificationHostToggles": {
           "offCount": "{{count}} désactivées",
           "machines": "Machines",
@@ -14012,51 +13554,6 @@
         },
         "UnsealedCredentialNotice": {
           "body": "{{credential}} est stocké non crypté : ce système n'a pas de trousseau de clés de système d'exploitation qu'Orca peut utiliser. Toute personne pouvant lire votre disque ou une sauvegarde de celui-ci peut lire les informations d'identification. Installez et déverrouillez gnome-keyring ou kwallet, puis enregistrez-le à nouveau pour le sceller."
-        },
-        "ZcodePlanAccountsSection": {
-          "site": {
-            "bigmodel": "Zhipu · BigModel (open.bigmodel.cn)",
-            "zai": "Z.AI (z.ai)"
-          },
-          "window": {
-            "session": "5 heures",
-            "weekly": "Hebdomadaire",
-            "mcp": "MCP mensuel"
-          },
-          "resetIn": "— se réinitialise dans {{value0}}",
-          "keySaved": "Clé API du plan de codage GLM enregistrée.",
-          "keySaveFailed": "La mise à jour des informations d'identification du plan de codage GLM a échoué.",
-          "title": "Plan de codage GLM",
-          "subtitle": "Suivez l'utilisation du plan de codage GLM Z.AI ou Zhipu (BigModel) dans la barre d'état. Enregistrez la clé API du plan ici – aucune configuration ZCode CLI n’est nécessaire.",
-          "consoleLink": "Obtenir la clé API",
-          "keyStored": "Clé API enregistrée · {{value0}}",
-          "keyStoredHelp": "Stocké localement et envoyé uniquement au site sélectionné pour les actualisations d'utilisation. Il est prioritaire sur la connexion ZCode CLI.",
-          "usingCli": "Utilisation de la connexion ZCode CLI",
-          "usingCliHelp": "Orca lit le plan de codage sélectionné dans le magasin d’identifiants de la CLI ZCode sur cet ordinateur. Enregistrez une clé API ci-dessous pour lier le plan ici à la place.",
-          "notConfigured": "Aucun plan de codage GLM lié",
-          "notConfiguredHelp": "Enregistrez la clé API du plan ci-dessous ou connectez-vous avec la CLI ZCode sur cet ordinateur.",
-          "refreshUsage": "Actualiser l'utilisation",
-          "siteTitle": "Planifier le site",
-          "siteDescription": "Choisissez la console à laquelle appartient votre plan de codage : Z.AI pour le site international, Zhipu BigModel pour le site continental.",
-          "keyTitle": "Clé API",
-          "keyDescription": "Collez la clé API à partir de la page Clés API de la console sélectionnée. Stocké localement, chiffré lorsque le système d'exploitation le prend en charge et envoyé uniquement à ce site pour des actualisations d'utilisation.",
-          "saved": "Enregistré",
-          "notSaved": "Non enregistré",
-          "keyPlaceholder": "Collez la clé API de votre plan de codage GLM",
-          "replace": "Remplacer",
-          "save": "Sauvegarder",
-          "forgetKey": "Clé oubliée",
-          "keyHelp": "La même clé que vos outils de codage utilisent pour le plan (par exemple Claude Code avec ANTHROPIC_BASE_URL pointé vers le site). Le fait de changer de site ci-dessus modifie l'hôte qui le reçoit.",
-          "usageTitle": "Utilisation du forfait",
-          "usageDescription": "Fenêtres de quota en direct pour le plan de codage lié, actualisées avec le cycle d'utilisation de la barre d'état.",
-          "planLevel": "Forfait : {{value0}}",
-          "hostOnly": "Modifiez le site du plan et la clé API dans l'application de bureau sur l'ordinateur exécutant Orca.",
-          "detailsUnavailable": "Les détails des informations d'identification du plan ne sont lisibles que sur l'ordinateur exécutant Orca.",
-          "siteUnavailable": "Site du plan d'hébergement indisponible",
-          "keyStoredOnHostHelp": "Enregistrée sur {{host}} et envoyée depuis cet hôte uniquement au site sélectionné pour actualiser l’utilisation. Elle a priorité sur la connexion de la CLI ZCode.",
-          "usingCliOnHostHelp": "Orca lit le Coding Plan sélectionné dans le magasin d’identifiants de la CLI ZCode sur {{host}}. Enregistrez une clé API ci-dessous pour y lier le plan.",
-          "notConfiguredOnHostHelp": "Enregistrez la clé API du plan ci-dessous, ou connectez-vous avec la CLI ZCode sur {{host}}.",
-          "keyOnHostDescription": "Collez la clé API depuis la page API Keys de la console sélectionnée. Elle est enregistrée sur {{host}} et envoyée depuis cet hôte uniquement à ce site pour actualiser l’utilisation."
         },
         "sshManagedHostRemove": {
           "descriptionServerHost": "Orca s’exécute sur {{label}}. Dans Serveurs Orca distants, ouvrez le menu ⋯ de {{label}} et choisissez Arrêter… pour retirer Orca de l’hôte, ou Oublier… si l’hôte n’existe plus. Vous pourrez ensuite supprimer cet hôte SSH.",
@@ -14315,20 +13812,6 @@
           "success": "Re-paired with {{name}}",
           "failed": "Re-pair failed",
           "descriptionShareComputer": "{{name}} n’accepte plus cet ordinateur. Sur {{name}}, ouvrez Réglages → Serveurs Orca distants → Partager cet ordinateur, créez un lien pour un autre Orca, puis collez-le ici."
-        },
-        "usageCredentialHost": {
-          "outdated": "Mettez à jour Orca sur {{host}} pour y enregistrer cette clé.",
-          "unreachable": "Impossible de joindre {{host}} : on ne sait donc pas si une clé y est enregistrée.",
-          "storedOnHost": "Enregistrée sur {{host}}",
-          "miniMaxStorage": "Enregistrée sur {{host}} et envoyée depuis cet hôte au point de terminaison MiniMax sélectionné pour actualiser l’utilisation.",
-          "cookieNeedsDesktop": "{{host}} n’a pas l’application de bureau Orca pour envoyer un cookie de session. Enregistrez plutôt une clé API.",
-          "checking": "Vérification de {{host}}…",
-          "sealedElsewhereForgettable": "Enregistrée par une autre application Orca sur {{host}}, que celle-ci ne peut pas lire. Modifiez-la dans cette application ou oubliez-la ici.",
-          "unreadableKey": "Orca sur {{host}} ne peut pas lire la clé enregistrée. Remplacez-la ou oubliez-la.",
-          "miniMaxApiKeyDescription": "Collez la clé API depuis votre console MiniMax → API keys. Elle est enregistrée sur {{host}} et envoyée depuis cet hôte au point de terminaison MiniMax sélectionné pour actualiser l’utilisation. La clé API a priorité sur le cookie."
-        },
-        "useUsageHostSettings": {
-          "updateFailed": "Impossible de mettre à jour le réglage sur {{host}}."
         },
         "nodeDistMirrorDialog": {
           "action": "Utiliser un miroir Node.js…",
@@ -14945,25 +14428,6 @@
           "noMatches": "Aucun résultat.",
           "searchHosts": "Rechercher des hôtes…",
           "searchLanguages": "Rechercher des langues…"
-        },
-        "accountsPaneActionErrors": {
-          "codexSignInTimedOut": "La connexion Codex a pris trop de temps. Réessayez.",
-          "codexSignInUnavailable": "La connexion Codex est temporairement indisponible. Réessayez dans une minute.",
-          "claudeSignInFailed": "Échec de la connexion Claude. Réessayez."
-        },
-        "StatusBarUsageFormatSetting": {
-          "reset": "Réinitialiser",
-          "previewLabel": "Aperçu",
-          "previewBuiltin": "Laissez vide pour utiliser le format intégré d'Orca.",
-          "placeholder": {
-            "provider": "nom du fournisseur",
-            "plan": "forfait (Codex)",
-            "windows": "pourcentage de la fenêtre",
-            "reset": "temps restant avant réinitialisation, p. ex. 3h 15m",
-            "resetAt": "heure de réinitialisation, p. ex. 20:50",
-            "optional": "omis lorsqu'un espace réservé à l'intérieur est vide",
-            "namedUsagePools": "groupes d’utilisation nommés, p. ex. pools Antigravity et Cursor"
-          }
         },
         "RepositoryRemoveProjectSection": {
           "filesNoteVmRecipe": "Les recettes de VM déterminent si leurs environnements et fichiers sont supprimés.",
@@ -17454,13 +16918,6 @@
           },
           "feature": {
             "wall": {
-              "usage": {
-                "tracking": {
-                  "b94ec70eda": "Suivi non configuré",
-                  "cc39a87288": "Connecté · Par défaut du système",
-                  "00087eecb2": "Connecté · {{value0}}"
-                }
-              },
               "setup": {
                 "checklist": {
                   "localized": {
@@ -17519,28 +16976,6 @@
                 "7b26349cb2": "pnpm migrate latest",
                 "78f0318ac1": "Souhaite exécuter",
                 "79971d1539": "refonte du flux d'authentification"
-              },
-              "UsageAccountsCard": {
-                "6986b36708": "Affichez les limites de débit et changez de compte directement.",
-                "d90d2e1f6d": "Suivez l'utilisation par session et par semaine.",
-                "8919321417": "Échec de la connexion Codex.",
-                "c7b90c140b": "Compte Codex ajouté.",
-                "9ddeb558f9": "Compte Claude ajouté.",
-                "29d0653961": "Se connecter",
-                "945865332e": "Connexion en cours",
-                "accountStatusUnknown": "Statut du compte inconnu",
-                "4e71d72912": "Échec de la connexion à Claude."
-              },
-              "UsagePage": {
-                "64265cb295": "29 % utilisés sur 5 h",
-                "be5a165875": "Basculer vers",
-                "277a9c65a9": "Compte Codex",
-                "4dce5ca3aa": "Réinitialisation dans 4 j 3 h",
-                "05ce4ecdd3": "38 % utilisés",
-                "0470aaed99": "Hebdomadaire",
-                "f421abf962": "Session",
-                "5e45fb1238": "Mis à jour il y a 1 min",
-                "6a4b1d3c38": "Codex"
               }
             }
           },
@@ -20628,17 +20063,6 @@
         "3d8e5f1b9c": "Partagez vos compétences derrière un lien non répertorié et installez-les sur n'importe quelle machine que vous utilisez.",
         "c5b3e8a17d": "Connectez-vous à Orca"
       },
-      "web": {
-        "preloadApi": {
-          "cursorAccounts": {
-            "hostOnly": "Les détails de connexion Cursor ne sont lisibles que sur l'ordinateur qui exécute Orca."
-          },
-          "accounts": {
-            "signInHostOnly": "L'ajout ou la reconnexion d'un compte n'est disponible que dans l'application de bureau sur l'ordinateur qui exécute Orca.",
-            "claudeWslDefaultUnavailable": "Revenir d'un contexte WSL à la valeur par défaut du système n'est disponible que dans l'application de bureau."
-          }
-        }
-      },
       "TaskPageJiraSavedFilters": {
         "6c381858a1": "Filtres enregistrés",
         "d14121662d": "Aucun filtre enregistré.",
@@ -22109,9 +21533,6 @@
         "explanation": "Continuez, et l'agent vérifiera d'abord si sa dernière étape s'est terminée.",
         "usageLimitExplanation": "Demande à l’agent de reprendre là où il s’était arrêté. À utiliser une fois la limite réinitialisée."
       },
-      "signIn": {
-        "title": "Connectez-vous à {{agent}} pour commencer à discuter"
-      },
       "rewind": {
         "unsupported": "Ce chat ne peut pas revenir à un message antérieur.",
         "historyNotPaginated": "Ce chat Codex plus ancien ne peut pas revenir à un message antérieur. Démarrez un nouveau chat pour utiliser « Revenir ici ».",
@@ -22345,9 +21766,6 @@
         "you": "Vous"
       },
       "usageLimitActions": {
-        "switchAccount": "Changer de compte",
-        "addAccount": "Ajouter un compte…",
-        "accountUnavailable": "Cette conversation ne peut pas passer à un autre compte. Transférez-la à un autre agent.",
         "copyTruncated": "Le texte copié a été raccourci à {{count}} caractères.",
         "copyFailed": "Impossible de copier l’erreur.",
         "cancelAt": "Ne pas poursuivre à {{time}}",
@@ -22503,22 +21921,7 @@
       },
       "usage": {
         "description": "Afficher l’utilisation du compte Codex de ce chat",
-        "loading": "Chargement de l’utilisation de Codex…",
-        "failed": "Impossible de charger l’utilisation de Codex. Réessayez.",
-        "codexVersion": "Cette version de Codex ne communique pas l’utilisation. Mettez Codex à jour.",
-        "apiKeyAuth": "L’utilisation de Codex n’est pas disponible avec une clé API. Connectez-vous à Codex avec un compte ChatGPT pour la consulter.",
-        "title": "Utilisation de Codex",
-        "account": "Compte utilisé par ce chat",
-        "retry": "Réessayer",
-        "resetFailed": "Impossible de réinitialiser les limites de Codex. Réessayez.",
-        "confirmReset": "Cela utilise un crédit de réinitialisation des limites de débit Codex pour {{account}} et réinitialise immédiatement toutes les fenêtres d’utilisation éligibles.",
-        "sharedAccount": "Compte partagé actuel",
-        "outcome": {
-          "reset": "Les limites de Codex ont été réinitialisées.",
-          "nothingToReset": "Rien à réinitialiser pour le moment.",
-          "noCredit": "Il ne reste aucun crédit de réinitialisation Codex sur ce compte.",
-          "alreadyRedeemed": "Ce crédit de réinitialisation a déjà été utilisé."
-        }
+        "sharedAccount": "Compte partagé actuel"
       },
       "cardKindHidden": {
         "description": "Vous pouvez modifier cela à tout moment dans",
@@ -22757,53 +22160,12 @@
         "signedIn": "Connecté. Renvoyez votre message.",
         "notSent": "Non envoyé : {{agent}} n’est pas connecté.",
         "notSignedIn": "{{agent}} n’est pas connecté.",
-        "opensAntigravitySettings": "Ouvre Paramètres → Comptes → Antigravity",
         "signIn": "Se connecter",
         "signsInClaudeAccount": "Connecte ce compte Claude",
         "signsInCodexAccount": "Connecte ce compte Codex",
         "runsCommand": "Exécute {{command}} dans un terminal",
         "thenSlashCommand": "Connectez-vous, puis saisissez {{slashCommand}}.",
         "signsInAgy": "Connecte agy avec Google dans votre navigateur"
-      },
-      "antigravityAuth": {
-        "chipLabel": "Antigravity se connecte via {{method}}. Modifier",
-        "chipTitle": "Antigravity se connecte via {{method}}",
-        "menuTitle": "Antigravity se connecte via",
-        "detected": "Détecté",
-        "settings": "Paramètres de connexion…",
-        "switched": "Antigravity se connecte désormais via {{method}}.",
-        "switchFailed": "Orca n’a pas pu modifier le mode de connexion d’Antigravity. Réessayez.",
-        "confirmTitle": "Passer à la connexion via {{method}} ?",
-        "confirmBody": "Les chats Antigravity en cours sur cet hôte redémarrent. Une réponse en cours s’arrête ; vos conversations sont conservées.",
-        "cancel": "Annuler",
-        "confirm": "Changer",
-        "otherWays": "Vous pouvez plutôt vous connecter avec une clé API ou gcloud.",
-        "moreOptions": "Plus d’options…",
-        "useApiKey": "Utiliser votre clé API Gemini",
-        "useGoogle": "Utiliser votre connexion Google",
-        "apiKeySaved": "Enregistrée dans Orca",
-        "googleFound": "Vous vous êtes déjà connecté avec Google sur cet hôte",
-        "askApiKeyEnvironment": "Utiliser plutôt la clé API Gemini trouvée dans votre environnement ?",
-        "askApiKeySaved": "Utiliser plutôt la clé API Gemini enregistrée dans Orca ?",
-        "askGcloud": "Utiliser plutôt votre connexion gcloud (projet {{project}}) ?",
-        "askGoogle": "Utiliser plutôt votre connexion Google ?",
-        "noSubscription": "Ce compte Google n’a pas d’abonnement Antigravity.",
-        "ineligible": "Ce compte Google ne peut pas utiliser Antigravity.",
-        "signedOut": "Antigravity n’est pas connecté.",
-        "refused": "Google a refusé les identifiants de ce chat.",
-        "usageLimit": "Cette connexion a atteint sa limite d’utilisation.",
-        "signInGoogle": "Se connecter avec Google",
-        "yourAgyVersion": "Votre agy · v{{version}}",
-        "runsOn": "Exécuté avec : {{program}}",
-        "keepsOwnLogin": "Ce chat conserve la connexion Google propre à agy. Les nouveaux chats se connectent via {{method}}.",
-        "apiKeyEnvironment": "Depuis votre environnement",
-        "foundGcloud": "Votre connexion gcloud fonctionne aussi.",
-        "foundKey": "Votre clé API Gemini fonctionne aussi.",
-        "foundKeyAndGcloud": "Votre clé API Gemini et votre connexion gcloud fonctionnent aussi.",
-        "gcloudProject": "Projet {{project}}",
-        "otherWaysMenu": "Autres modes de connexion…",
-        "useGcloudLogin": "Utiliser votre connexion gcloud",
-        "otherWaysLabel": "Autres modes de connexion"
       },
       "pairedServerAsk": {
         "always": "Toujours autoriser {{server}}",
@@ -25812,281 +25174,13 @@
       "title": "Sélection de compte non appliquée dans {{distro}}",
       "description": "Les agents y utilisent les comptes Claude et Codex par défaut de la distribution jusqu'à la mise à jour d'Orca dans WSL."
     },
-    "managedData": {
-      "description": "Ajoutez des comptes en exécutant cette commande dans un terminal sur l’hôte Orca. La sélection s’applique aux nouveaux lancements sur cet hôte ; les connexions SSH directes et WSL sous Windows utilisent leurs propres identifiants.",
-      "copied": "Copié",
-      "add": "Copier la commande de configuration",
-      "refresh": "Actualiser les comptes",
-      "upgrade": "Si les comptes n’apparaissent pas, mettez à jour ou redémarrez l’hôte Orca.",
-      "system": "Compte système par défaut",
-      "remove": "Supprimer",
-      "removeTitle": "Supprimer le compte géré ?",
-      "removeDescription": "Arrêtez d’abord les agents utilisant ce profil. Sa suppression efface les identifiants et conversations enregistrés. Votre connexion système reste inchangée.",
-      "cancel": "Annuler"
-    },
-    "antigravity": {
-      "chatCancel": "Annuler",
-      "chatCopyLink": "Copier le lien de connexion",
-      "chatCopyFailed": "Impossible de copier le lien.",
-      "chatStarting": "Démarrage de la connexion…",
-      "chatOpenFailed": "Copiez le lien et ouvrez-le dans votre navigateur.",
-      "chatVerifying": "Finalisation de la connexion…",
-      "chatContinue": "Continuer",
-      "chatCancelled": "Connexion annulée.",
-      "chatExpired": "La connexion a expiré. Réessayez.",
-      "chatFailed": "La connexion a échoué. Réessayez.",
-      "chatReadFailed": "Impossible de vérifier la connexion sur {{host}}.",
-      "retry": "Réessayer",
-      "changed": "Le compte natif a changé. Sélectionnez à nouveau un compte enregistré avant de lancer agy.",
-      "refresh": "Actualiser les comptes",
-      "saved": "Compte Google enregistré",
-      "remove": "Retirer",
-      "searchDescription": "Enregistrez et sélectionnez les comptes Google agy natifs sur l’hôte d’exécution.",
-      "title": "Antigravity",
-      "keyword": {
-        "antigravity": "antigravité",
-        "agy": "Agy",
-        "google": "Google",
-        "accounts": "comptes"
-      },
-      "windowsChanged": "Le compte par défaut de l'hôte a changé. Sélectionnez un compte enregistré pour l'appliquer à nouveau.",
-      "switched": "Passé à {{account}}",
-      "switchedDescription": "Les nouveaux chats l'utilisent dès maintenant. Les chats dont un tour est en cours changeront de compte à leur prochain message.",
-      "switchFailedToast": "Échec de la mise à jour du compte Antigravity.",
-      "authMethod": "Se connecter avec",
-      "personal": "Compte Google",
-      "enterprise": "Gemini Enterprise",
-      "gcpProject": "Projet Google Cloud",
-      "projectPlaceholder": "my-project-id",
-      "locationPlaceholder": "us-central1",
-      "settingsIncomplete": "Choisissez un type de compte Antigravity et saisissez son projet et son emplacement Google Cloud.",
-      "settingsLoadFailed": "Orca n’a pas pu charger vos paramètres de connexion Antigravity. Réessayez.",
-      "settingsSaveFailed": "Orca n’a pas pu enregistrer vos paramètres de connexion Antigravity. Réessayez.",
-      "fd47b5a5dd": "Comptes antigravité",
-      "personalOption": "Votre forfait personnel Google AI",
-      "enterpriseOption": "La licence de votre organisation",
-      "apiKeyOption": "Une clé de Google AI Studio",
-      "agentPlatformOption": "Votre connexion gcloud (ADC)",
-      "apiKey": "Clé API Gemini",
-      "agentPlatform": "Google Agent Platform",
-      "projectFromGcloud": "Depuis gcloud",
-      "locationGlobal": "global",
-      "adcHint": "Facultatif. Orca utilise votre projet gcloud et l'emplacement global. Exécutez d'abord une fois gcloud auth application-default login.",
-      "apiKeySaveFailed": "Orca n'a pas pu enregistrer la clé. Réessayez.",
-      "apiKeySaved": "Clé enregistrée sur cet hôte, chiffrée.",
-      "apiKeyFromEnvironment": "Utilisation de GEMINI_API_KEY depuis votre environnement. Collez une clé pour en utiliser une autre.",
-      "apiKeyLabel": "Clé API Gemini",
-      "apiKeyPlaceholder": "Collez votre clé API",
-      "apiKeySave": "Enregistrer",
-      "apiKeyReplace": "Remplacer la clé",
-      "apiKeyRemove": "Supprimer",
-      "apiKeyGet": "Obtenir la clé API",
-      "location": "Emplacement",
-      "signInEllipsis": "Se connecter…",
-      "loadFailed": "Impossible de charger les comptes agy",
-      "loading": "Chargement des comptes…",
-      "notSignedIn": "Non connecté",
-      "runAgy": "Exécutez agy sur cet hôte pour vous connecter",
-      "signInHelp": "Aide à la connexion",
-      "currentLogin": "Connexion agy actuelle",
-      "currentNotSaved": "Connexion agy actuelle · non enregistrée",
-      "noEmailNotSaved": "agy n’a pas indiqué d’adresse e-mail · non enregistrée",
-      "adcAuth": "AGY_ADC_AUTH est défini : agy et les chats utilisent gcloud · supprimez-le pour utiliser un compte Google",
-      "adcAuthTerminal": "AGY_ADC_AUTH est défini : agy dans le terminal utilise gcloud · supprimez-le pour utiliser un compte Google",
-      "adcTitle": "Identifiants gcloud",
-      "environment": "Environnement",
-      "googleLogin": "Connexion Google",
-      "expired": "Expirée",
-      "expiredUnused": "Expirée le {{date}} · non enregistrée",
-      "expiredOn": "Expirée le {{date}}",
-      "signInAgain": "Se reconnecter",
-      "saveShort": "Enregistrer",
-      "chatTitle": "Antigravity Chat",
-      "terminalTitle": "agy dans le terminal",
-      "terminalDescription": "Utilise les comptes enregistrés propres à agy. Le changement s'applique aux nouvelles sessions agy.",
-      "addAccountHelp": "Pour ajouter un compte, exécutez /logout dans agy, reconnectez-vous, puis enregistrez-le ici.",
-      "description": "Les chats et agy dans le terminal partagent les comptes Google d'agy. Les chats peuvent aussi se connecter avec une clé API Gemini ou gcloud.",
-      "descriptionWindows": "Les chats et agy dans le terminal partagent les comptes Google d'agy. Le changement s'applique aux identifiants agy par défaut de l'hôte. Les chats peuvent aussi se connecter avec une clé API Gemini ou gcloud.",
-      "signInGoogle": "Se connecter avec Google",
-      "addAccount": "Ajouter un compte",
-      "addAccountInApp": "Connectez-vous à un autre compte Google. Les deux restent enregistrés ici pour passer de l'un à l'autre.",
-      "chatCancelSignIn": "Annuler la connexion",
-      "chatCopied": "Copié",
-      "chatCopySignInLink": "Copier le lien de connexion",
-      "chatFinishInBrowser": "Terminez dans votre navigateur, puis collez le code.",
-      "chatOtherWindow": "Une connexion est en cours dans une autre fenêtre.",
-      "chatPageDidntOpen": "La page ne s'est pas ouverte ?",
-      "chatPasteCode": "Collez le code",
-      "chatPasteCodeLabel": "Le code que Google affiche après la connexion, ou l'adresse de cette page",
-      "launchesUse": "Les nouveaux lancements d'agy utilisent ce compte",
-      "loginNow": "Connexion agy actuelle",
-      "signedInUnread": "agy est connecté",
-      "unreadDetail": "Affichez le compte pour savoir lequel c’est. macOS peut vous demander d’autoriser l’accès au trousseau.",
-      "showAccount": "Afficher le compte",
-      "agyCli": "agy CLI",
-      "agyUpdateAvailable": "v{{installed}} · v{{latest}} disponible",
-      "agyNotInstalled": "Non installé sur cet hôte.",
-      "agyInstallLink": "Installez-le avec le programme d'installation de Google",
-      "switchSessions": {
-        "bodyFresh": "1 session Antigravity est toujours active sur {{previous}}. Orca ne connaît pas sa conversation ; le redémarrage en commence donc une nouvelle sur {{next}}. Une session occupée interrompt son travail en cours et redémarre maintenant.",
-        "body_one": "{{count}} session Antigravity est toujours active sur {{previous}}. Le redémarrage poursuit la conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant.",
-        "body_other": "{{count}} sessions Antigravity sont toujours actives sur {{previous}}. Le redémarrage poursuit chaque conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant.",
-        "bodyFreshCount_one": "{{count}} d’entre elles commence une nouvelle conversation, car Orca ne sait pas dans laquelle elle se trouvait.",
-        "bodyFreshCount_other": "{{count}} d’entre elles commencent de nouvelles conversations, car Orca ne sait pas dans lesquelles elles se trouvaient.",
-        "reviewBody_one": "{{count}} session Antigravity n’a pas été déplacée vers {{next}}.",
-        "reviewBody_other": "{{count}} sessions Antigravity n’ont pas été déplacées vers {{next}}.",
-        "reviewBody_many": "{{count}} sessions Antigravity n’ont pas été déplacées vers {{next}}.",
-        "listLabel": "Sessions Antigravity à redémarrer",
-        "session": "Session Antigravity",
-        "reasonNewConversation": "Commence une nouvelle conversation",
-        "restartingOne": "Redémarrage d’une session Antigravity sur {{account}}",
-        "restartingOther": "Redémarrage de {{count}} sessions Antigravity sur {{account}}",
-        "hostAskOne": "1 session Antigravity est encore sur {{previous}}.",
-        "hostAskOther": "{{count}} sessions Antigravity sont encore sur {{previous}}.",
-        "strandedOne": "1 session Antigravity est peut-être encore sur {{previous}}. Redémarrez-la manuellement pour basculer.",
-        "strandedOther": "{{count}} sessions Antigravity sont peut-être encore sur {{previous}}. Redémarrez-les manuellement pour basculer.",
-        "settingTitle": "Lorsque vous changez de compte alors qu'agy est en cours d'exécution dans des terminaux",
-        "settingDescription": "Les sessions inactives reprenables basculent automatiquement. Les sessions occupées ou sans discussion enregistrée restent actives avec une option de redémarrage.",
-        "unsavedLogin": "la connexion agy précédente",
-        "freshRestarts_one": "{{count}} session commence une nouvelle conversation, car Orca ne sait pas dans laquelle elle se trouvait.",
-        "freshRestarts_other": "{{count}} sessions commencent de nouvelles conversations, car Orca ne sait pas dans lesquelles elles se trouvaient.",
-        "freshRestarts_many": "{{count}} sessions commencent de nouvelles conversations, car Orca ne sait pas dans lesquelles elles se trouvaient.",
-        "bodyFreshCount_many": "{{count}} d’entre elles commencent de nouvelles conversations, car Orca ne sait pas dans lesquelles elles se trouvaient.",
-        "body_many": "{{count}} sessions Antigravity sont toujours actives sur {{previous}}. Le redémarrage poursuit chaque conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant."
-      },
-      "openSwitcherAria": "Ouvrir les détails Antigravity et le sélecteur de compte",
-      "lastReadAgo": "Dernière lecture {{time}}",
-      "notReadYet": "Pas encore lu",
-      "notReadYetHint": "Se met à jour lorsque ce compte est actif"
-    },
     "claude": {
-      "added": "Compte ajouté. Sélectionnez-le pour l'utiliser pour le prochain Claude que vous démarrez.",
-      "nextLaunch": "{{value0}} → {{value1}}. Le prochain terminal Claude que vous démarrez utilisera ce compte. Les terminaux Claude en cours conservent leur compte.",
-      "profileSwitching": "Le changement s'applique au prochain Claude que vous démarrez dans n'importe quel onglet. Les sessions en cours conservent leur compte.",
-      "systemDefault": "Valeur par défaut du système",
-      "unnamedAccount": "Compte Claude",
-      "systemDefaultNamed": "Système par défaut : {{value0}}",
-      "systemDefaultIsSaved": "Système par défaut est connecté en tant que {{value0}}, qui est aussi un compte enregistré. Une version antérieure d'Orca a peut-être copié cette connexion à cet endroit. S'il ne s'agit pas de votre propre connexion, sélectionnez Système par défaut et exécutez claude /login.",
-      "systemDefaultIsSavedDismiss": "Ignorer",
-      "signInRequired": "Reconnectez-vous pour utiliser ce compte",
-      "signInAgain": "Se reconnecter",
       "usageSignInLabel": "Se reconnecter",
       "usageSignInMessage": "Ce compte nécessite une nouvelle connexion.",
-      "signIn": "Se connecter",
-      "moreSignInOptions": "Plus d'options de connexion",
-      "copySignInLink": "Copier plutôt le lien de connexion",
-      "signInLinkCopied": "Lien de connexion copié. Ouvrez-le dans une fenêtre privée pour vous connecter avec un autre compte.",
-      "signInLinkCopyFailed": "Impossible de copier le lien.",
-      "switchSessions": {
-        "busy": "En activité",
-        "idle": "Inactif",
-        "keyword": {
-          "restart": "redémarrage",
-          "running": "en cours d'exécution"
-        },
-        "settingAsk": "Redémarrer les sessions inactives",
-        "keep": "Garder tel quel",
-        "title": "Passé à {{account}}",
-        "dontAskAgainHint": "Vous pouvez désactiver cette option dans Paramètres → Comptes de fournisseurs d’IA.",
-        "dontAskAgain": "Ne plus demander (redémarrer automatiquement)",
-        "restartOne": "Redémarrer la session",
-        "session": "Session Claude",
-        "settingTitle": "Lorsque vous changez de compte alors que Claude est en cours d'exécution dans des terminaux",
-        "listLabel": "Sessions Claude à redémarrer",
-        "settingRestart": "Toujours redémarrer",
-        "settingKeep": "Ne jamais redémarrer",
-        "settingDescription": "Les sessions inactives reprennent automatiquement sur le nouveau compte. Les sessions occupées continuent avec une option de redémarrage.",
-        "restartingOne": "Redémarrage d’une session Claude sur {{account}}",
-        "restartingOther": "Redémarrage de {{count}} sessions Claude sur {{account}}",
-        "groupOnAccount": "En cours sur {{account}}",
-        "groupElsewhere": "Pas sur {{account}}",
-        "groupCantMove": "Impossible à déplacer",
-        "selectGroup": "Sélectionner toutes les sessions de {{group}}",
-        "reasonWsl": "Terminal WSL",
-        "reasonOwnFolder": "Utilise votre propre dossier Claude",
-        "reasonUnknownAccount": "Compte inconnu",
-        "reasonNoSession": "Reprise impossible",
-        "notMovedOne": "1 autre session n'a pas été déplacée.",
-        "notMovedOther": "{{count}} autres sessions n'ont pas été déplacées.",
-        "review": "Vérifier",
-        "uncheckedOne": "Impossible de vérifier la présence de Claude dans 1 terminal. Si Claude y est en cours d’exécution, il reste sur {{previous}} jusqu’à son redémarrage.",
-        "uncheckedOther": "Impossible de vérifier la présence de Claude dans {{count}} terminaux. Toute instance de Claude qui y tourne reste sur {{previous}} jusqu’à son redémarrage.",
-        "restartCount_one": "Redémarrer {{count}} session",
-        "restartCount_other": "Redémarrer {{count}} sessions",
-        "restartCount_many": "Redémarrer {{count}} sessions",
-        "reviewBody_one": "{{count}} session Claude n’a pas été déplacée vers {{next}}.",
-        "reviewBody_other": "{{count}} sessions Claude n’ont pas été déplacées vers {{next}}.",
-        "reviewBody_many": "{{count}} sessions Claude n’ont pas été déplacées vers {{next}}.",
-        "body_one": "{{count}} session Claude est toujours active sur {{previous}}. Le redémarrage poursuit la conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant.",
-        "body_other": "{{count}} sessions Claude sont toujours actives sur {{previous}}. Le redémarrage poursuit chaque conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant.",
-        "body_many": "{{count}} sessions Claude sont toujours actives sur {{previous}}. Le redémarrage poursuit chaque conversation sur {{next}}. Les sessions occupées interrompent leur travail en cours et redémarrent maintenant.",
-        "reasonSharedSession": "Également ouverte dans un autre volet",
-        "sharedOne": "1 session Claude reste sur {{previous}} car la même conversation est ouverte dans un autre volet. Un redémarrage pourrait rouvrir la conversation de l’autre volet.",
-        "sharedOther": "{{count}} sessions Claude restent sur {{previous}} car la même conversation est ouverte dans un autre volet. Un redémarrage pourrait rouvrir la conversation de l’autre volet.",
-        "strandedOne": "1 session Claude est peut-être encore sur {{previous}}. Redémarrez-la manuellement pour basculer.",
-        "strandedOther": "{{count}} sessions Claude sont peut-être encore sur {{previous}}. Redémarrez-les manuellement pour basculer.",
-        "hostAskOne": "1 session Claude est encore sur {{previous}}.",
-        "hostAskOther": "{{count}} sessions Claude sont encore sur {{previous}}.",
-        "hostAskDescription": "Le redémarrage interrompt le travail en cours.",
-        "hostAskRestart": "Redémarrer",
-        "heldBusyAndFresh": "{{count}} sessions sont restées actives ({{busy}} en cours, {{fresh}} démarreraient une nouvelle discussion).",
-        "heldBusyOne": "1 session est en cours de travail et est restée active.",
-        "heldBusyOther": "{{count}} sessions sont en cours de travail et sont restées actives.",
-        "heldFreshOne": "1 session n'a aucune discussion enregistrée à reprendre et est restée active.",
-        "heldFreshOther": "{{count}} sessions n'ont aucune discussion enregistrée à reprendre et sont restées actives.",
-        "restartNowOne": "Redémarrer maintenant",
-        "restartNowOther": "Redémarrer {{count}}"
-      },
-      "oauthUsage": {
-        "title": "Suivi de l’utilisation de Claude",
-        "description": "Utilise votre connexion Claude Code pour consulter l’utilisation, les crédits et les comptes inactifs. Désactivez cette option pour utiliser uniquement les données en direct des sessions de terminal.",
-        "about": "À propos du suivi de l’utilisation de Claude"
-      },
-      "organizationSuffix": "Organisation ···{{suffix}}",
-      "personalOrganization": "Personnelle"
+      "signIn": "Se connecter"
     },
     "codex": {
-      "usageSignInLabel": "Déconnecté",
-      "usageSignInMessage": "Connectez-vous pour voir l’utilisation.",
-      "usageSignInSettingsMessage": "Ouvrez Paramètres → Comptes pour vous connecter."
-    },
-    "hostSignIn": {
-      "copied": "Copié",
-      "continue": "Continuer",
-      "copyLink": "Copier le lien",
-      "open": "Ouvrir",
-      "copyCode": "Copier le code",
-      "cancel": "Annuler",
-      "copyFailed": "Impossible de copier",
-      "pasteCodeHelp": "Une fois connecté, la page affiche un code. Collez-le ici.",
-      "starting": "Démarrage de la connexion sur {{host}}…",
-      "waiting": "Ouvrez cette page sur cet appareil et connectez-vous. Le compte est enregistré sur {{host}}.",
-      "verifying": "Finalisation de la connexion sur {{host}}…",
-      "cancelFailed": "Impossible de joindre le serveur pour annuler pour l'instant.",
-      "enterCode": "Entrez ce code sur cette page :",
-      "errors": {
-        "ownerSilent": "L’appareil à l’origine de cette connexion ne répond plus.",
-        "superseded": "Un changement de compte sur cet hôte a interrompu la connexion. Relancez-la.",
-        "noPrompt": "La commande de connexion du serveur n’a affiché aucun lien de connexion en une minute. Mettez à jour Orca sur le serveur, puis réessayez.",
-        "failed": "Échec de la connexion. Réessayez."
-      }
-    },
-    "remoteScopeAccountsAddHere": "Affichage des comptes gérés par {{value0}}. Les nouveaux comptes s'y connectent ; vous terminez dans le navigateur de cet appareil.",
-    "selection": {
-      "claudeRemoteWslDefaultUnavailable": "Revenir à la valeur par défaut du système pour le contexte WSL de cet hôte n'est pas encore possible d'ici.",
-      "claudeWslLanesNotReset": "Les comptes Claude WSL ne peuvent pas encore être réinitialisés d'ici.",
-      "codexSystemDefaultIncludingWsl": "Utiliser votre connexion Codex {{value0}} actuelle, WSL compris.",
-      "systemDefaultIncludingWsl": "{{value0}} · WSL compris"
-    },
-    "rename": {
-      "action": "Renommer",
-      "title": "Renommer le compte",
-      "description": "Seul le nom affiché par Orca change. Laissez vide pour afficher {{email}}.",
-      "label": "Nom d'affichage",
-      "reset": "Rétablir la valeur par défaut",
-      "cancel": "Annuler",
-      "save": "Enregistrer",
-      "unsupportedHost": "Mettez à jour Orca sur {{host}} pour y modifier ce paramètre."
+      "usageSignInLabel": "Déconnecté"
     }
   },
   "osDocumentOpen": {
@@ -28121,9 +27215,6 @@
       },
       "tile10": {
         "title": "Pensé pour le clavier"
-      },
-      "tile11": {
-        "title": "Suivi de l’utilisation et des limites de débit"
       },
       "tile12": {
         "title": "PDF, images, CSV, Markdown"

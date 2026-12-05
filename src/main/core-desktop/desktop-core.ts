@@ -1,13 +1,10 @@
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import type { StatsCollector } from '../stats/collector'
 import type { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
-import type { CodexAccountService } from '../codex-accounts/service'
 import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
-import type { ClaudeAccountService } from '../claude-accounts/service'
 import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'
 import type { OrcaAccountService } from '../orca-profiles/orca-account-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
 import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
@@ -33,15 +30,12 @@ export class DesktopCore {
   usageWorktreeHistory: UsageWorktreeHistory | null = null
   claudeUsage: AutomationUsageClient | null = null
   codexUsage: AutomationUsageClient | null = null
-  codexAccounts: CodexAccountService | null = null
   codexRuntimeHome: CodexRuntimeHomeService | null = null
   codexSessionMigration: ReturnType<typeof createCodexSessionMigrationScheduler> | null = null
-  claudeAccounts: ClaudeAccountService | null = null
   claudeRuntimeAuth: ClaudeRuntimeAuthService | null = null
   orcaAccount: OrcaAccountService | null = null
   stopTeamPolicyRefresh: (() => void) | null = null
   runtime: OrcaRuntimeService | null = null
-  rateLimits: RateLimitService | null = null
   runtimeRpc: OrcaRuntimeRpcServer | null = null
   installRemoteManagedAgentHooks?: () => void
   readonly serveReadinessPublisher = new ServeReadinessPublisher()

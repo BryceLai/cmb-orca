@@ -1,4 +1,3 @@
-import type { AccountUsageUpdate } from '../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import type {
   BackendConnectionListener,
   BackendConnectionPurpose
@@ -19,13 +18,6 @@ import type {
   MuseUsageBreakdownKind,
   MuseUsageSnapshot
 } from '../../../shared/agent-usage/analytics/muse-usage-types'
-import type {
-  CodexRateLimitResetResult,
-  RateLimitRuntimeTarget,
-  RateLimitState,
-  RuntimeTargetUsageProvider,
-  RuntimeTargetUsageRead
-} from '../../../shared/agent-usage/rate-limits/rate-limit-types'
 
 export type UsageProviderSnapshot = {
   scanState: unknown
@@ -66,28 +58,3 @@ export type CodexUsageApi = UsageProviderApi<CodexUsageSnapshot, CodexUsageBreak
 export type OpenCodeUsageApi = UsageProviderApi<OpenCodeUsageSnapshot, OpenCodeUsageBreakdownKind>
 
 export type MuseUsageApi = UsageProviderApi<MuseUsageSnapshot, MuseUsageBreakdownKind>
-
-export type RateLimitsApi = {
-  get: () => Promise<RateLimitState>
-  refresh: (displayedAccounts?: readonly RuntimeTargetUsageProvider[]) => Promise<RateLimitState>
-  refreshOnOwnerReturn: () => Promise<void>
-  refreshCodexForTarget: (target: RateLimitRuntimeTarget) => Promise<RateLimitState>
-  consumeCodexResetCredit: () => Promise<CodexRateLimitResetResult>
-  refreshClaudeForTarget: (target: RateLimitRuntimeTarget) => Promise<RateLimitState>
-  fetchInactiveClaudeAccounts: (nativeChatPreview?: boolean) => Promise<void>
-  fetchInactiveCodexAccounts: () => Promise<void>
-  refreshGrok: () => Promise<RateLimitState>
-  refreshCursor: () => Promise<RateLimitState>
-  refreshCopilot: () => Promise<RateLimitState>
-  refreshOpenCodeGo: () => Promise<RateLimitState>
-  refreshZcode: () => Promise<RateLimitState>
-  refreshDeepSeek: () => Promise<RateLimitState>
-  /** Null when this client cannot read another runtime's accounts (web). */
-  readUsageForRuntimeTarget: (
-    target: RateLimitRuntimeTarget,
-    providers: RuntimeTargetUsageProvider[],
-    explicit?: boolean
-  ) => Promise<RuntimeTargetUsageRead | null>
-  onUpdate: (callback: (state: RateLimitState) => void) => () => void
-  onUsageUpdate?: (callback: (updates: AccountUsageUpdate[]) => void) => () => void
-}

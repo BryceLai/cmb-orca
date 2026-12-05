@@ -3,11 +3,7 @@ import type { FeatureWallWorkflowId } from '../../../../../shared/feature-educat
 import type { ReviewStepId } from '../../../../../shared/feature-education/explore/review-steps'
 import type { WorkbenchStepId } from '../../../../../shared/feature-education/explore/workbench-steps'
 
-export const FEATURE_WALL_AGENT_STEP_IDS: readonly AgentsStepId[] = [
-  'statuses',
-  'usage',
-  'orchestration'
-]
+export const FEATURE_WALL_AGENT_STEP_IDS: readonly AgentsStepId[] = ['statuses', 'orchestration']
 export const FEATURE_WALL_WORKBENCH_STEP_IDS: readonly WorkbenchStepId[] = [
   'terminal',
   'editor',
@@ -65,7 +61,7 @@ export function getFeatureWallCompletionProgress(
 
   const agentsWorkflowDone =
     input.completedWorkflows?.has('agents-orchestration') === true ||
-    (agentsVisited && usageDone && orchestrationDone && statusesDone)
+    (agentsVisited && orchestrationDone && statusesDone)
   const workbenchTerminalDone =
     input.completedWorkbenchSteps?.has('terminal') === true ||
     input.visitedWorkbenchSteps.has('terminal')

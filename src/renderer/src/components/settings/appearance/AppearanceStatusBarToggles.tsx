@@ -22,20 +22,6 @@ function recordStatusBarToggleInteraction(
     recordFeatureInteraction('ports')
   } else if (id === 'ssh') {
     recordFeatureInteraction('ssh')
-  } else if (
-    id === 'claude' ||
-    id === 'codex' ||
-    id === 'antigravity' ||
-    id === 'opencode-go' ||
-    id === 'kimi' ||
-    id === 'minimax' ||
-    id === 'grok' ||
-    id === 'cursor' ||
-    id === 'zcode' ||
-    id === 'muse' ||
-    id === 'deepseek'
-  ) {
-    recordFeatureInteraction('usage-tracking')
   }
 }
 

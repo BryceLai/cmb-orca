@@ -168,25 +168,15 @@
         "german": "Deutsch"
       },
       "statusBar": {
-        "claudeToggleDescription": "アクティブなワークスペースの Claude トークンとコストの使用状況を表示します。",
-        "codexToggleDescription": "アクティブなワークスペースの Codex トークンとコストの使用状況を表示します。",
-        "opencodeGoToggleDescription": "アクティブなワークスペースの OpenCode Go トークンと使用コストを表示します。",
-        "kimiToggleDescription": "アクティブなワークスペースの Kimi サブスクリプション使用状況を表示します。",
-        "minimaxToggleDescription": "アクティブなワークスペースの MiniMax サブスクリプション使用状況を表示します。",
         "sshToggleDescription": "設定済み SSH ホストとリモート Orca ホストがある場合に表示します。",
         "resourceUsageToggleDescription": "リソースマネージャーを表示します。クリックすると、CPU、メモリ、セッション、デーモンコントロール、ワークスペースディスクスキャンの情報を確認できます。",
         "portsToggleDescription": "ライブワークスペースポートを表示します。ワークスペーススコープのポートと外部リスナーの場合はこれをクリックします。",
-        "grokToggleDescription": "Grok CLI でサインインしている場合に Grok サブスクリプションのクレジット使用量を表示します。",
-        "cursorToggleDescription": "cursor-agent または Cursor IDE でサインインしている場合に Cursor プランの使用状況を表示します。",
-        "zcodeToggleDescription": "ZCode コーディングプランのクォータ使用量を表示します。",
-        "museToggleDescription": "Muse CLI から取得した Muse サブスクリプションのクォータを表示します。",
         "gitBlameTitle": "Git blame",
         "gitBlameDescription": "カーソル行を最後に変更した人をステータスバーに表示します。",
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "作成者",
         "gitBlameKeywordCommit": "コミット",
-        "gitBlameToggleDescription": "カーソル行を最後に変更した人と、その変更からの経過時間を表示します。クリックするとコミットを開きます。",
-        "antigravityToggleDescription": "アクティブなワークスペースの Antigravity サブスクリプション使用量を表示します。"
+        "gitBlameToggleDescription": "カーソル行を最後に変更した人と、その変更からの経過時間を表示します。クリックするとコミットを開きます。"
       },
       "menuBarIcon": {
         "description": "macOS メニューバーに Orca のショートカットとアクティビティインジケーターを表示します。",
@@ -600,10 +590,6 @@
     },
     "followSymlinkedDirectories": "シンボリックリンクされたディレクトリをたどる",
     "followSymlinkedDirectoriesDescription": "クイックオープンでリンクされたフォルダーを検索し、ファイルエクスプローラーでローカルのリンクされたフォルダーを展開します。",
-    "accounts": {
-      "codexRemoveHome": "Orca は {{host}} 上にあるこのアカウントの Codex フォルダーを、サインイン情報と MCP のログインも含めて削除します。この操作は元に戻せません。このアカウントが選択されている場合、次に起動する Codex はシステムデフォルトを使用します。",
-      "claudeRemoveProfile": "Orca は {{host}} 上にあるこのアカウント専用の Claude フォルダーと、そこに保存されたサインイン情報を削除します。システムデフォルトのログインと、それと共有しているチャット履歴は残ります。このアカウントが選択されている場合、次に起動する Claude はシステムデフォルトを使用します。"
-    },
     "sourceControl": {
       "gitOperationInAnotherWorkspace": "他の場所で Git 操作を実行中",
       "remoteOperationInAnotherWorkspace": "別のワークスペースで Git 操作（プッシュ、プル、フォースプッシュなど）を実行中です。操作が重複しないよう、完了してからこのアクションを使用してください。",
@@ -1377,11 +1363,6 @@
     },
     "artifacts": {
       "teamDisabled": "アーティファクトの共有はチームによってオフにされています。"
-    },
-    "navigation": {
-      "accounts": {
-        "description": "Claude、Codex、Antigravity、OpenCode Go、MiniMax、Grok のアカウント切り替えと使用量の設定（任意）。"
-      }
     },
     "mcpServers": {
       "custom": {
@@ -2385,7 +2366,6 @@
       "codex": {
         "session": {
           "restart": {
-            "4bd4a3a9c7": "システムのデフォルト",
             "9f0b1c2d3e": "Codex account"
           }
         }
@@ -2831,8 +2811,6 @@
         "b35e92364b": "コンピュータ操作",
         "cd50cec5d7": "Orca を通じて複数のコーディング Agent を調整します。",
         "58a868e8e4": "オーケストレーション",
-        "7c79d3b7bf": "任意",
-        "f70ac54d38": "AI プロバイダーアカウント",
         "4121f7a0a2": "AI Agent を管理し、デフォルトを設定し、コマンドをカスタマイズします。",
         "b49abbd2f7": "Agent",
         "dev": "開発者ツール",
@@ -2904,13 +2882,6 @@
         "noHostsMatch": "一致するホストはありません。",
         "moreHosts_one": "ほかに {{count}} 台のホストがあります。名前で検索してください。",
         "moreHosts_other": "ほかに {{count}} 台のホストがあります。名前で検索してください。"
-      },
-      "CodexRestartChip": {
-        "c72a5fb234": "再起動",
-        "a4c8e1b2f7": "Codex はまだ {{value0}} としてサインインしています",
-        "d3e8a1f4b2": "アカウントを切り替えました",
-        "9375620cc3": "このセッションを再起動して {{value0}} を使用してください。それまでは前のアカウントのままです。",
-        "6133594b12": "以前のアカウントを保持"
       },
       "FirstLaunchBanner": {
         "b9e1b966c7": "通知を閉じる",
@@ -5332,65 +5303,10 @@
             "9659e38343": "ポート",
             "d1e1a7a6bf": "リソースマネージャー",
             "24ac89df1a": "リモートホスト",
-            "5e59007df4": "Kimi 使用量",
-            "8c86cd77b0": "OpenCode Go の使用量",
-            "c0909c686e": "Codex 使用量",
-            "3885eb74d8": "Claude 使用量",
-            "c8857b40f7": "使用状況データを更新する",
-            "75ded02687": "アカウントを管理…",
-            "ff0fbe9311": "アクティブ",
-            "38b5647724": "Codex 使用ランタイム",
-            "ba55303942": "Codex の詳細とアカウント切り替えを開く",
-            "c35af53b73": "サインイン",
-            "f19a63e7cd": "サインインして使用状況を確認する",
             "5c938d39ac": "週",
-            "54e8d6bb2d": "Fable",
-            "a79c64f87e": "Fable",
-            "11e2354daf": "Claude 使用ランタイム",
-            "3dd7ddfae1": "Claude の詳細とアカウント切り替えを開く",
-            "59c6e7b4e0": "表示されているセッションが再開されます。他のものは、ワークツリーがアクティブになると再起動します。",
             "c676918adc": "システムのデフォルト",
-            "3325d996cb": "レート制限をリセット",
-            "cd9d7b40ff": "{{value0}} セッションを再起動します",
-            "6cd6650b4c": "セッションを再開する",
-            "25d8bbde69": "リセットを使用中…",
-            "e159fc1fd7": "今すぐリセット",
-            "972a1ff497": "Codex の制限をリセットしますか？",
-            "6d1042aa6f": "アクティブなアカウントの Codex レート制限リセット枠を 1 回使用し、対象の使用量ウィンドウを直ちにリセットします。",
-            "confirmHostReset": "{{host}} の {{account}} の Codex レート制限リセット枠を 1 回使用し、対象の使用量ウィンドウを直ちにリセットします。",
-            "f077f586db": "今後表示しない",
-            "c0e972d726": "キャンセル",
-            "3bbf140864": "MiniMax 使用量",
-            "remoteServerLabel": "リモートサーバー",
-            "grokUsageMenu": "Grok の使用状況",
             "floatingTerminalNewActivity": "{{label}}、新規アクティビティ",
-            "4fba7dc1e7": "残高 {{value0}}",
-            "4025a6f62f": "無制限",
-            "a95969101f": "{{value0}} クレジット",
-            "codexSignInSuccess": "Codex にサインインしました",
-            "codexSignInError": "Codex のサインインに失敗しました。もう一度お試しください。",
-            "cursorUsageMenu": "Cursor の使用状況",
-            "hiddenUsageProviders": "ほかに: {{value0}}",
-            "zcodeUsageMenu": "ZCode の使用量",
-            "rateLimitResetsUnsupportedWsl_other": "レート制限リセットが {{count}} 回利用可能 · WSL では未対応",
-            "rateLimitResetsAvailable_other": "レート制限リセットが {{count}} 回利用可能",
-            "signedOutAccounts": "サインアウト済み",
-            "addAnotherAccount": "別のアカウントを追加…",
-            "staleCodexSessions_other": "{{count}} 件の Codex セッションがまだ以前のアカウントを使用しています。",
-            "windowWeeks": "{{value0}}週",
-            "museUsageMenu": "Muse 使用量",
-            "antigravityUsageMenu": "Antigravity 使用量"
-          },
-          "StatusBarUsageEmptyCta": {
-            "828c764a79": "アカウントを接続する",
-            "caa0f39811": "サポート:",
-            "97957ad3a3": "AI プロバイダーアカウントに接続すると、その使用状況をリアルタイムで確認し、アカウント間を簡単に切り替えることができます。",
-            "9a542f46c7": "ステータスバーから隠す",
-            "84c3b15dca": "Agent の使用量制限",
-            "d663430cf9": "使用状況の追跡を設定",
-            "remoteLabel": "{{host}} の使用量はありません",
-            "remoteNoUsageYet": "まだ使用量はありません。そのホストでサインインしてください。",
-            "remoteAccounts": "アカウント"
+            "windowWeeks": "{{value0}}週"
           },
           "UpdateStatusSegment": {
             "2201df6987": "更新に失敗しました — クリックして詳細を表示します",
@@ -5576,15 +5492,12 @@
             "remoteOwnerSignInSavedHere": "サインイン情報はこのコンピュータにのみ保存されています。",
             "claudeNoUsageFromHost": "{{server}} から使用状況なし",
             "claudeUnknownOnHost": "{{server}} から Claude の使用状況を取得できません。そこでサインインしていないか、API キー課金を使用している可能性があります。",
-            "remoteOwnerUnreachable": "使用状況を取得できません — {{server}} に接続できません",
-            "remoteOwnerNoUsage": "使用状況を取得できません — {{server}} が使用状況を報告していません。そのホストの Orca を更新してください。",
             "justNow": "たった今",
             "minutesAgo": "{{minutes}} 分前",
             "hoursAgo": "{{hours}} 時間前",
             "updatedAgo": "{{time}}に更新",
             "notYetUpdated": "未更新",
-            "rateLimitResetsAvailable_other": "レート制限リセットが {{count}} 回利用可能",
-            "unsupportedOwner": "{{server}} では使用量を利用できません"
+            "rateLimitResetsAvailable_other": "レート制限リセットが {{count}} 回利用可能"
           },
           "SshTargetStatusRow": {
             "sshHost": "SSH ホスト"
@@ -5594,37 +5507,7 @@
             "remaining": "残り {{value0}}%",
             "bare": "{{value0}}%"
           },
-          "StatusBarUsageChangeNotices": {
-            "compactTitle": "使用量がコンパクト表示になりました",
-            "compactBody": "プロバイダーごとに主要な指標を1つ表示します。より多くの上限を表示するには、使用量メニューで「<detailed>詳細</detailed>」を選択してください。"
-          },
-          "usageUnitLabel": {
-            "used": "使用済み",
-            "remaining": "残り"
-          },
-          "UsagePercentageDisplayChangeNotice": {
-            "title": "使用状況に、使用済みの割合を表示するようになりました",
-            "body": "残量表示にしたい場合は、[設定] で変更できます。",
-            "dismiss": "閉じる",
-            "openSettings": "設定を開く",
-            "gotIt": "了解"
-          },
           "UsageRosterPanel": {
-            "wslUsageNotShown": "WSL の使用量はまだ表示されません",
-            "title": "使用量",
-            "openDetails": "使用量の詳細を開く",
-            "notSignedIn": "未サインイン",
-            "allAgents": "全 Agent",
-            "usageDetails": "使用量の詳細と履歴",
-            "loadingUsage": "使用量を読み込み中…",
-            "usageUnavailable": "使用量を取得できません",
-            "noUsageData": "使用量データなし",
-            "detailed": "詳細",
-            "compact": "コンパクト",
-            "footerDetailAria": "使用量フッターの詳細",
-            "detailedTooltip": "バー・ラベル・パーセントを含む完全な使用状況",
-            "compactTooltip": "簡潔な使用状況：プロバイダーごとに1つの概要",
-            "notChecked": "未確認",
             "modelWeeklyLimit": "{{model}} の週間上限: {{usage}}",
             "resetsIn": "{{duration}}後にリセット",
             "resetsNow": "今リセット"
@@ -5717,9 +5600,6 @@
             "unknownSession": "（不明なセッション）",
             "unknown": "不明"
           },
-          "runtimeTargets": {
-            "wslDefault": "WSL のデフォルト"
-          },
           "floatingWorkspace": {
             "minimize": "フローティングワークスペースを最小化",
             "show": "フローティングワークスペースを表示"
@@ -5771,11 +5651,9 @@
           },
           "AccountSwitchList": {
             "used": "使用済み",
-            "left": "残り",
-            "accounts": "アカウント"
+            "left": "残り"
           },
           "InlineUsageBars": {
-            "now": "今",
             "resetsNow": "今リセット",
             "resetsIn": "{{duration}}後にリセット"
           },
@@ -5957,7 +5835,6 @@
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
           "b2cf4310ce": "概要",
-          "grokUsageTab": "Grok",
           "trackingSince": "{{value0}} 以降の追跡"
         },
         "UsageOverviewPane": {
@@ -6057,17 +5934,6 @@
         "UsageBreakdownSection": {
           "7765a4c3e1": "該当なし",
           "247c93ca92": "• 推定価格"
-        },
-        "GrokUsagePane": {
-          "g8h9i0j1k2": "Grok の使用状況",
-          "b2d3e4f5c6": "Grok CLI OAuth (~/.grok/auth.json) から取得した週次サブスクリプションクレジット。ステータスバーと同じ情報源です。",
-          "c3e4f5a6b7": "アカウントで設定",
-          "h9i0j1k2l3": " • {{value0}}",
-          "i0j1k2l3m4": "Grok 使用状況を更新",
-          "d4f5a6b7c8": "更新",
-          "e5a6b7c8d9": "使用済み週次クレジット",
-          "f6b7c8d9e0": "請求期間のリセット",
-          "a7b8c9d0e1": "Grok アカウント設定"
         },
         "MuseUsagePane": {
           "title": "Muse 使用状況のトラッキング",
@@ -8105,146 +7971,8 @@
       },
       "settings": {
         "AccountsPane": {
-          "locationSaveFailed": "アカウントの場所を保存できませんでした。もう一度お試しください。",
-          "dbb9626ed1": "キャンセル",
-          "63843e37e2": "Claude アカウントを削除しますか?",
-          "0d47394635": "Codex アカウントを削除しますか?",
-          "ae3b21eb6c": "opencode.ai/workspace/wrk_…/go",
-          "51c9104e13": "opencode.ai にログインした後、URL でこれを見つけます (例:",
-          "b398b834c9": "クリア",
-          "316ca4e610": "Cookie を削除",
-          "a122332371": "wrk_… (自動検索の場合は空白のままにします)",
-          "dbdb0b0bd8": "ワークスペースIDのオーバーライド",
-          "d70a5287a4": "自動検索が失敗した場合は、オプションのワークスペース ID をオーバーライドします。",
-          "67e3c33670": "OpenCode Go セッション Cookie",
-          "ea631977b5": "OpenCode Go プロバイダー設定を構成します。",
-          "4ac10b4d08": "OpenCode Go",
-          "db209ee572": "削除",
-          "8a0f870153": "再認証",
-          "3d245ef7d9": "Codex はこのサインインが古いと報告しました",
-          "589eba1eee": "再認証が必要です",
-          "e74831fb6b": "アクティブ",
-          "b4c9450319": "{{value0}} の管理対象 Codex アカウントはありません。ここで追加するまで、Orca はその環境のシステムデフォルトの Codex ログインを使用します。",
-          "93c47b333a": "サインインが必要です",
-          "f2a265f8c7": "システムのデフォルト",
-          "c0a52abfc5": "{{value0}} のアカウントを表示中です。新規アカウントはそこに追加されます。",
-          "94d351af4a": "アカウント",
-          "d0d53b7eb0": "Orca がライブレート制限の取得に使用する Codex アカウントを管理します。",
-          "340d6f7a85": "各アカウントは、Orca で独自のローカルサインインコンテキストを保持します。アカウント認証はこのデバイスに残ります。",
-          "cedfab35ab": "任意。Orca は通常の Codex ログインを使用できます。Orca 上ですばやく切り替えたい場合にのみ、アカウントを追加してください。",
-          "ef91cfa06b": "Codex",
-          "3fe7862418": "{{value0}} の管理対象 Claude アカウントはありません。ここで追加するまで、Orca はその環境のシステムデフォルトの Claude ログインを使用します。",
-          "fcc4093fc1": "現在の {{value0}} Codex ログインを使用します。",
-          "72b36ea174": "任意。Orca は通常の Claude ログインを使用できます。チャットセッションを移さずにすばやく切り替えたい場合にのみ、アカウントを追加してください。",
-          "26ef4b55be": "Claude",
-          "2743cdc0af": "Claude アカウントの更新に失敗しました。",
-          "f921d32606": "Claude アカウントが更新されました。",
-          "5bf8764953": "Codex アカウントの更新に失敗しました。",
-          "9baf45d071": "このデバイス",
-          "2358ac71d2": "WSL のデフォルト",
-          "ad47a33f72": "WSL の読み込み中",
-          "8619f9afa9": "WSL",
-          "46cf7e7495": "アカウントの場所",
-          "0b4591ff93": "どのローカル環境を検査するか、および新規管理対象の Claude アカウントと Codex アカウントを追加する場所を選択します。",
-          "0c67a2a1aa": "このマシンでは WSL を利用できません。",
-          "2cd197025c": "プロバイダーアカウントを検査し、{{value0}} または WSL で追加するかどうかを選択します。",
-          "fd62f37c24": "Codex は、この {{value0}} ログインが古いと報告しました。",
-          "e4a28e8894": "Codex は、{{value0}} ログインには新たなサインインが必要であると報告しました。新規 Codex セッションを開始する前に、再度サインインします。",
-          "75ca9b718e": "Codex は、アクティブなアカウントには新たにサインインする必要があると報告しました。新規 Codex セッションを開始する前に、再認証してください。",
-          "e05d0ff737": "現在の {{value0}} Claude ログインを使用します。",
-          "2f24f244a4": "MiniMax Cookie が必要です。",
-          "8e6f0cb1d8": "MiniMax Cookie は保存されませんでした。",
-          "8d61637a77": "MiniMax Cookie を保存しました。",
-          "b43e761fe5": "MiniMax Cookie の更新に失敗しました。",
-          "5d63bbfbec": "MiniMax",
-          "33bba5ad83": "ローカルのレート制限取得用に MiniMax セッション Cookie を貼り付けます。",
-          "73ea15f24b": "保存済み",
-          "23afe8f226": "未保存",
-          "f38b9cc4bd": "置換",
-          "590a3130f9": "保存",
-          "9dd50d3f75": "詳細設定",
-          "174fb408f9": "MiniMax の使用量更新が誤ったワークスペースやモデルを指す場合のみ、これらの既定値を変更してください。",
-          "bf160bb6c0": "グループ ID の上書き",
-          "b1e2743313": "任意。空白にすると Cookie の minimax_group_id_v2 が使われます。",
-          "0747d6391a": "Cookie からグループ ID を使用",
-          "4ff2af7524": "使用モデルの名前",
-          "5cf4b0f85f": "任意のコンマ区切りのモデル名。MiniMax がモデル固有のエラーを返す場合を除き、general のままにしてください。",
-          "3c92b0d31c": "general",
-          "0d8e77bc40": "コンソールを開く",
-          "0b8c1c7e02": "ローカルに保存済み",
-          "43d7a45b97": "コピー方法",
-          "b8a4f21c3e": "DevTools から Cookie ヘッダーを貼り付け",
-          "53f7b8c7a2": "最終更新: {{value0}}",
-          "31d24a4e87": "ブラウザでサインアウトすると Cookie は無効になります。",
-          "3a30aaf526": "たった今",
-          "24560fe830": "DevTools を開きます。",
-          "4cab0fa42d": "ネットワークタブを開き、Preserve log を有効にします。",
-          "bee4e63e1c": "ページを再読み込みします。",
-          "87f814af6f": "remains でフィルタリングし、coding_plan/remains のリクエストを選択します。",
-          "435df0ee51": "リクエストヘッダーの Cookie の値をコピーします。",
-          "7492fb3bba": "ここに貼り付けて保存をクリックします。",
-          "9fec52de4b": "Cookie のコピー方法",
-          "remoteServerFallback": "リモートサーバー",
-          "loadAccountsFailed": "プロバイダーアカウントを読み込めませんでした。",
-          "accountScopePrefix": "アカウントスコープ",
           "accountScopeRemoteServerUnnamed": "リモートサーバー",
-          "remoteScopeAuthContext": "各アカウントは {{value0}} 上に独自のサインインコンテキストを保持します。",
-          "remoteEmptyClaudeAccounts": "{{value0}} に管理対象の Claude アカウントはありません。システム既定の Claude ログインを使用します。アカウントの追加はそのサーバー上で行ってください。",
-          "remoteEmptyCodexAccounts": "{{value0}} に管理対象の Codex アカウントはありません。システム既定の Codex ログインを使用します。アカウントの追加はそのサーバー上で行ってください。",
-          "codexSystemDefaultCustomProvider": "カスタムプロバイダー — 使用量は追跡されません。",
-          "codexSystemDefaultNeedsSignIn": "{{value0}} の Codex サインインが見つかりません。",
-          "codexConfigSyncMissingSource": "{{value0}} が見つからないため、Codex は最後に同期した設定を使い続けています。同期を再開するには、そのファイルを復元してください。",
-          "codexConfigSyncBlankSource": "{{value0}} が空のため、Codex は最後に同期した設定を使い続けています。同期フォルダーのダウンロードが完了するまでは正常な状態です。",
-          "codexConfigSyncManagedHomeUnavailable": "Orca は現在このアカウントの Codex ファイルを読み取れないため、設定が同期されていない可能性があります。ウイルス対策ソフトやバックアップツールによる一時的なロックが原因で、通常は自動的に解消されます。",
-          "codexConfigSyncUnreadableSource": "{{value0}} を読み取れなかったため、Codex は最後に同期した設定を使い続けています。そのファイルの権限を確認してください。",
-          "d5267cce63": "）。認証 Cookie は引き続きワークスペースの検出をカバーします。認証だけでは使用するには不十分です。 OpenCode Go 認証は Web ベースであり、Windows および WSL ターミナル間で共有されます。",
-          "62ab430f94": "ブラウザの DevTools → Network → __Host-console_session を含む任意の opencode.ai リクエストから完全な Cookie ヘッダーを貼り付けます (例:",
-          "37b4b4a3f7": "認証=…; __ホストコンソール_セッション=…",
-          "0335bd31d5": "レート制限を取得するために、__Host-console_session を含む完全な opencode.ai Cookie ヘッダーを貼り付けます。",
-          "codexLoginLinkPending": "Codex opened this sign-in link in your browser.これをコピーして、プライベートウィンドウや別のプロファイルなど、別の場所でサインインを完了します。",
-          "codexLoginLinkCopied": "コピーしました",
-          "codexLoginLinkCopy": "リンクをコピー",
-          "codexLoginLinkOpen": "オープン",
-          "codexLoginLinkCopyFailed": "リンクをコピーできませんでした。",
-          "d6f1b9b6a2": "MiniMax API キーが必要です。",
-          "7c5d8a4e1b": "MiniMax API キーが保存されませんでした。",
-          "4d2c7b9e83": "MiniMax API キーが保存されました。",
-          "f8a4b9d210": "MiniMax エンドポイント",
-          "0b3a9f6c2e": "アカウントに一致するホストを選択してください。海外 (platform.minimax.io) と中国 (platform.minimaxi.com) は両方とも、セッション Cookie または API キーのいずれかを受け入れます。",
-          "83b6a1f7c4": "MiniMax API キー",
-          "4f2c8a7e1b": "MiniMax API キーを貼り付けます",
-          "a7b1e3c5d2": "キーを忘れた場合",
-          "usageTracking": "アカウントの MiniMax 使用量追跡を構成します。",
-          "credentialsNotSet": "認証情報が設定されていません",
-          "selectedEndpointStorage": "ローカルに保存され、使用状況を更新するために選択した MiniMax エンドポイントに送信されます。",
-          "endpointOverseas": "海外（platform.minimax.io）",
-          "endpointChina": "中国 (platform.minimaxi.com)",
-          "openSelectedConsole": "ブラウザで {{url}} を開いてサインインします。",
-          "cookieSelectedEndpoint": "ローカルに保存され、使用状況を更新するために選択した MiniMax エンドポイントに送信されます。",
-          "copySelectedConsoleCookie": "選択したコンソールを開いてサインインし、DevTools から Cookie リクエストヘッダーをコピーします (ネットワーク → 残りのリクエスト → Cookie)。",
-          "apiKeySelectedEndpoint": "MiniMax コンソール → API キーから API キーを貼り付けます。ローカルに保存され、使用状況を更新するために選択した MiniMax エンドポイントに送信されます。 API キーは Cookie よりも優先されます。",
-          "apiKeyInstructions": "MiniMax コンソール → API キーから API キーをコピーします。保存された API キーは Cookie よりも優先されます。 Forget キーを使用して Cookie に戻します。",
-          "opencodeGo": {
-            "apiKey": {
-              "description": "任意のオーバーライド。指定しない場合、Orca は /connect 実行時に OpenCode が保存したキー（次に OPENCODE_API_KEY）を使用します。",
-              "label": "OpenCode Go API キー",
-              "placeholder": "/connect または OPENCODE_API_KEY で保存されたキーを使う場合は空欄のままにします",
-              "help": "ステータスバーの OpenCode Go 使用状況表示に使います。下のセッション Cookie はレガシーコンソール (OpenCode Black) アカウントでのみ必要です。",
-              "checking": "確認中…",
-              "unavailable": "ステータスを取得できません",
-              "9447604f08": "OpenCode Go API キー"
-            }
-          },
-          "remoteScopeLocalAccountsKeptHostPicker": "このデスクトップで管理されているアカウントは変更されていません。表示するには、設定の上部にあるホストメニューでこのコンピュータを選択してください。",
-          "apiKeyUpdateFailed": "MiniMax API キーを更新できませんでした。",
-          "91a1b78e67": "アカウントの場所",
-          "699680a328": "アカウントの削除",
-          "89b9a151c3": "Claude アカウント",
-          "bd16d363ed": "Codex アカウント",
-          "4d274a02f0": "OpenCode Go セッション Cookie",
-          "4d41177f74": "MiniMax セッション Cookie",
-          "7e9977b560": "アカウントの追加",
-          "109431f707": "OpenCode Go ワークスペース ID"
+          "remoteScopeLocalAccountsKeptHostPicker": "このデスクトップで管理されているアカウントは変更されていません。表示するには、設定の上部にあるホストメニューでこのコンピュータを選択してください。"
         },
         "AdvancedPane": {
           "40b29e0bf3": "再起動",
@@ -9614,7 +9342,6 @@
           "7118953f14": "Agent がコンピュータ上の任意のアプリを制御できるようにします。",
           "475980f53d": "Orca を通じて複数のコーディング Agent を調整します。",
           "00c3a7950d": "オーケストレーション",
-          "21f09426ea": "任意。Orca は既存のプロバイダーのログインと連携します。Orca に切り替えを任せたい場合にのみ、アカウントを追加してください。",
           "ec1ba547f7": "AI Agent を管理し、デフォルトを設定し、コマンドをカスタマイズします。",
           "8afa676615": "Agent",
           "c7ad095d96": "設定を読み込んでいます…",
@@ -9637,7 +9364,6 @@
           "129ae9859c": "モバイルエミュレータ",
           "d09b9d8f00": "Git とソース管理",
           "3eac6fb97f": "開発者ツール",
-          "4198aae333": "AI プロバイダーアカウント",
           "3f3e11cb5d": "コンピュータ操作",
           "084f34826d": "統計と使用状況",
           "742ca66ea6": "プライバシーとテレメトリ",
@@ -10193,80 +9919,7 @@
         },
         "accounts": {
           "search": {
-            "86edc96bc9": "ステータスバー",
-            "e949b08ffb": "レート制限",
-            "7e67d7d1b6": "仕事",
-            "421c6be25e": "ID",
-            "be8b621bdc": "ワークスペース",
-            "8dcbef1856": "opencode",
-            "38d22ff8d6": "自動検索が失敗した場合は、オプションのワークスペース ID をオーバーライドします。",
-            "9c4e40cf6b": "セッション",
-            "61f7d1fcbe": "Cookie",
-            "35b461d817": "サインイン",
-            "f2d666a886": "オプション",
-            "8b06729e0f": "アクティブ",
-            "5b3f18ef4a": "スイッチ",
-            "06662af91e": "アカウント",
-            "70d1b8def5": "codex",
-            "87a4a8584e": "ライブクォータの取得に使用する、保存済みの Codex アカウント（任意）を選択します。",
-            "042885c07c": "期限切れの",
-            "02c438bc7b": "期限切れ",
-            "77e32a2ad3": "再認証する",
-            "c759741d77": "クォータ",
-            "b40d5b6570": "Codex およびライブレート制限取得のためのオプションのアカウント切り替え。",
-            "e14049e1a8": "claude",
-            "dd75a73991": "共有チャットコンテキストを維持しながら、Claude のオプションのアカウント切り替え。",
-            "e02c136ad0": "認証",
-            "9f70aa706c": "プロバイダー",
-            "488a7e9206": "リナックス",
-            "0b4d948eb5": "wsl",
-            "bdbd1e668e": "Windows",
-            "593720c17f": "場所",
-            "b84a5b0c8a": "プロバイダーアカウントをこのデバイスまたは WSL で検査および追加するかどうかを選択します。",
-            "f8374c3151": "ローカルのレート制限取得用に platform.minimax.io のセッション Cookie を貼り付けます。",
-            "f4a8c2e1b7": "Grok (xAI) の使用状況",
-            "e3b7d1f9a2": "週次クレジット使用量のための Grok CLI (grok login) による OAuth サインイン。",
-            "d2c6a0e8f1": "grok",
-            "c1b5f9d7e0": "xai",
-            "b0a4e8c6d9": "認証",
-            "a9f3d7b5c8": "ログイン",
-            "37020a02c2": "コンソール",
-            "25591bf95b": "レート制限を取得するために、__Host-console_session を含む完全な opencode.ai Cookie ヘッダーを貼り付けます。",
-            "d16378a88f": "ミニマックス",
-            "b2c4e7f1a8": "終点",
-            "3a9b6d2c4e": "APIキー",
-            "5d8f1a3b7c": "中国",
-            "7e2a4b8c1d": "海外",
-            "cursor": {
-              "description": "このコンピュータに既にある Cursor のサインイン（cursor-agent login）から読み取ったプラン使用状況。",
-              "kw": {
-                "cursor": "cursor",
-                "rateLimit": "レート制限",
-                "spend": "追加料金",
-                "statusBar": "ステータスバー",
-                "usage": "使用量"
-              },
-              "39bbdebe13": "Cursor の使用状況"
-            },
-            "zcodePlan": {
-              "description": "Z.AI または Zhipu (BigModel) GLM コーディングプランの使用状況を追跡します。サイトを選択し、プラン API キーを保存します。",
-              "kw": {
-                "glm": "グルム",
-                "zai": "ザイ",
-                "zhipu": "ジプ",
-                "bigmodel": "ビッグモデル",
-                "codingPlan": "コーディング計画",
-                "rateLimit": "レート制限"
-              },
-              "0db9d0465f": "GLMコーディングプラン"
-            },
-            "5e2101f61f": "アカウントの場所",
-            "f0e6678f99": "OpenCode Go セッション Cookie",
-            "8eef999193": "OpenCode Go ワークスペース ID",
-            "54c541fc6e": "Codex アカウント",
-            "4518496456": "アクティブな Codex アカウント",
-            "be3a748ebb": "Claude アカウント",
-            "9b6ce52c36": "MiniMax 使用量"
+            "06662af91e": "アカウント"
           }
         },
         "advanced": {
@@ -10430,26 +10083,6 @@
             "a278406ed5": "リモート",
             "6ecad74eb3": "ssh",
             "f17d66d0d2": "ステータスバーに、リモートホストの接続状態を表示します。",
-            "35565867cb": "ムーンショット",
-            "de586def95": "サブスクリプション",
-            "00a028f25f": "使用量",
-            "40e5c3c285": "kimi",
-            "c927a155d5": "ステータスバーに Kimi サブスクリプションの使用状況を表示します。",
-            "25e51b62ee": "レート制限",
-            "d9e7cef86f": "Cookie",
-            "d16378a88f": "minimax",
-            "e46178eb1b": "ステータスバーに MiniMax サブスクリプションの使用状況を表示します。",
-            "edbf0f63a0": "料金",
-            "afbb6a3767": "トークン",
-            "d77537b580": "opencode-go",
-            "a9d56852eb": "opencode",
-            "7f72de7cbe": "OpenCode Go トークンとコストの使用状況をステータスバーに表示します。",
-            "97957e374e": "openai",
-            "8dfd676c28": "codex",
-            "e9e4412545": "Codex トークンとコストの使用状況をステータスバーに表示します。",
-            "dea0a9a665": "anthropic",
-            "c9fe3a7876": "claude",
-            "de50c6f516": "ステータスバーに Claude トークンとコストの使用状況を表示します。",
             "language": {
               "locale": "ロケール",
               "i18n": "i18n",
@@ -10486,11 +10119,6 @@
               "pr": "PR",
               "duplicate": "重複"
             },
-            "e7d1b0f3a5": "Grok CLI OAuth から Grok の週次クレジット使用量を表示します。",
-            "d6c0a9e2f4": "grok",
-            "c5b9f8d1e3": "xai",
-            "usagePercentageDisplayTitle": "使用率",
-            "usagePercentageDisplayDescription": "プロバイダーの制限を使用済みまたは残りの割合で表示するかを選択します。",
             "tray": {
               "tray": "トレイ",
               "system": "システムトレイ",
@@ -10499,50 +10127,17 @@
               "notification": "通知領域",
               "background": "背景"
             },
-            "cursor": {
-              "description": "このコンピュータの Cursor サインインから Cursor プラン使用状況を表示します。",
-              "kw": {
-                "cursor": "cursor"
-              },
-              "34f2b8c539": "Cursor の使用状況"
-            },
-            "zcodeUsageDescription": "ZCode コーディングプランのクォータの使用状況をステータスバーに表示します。",
-            "zcode": "zコード",
-            "zai": "ザイ",
-            "glm": "グルム",
             "matchTerminal": "ターミナルに合わせる",
-            "museUsageDescription": "ステータスバーに Muse のサブスクリプションのクォータを表示します。",
-            "muse": "muse",
-            "meta": "meta",
-            "statusBarUsageFormat": {
-              "title": "使用量の表示形式",
-              "description": "プレースホルダーを使って、ステータスバーでの各プロバイダーの使用量の表記をカスタマイズします。",
-              "format": "形式",
-              "template": "テンプレート",
-              "placeholder": "プレースホルダー"
-            },
             "37e6b58b0e": "UIズーム",
-            "931c53cd16": "Claude 使用量",
-            "183e6b8ef9": "ZCode の使用量",
             "d408ece868": "閉じるときにトレイへ最小化",
-            "20e7d30150": "OpenCode Go の使用量",
-            "ca64c95969": "Grok の使用状況",
             "7f5d534f81": "オートメーションボタンを表示",
             "fb2353b8dd": "タイトルバーアプリ名",
             "4af9002a0c": "Git で無視されたファイルを表示する",
             "b8dc238d07": "リソースマネージャー",
             "20b33a61c8": "リモートホスト",
-            "40c10c4deb": "Codex 使用量",
             "19aa904233": "アプリアイコン",
             "9bc701a4d1": "タスクボタンを表示",
-            "c29089716e": "Kimi 使用量",
-            "96e32c1118": "MiniMax 使用量",
-            "e8d2710689": "Muse 使用量",
-            "aff6e6afdf": "IDE フォント",
-            "ba1f9d39a6": "Antigravity 使用量",
-            "antigravityUsageDescription": "ステータスバーに Antigravity サブスクリプションの使用量を表示します。",
-            "antigravityKeyword": "antigravity",
-            "51b0ccd6a2": "google"
+            "aff6e6afdf": "IDE フォント"
           }
         },
         "auto": {
@@ -12515,29 +12110,6 @@
             }
           }
         },
-        "GrokAccountsSection": {
-          "a1b2c3d4e5": "Grok (xAI)",
-          "f6e5d4c3b2": "Grok CLI サインインから週次クレジット使用量を表示します (セッションファイル ~/.grok/auth.json)。",
-          "0d8e77bc40": "Grok CLI ドキュメント",
-          "ad47a33f72": "読み込み中…",
-          "b2c3d4e5f6": "サインイン済み",
-          "e5f6a7b8c9": "Grok CLI にサインインしていません",
-          "f6a7b8c9d0": "ターミナルで grok login を実行してから、ここで「使用状況を更新」をクリックしてください。",
-          "3325d996cb": "使用状況を更新",
-          "a8f3e2c1b4": "週次クレジット",
-          "b7e2d9f0a3": "ターミナルの grok /usage 画面と同じ週次クレジット率です。",
-          "c6d1a8f4e2": "{{when}} にリセット",
-          "e6dadc1e2b": "月間の使用状況",
-          "75e396bf42": "Grok の統合請求アカウントに含まれる月間使用量。",
-          "b36fa2c908": "サインイン済み。Orca は、ディスクに保存された Grok CLI のセッションを読み取ります。",
-          "f08c41de73": "セッションの有効期限が切れました。Orca を実行しているコンピュータで grok を実行し、起動するまで待ちます。サインインを求められた場合は完了してから、[使用状況を更新] をクリックしてください。チャットメッセージを送る必要はありません。",
-          "0bb18642b7": "使用量",
-          "a8f4139350": "Grok は、このアカウントの使用率を報告しませんでした。"
-        },
-        "AppearanceWindowSidebarSection": {
-          "usagePercentageDisplayUsed": "使用済み",
-          "usagePercentageDisplayRemaining": "残り"
-        },
         "TerminalInteractionSection": {
           "567633ff50": "右クリックで、クリップボードの内容をターミナルに貼り付けます。Control キーを押しながらクリックすると、コンテキストメニューが開きます。",
           "c64497148a": "右クリックで、クリップボードの内容を貼り付けます。Control キーを押しながらクリックすると、コンテキストメニューが開きます。"
@@ -13297,32 +12869,6 @@
           "fffab5890b": "SIXEL、iTerm2 (IIP)、および Kitty グラフィックスプロトコルを使用して、ターミナルに画像を直接表示します。",
           "08db7947d8": "インライン画像"
         },
-        "CursorAccountsSection": {
-          "dashboardLink": "Cursor ダッシュボード",
-          "expired": "サインインの有効期限が切れています — Orca を実行しているコンピュータで cursor-agent login を実行し、「使用状況を更新」をクリックしてください。",
-          "loading": "読み込み中…",
-          "noAllowance": "Cursor によると、このアカウントには使用量の割り当てがありません。",
-          "planTotal": "プラン",
-          "refreshUsage": "使用状況を更新",
-          "resets": "{{when}} にリセット",
-          "signedIn": "サインイン済み",
-          "signedInFrom": "サインイン済み。Orca は {{source}} に保存されたセッションを読み取ります。",
-          "signedInGeneric": "サインイン済み。Orca はこのコンピュータに保存された Cursor セッションを読み取ります。",
-          "signedOut": "このコンピュータに Cursor のサインインが見つかりません",
-          "signedOutHelp": "Cursor IDE でサインインするか、ターミナルで cursor-agent login を実行してから、ここで「使用状況を更新」をクリックしてください。",
-          "source": {
-            "cli": "Cursor CLI 認証ファイル",
-            "desktop": "Cursor IDE",
-            "keychain": "macOS キーチェーン（cursor-agent）",
-            "keyring": "Linux キーリング（cursor-agent）"
-          },
-          "staleUsage": "最後に確認できた使用状況 — 最新の更新に失敗しました: {{reason}}",
-          "subtitle": "このコンピュータに既にある Cursor のサインインから、Cursor プラン使用状況を表示します。Orca は読み取るだけで、Cursor のログインを変更することはありません。",
-          "title": "Cursor",
-          "usageDescription": "Cursor は請求サイクルとともにリセットされる 2 つのプールの利用に課金し、使い切るとオンデマンドの追加料金が発生します。",
-          "usageLabel": "使用量",
-          "usageTitle": "プラン使用状況"
-        },
         "NotificationHostToggles": {
           "offCount": "{{count}} 台オフ",
           "machines": "マシン",
@@ -13330,51 +12876,6 @@
         },
         "UnsealedCredentialNotice": {
           "body": "{{credential}} は暗号化されずに保存されます。このシステムには Orca が使用できる OS キーリングがありません。ディスクまたはそのバックアップを読み取ることができる人は誰でも、認証情報を読み取ることができます。 gnome-keyring または kwallet をインストールしてロックを解除し、再度保存して封印します。"
-        },
-        "ZcodePlanAccountsSection": {
-          "site": {
-            "bigmodel": "Zhipu・BigModel (open.bigmodel.cn)",
-            "zai": "Z.AI（ゼットアイ）"
-          },
-          "window": {
-            "session": "5時間",
-            "weekly": "毎週",
-            "mcp": "MCP毎月"
-          },
-          "resetIn": "— {{value0}} でリセット",
-          "keySaved": "GLM コーディングプラン API キーが保存されました。",
-          "keySaveFailed": "GLM コーディングプランの認証情報の更新に失敗しました。",
-          "title": "GLMコーディングプラン",
-          "subtitle": "Z.AI または Zhipu (BigModel) GLM コーディングプランの使用状況をステータスバーで追跡します。ここにプラン API キーを保存します。ZCode CLI セットアップは必要ありません。",
-          "consoleLink": "APIキーを取得する",
-          "keyStored": "API キーが保存されました · {{value0}}",
-          "keyStoredHelp": "ローカルに保存され、使用状況を更新するために選択したサイトにのみ送信されます。これは、ZCode CLI サインインよりも優先されます。",
-          "usingCli": "ZCode CLI サインインの使用",
-          "usingCliHelp": "Orca は、このコンピュータ上の ZCode CLI の認証情報ストアから選択したコーディングプランを読み取ります。代わりにここでプランをリンクするには、以下に API キーを保存してください。",
-          "notConfigured": "GLM コーディングプランがリンクされていません",
-          "notConfiguredHelp": "以下のプラン API キーを保存するか、このコンピュータ上の ZCode CLI を使用してサインインします。",
-          "refreshUsage": "使用量を更新",
-          "siteTitle": "企画サイト",
-          "siteDescription": "コーディングプランが属するコンソールを選択します。国際サイトの場合は Z.AI、本土サイトの場合は Zhipu BigModel です。",
-          "keyTitle": "APIキー",
-          "keyDescription": "選択したコンソールの API キーページから API キーを貼り付けます。ローカルに保存され、OS がサポートする場合は暗号化され、使用状況を更新するためにそのサイトにのみ送信されます。",
-          "saved": "保存済み",
-          "notSaved": "保存されていません",
-          "keyPlaceholder": "GLM コーディングプラン API キーを貼り付けます",
-          "replace": "置換",
-          "save": "保存",
-          "forgetKey": "キーを忘れた場合",
-          "keyHelp": "コーディングツールがプランに使用するのと同じキー (たとえば、サイトを指す ANTHROPIC_BASE_URL を持つ Claude Code)。上記のサイトを切り替えると、受信するホストが変わります。",
-          "usageTitle": "プランの使用状況",
-          "usageDescription": "リンクされたコーディングプランのライブクォータウィンドウ。ステータスバーの使用サイクルに応じて更新されます。",
-          "planLevel": "計画: {{value0}}",
-          "hostOnly": "Orca を実行しているコンピュータ上のデスクトップアプリでプランサイトと API キーを変更します。",
-          "detailsUnavailable": "プランの認証情報の詳細は、Orca を実行しているコンピュータでのみ読み取ることができます。",
-          "siteUnavailable": "ホストプランサイトが利用できない",
-          "keyStoredOnHostHelp": "{{host}} に保存され、使用量の更新時にそこから選択したサイトにのみ送信されます。ZCode CLI のサインインより優先されます。",
-          "usingCliOnHostHelp": "Orca は {{host}} の ZCode CLI 認証情報ストアから選択した Coding Plan を読み取ります。そこでプランを紐付けるには、下で API キーを保存してください。",
-          "notConfiguredOnHostHelp": "下でプランの API キーを保存するか、{{host}} で ZCode CLI にサインインしてください。",
-          "keyOnHostDescription": "選択したコンソールの API Keys ページから API キーを貼り付けてください。{{host}} に保存され、使用量の更新時にそこからそのサイトにのみ送信されます。"
         },
         "sshManagedHostRemove": {
           "descriptionServerHost": "Orca は {{label}} で実行されています。「リモート Orca サーバー」で {{label}} の ⋯ メニューを開き、「停止…」を選択してホストから Orca を削除してください。ホストが存在しない場合は「忘れる…」を選択してください。その後、この SSH ホストを削除できます。",
@@ -13630,20 +13131,6 @@
           "success": "Re-paired with {{name}}",
           "failed": "Re-pair failed",
           "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Orca サーバー → このコンピューターを共有」を開き、別の Orca 用のリンクを作成してここに貼り付けてください。"
-        },
-        "usageCredentialHost": {
-          "outdated": "このキーを {{host}} に保存するには、そのホストの Orca を更新してください。",
-          "unreachable": "{{host}} に接続できないため、キーが保存されているかどうかは不明です。",
-          "storedOnHost": "{{host}} に保存済み",
-          "miniMaxStorage": "{{host}} に保存され、使用量の更新時にそこから選択した MiniMax エンドポイントへ送信されます。",
-          "cookieNeedsDesktop": "{{host}} にはセッション Cookie を送信する Orca デスクトップアプリがありません。代わりに API キーを保存してください。",
-          "checking": "{{host}} を確認しています…",
-          "sealedElsewhereForgettable": "{{host}} の別の Orca アプリで保存されており、このアプリでは読み取れません。そのアプリで変更するか、ここで削除してください。",
-          "unreadableKey": "{{host}} の Orca は保存済みのキーを読み取れません。置き換えるか削除してください。",
-          "miniMaxApiKeyDescription": "MiniMax コンソールの API keys から API キーを貼り付けてください。{{host}} に保存され、使用量の更新時にそこから選択した MiniMax エンドポイントへ送信されます。API キーは Cookie より優先されます。"
-        },
-        "useUsageHostSettings": {
-          "updateFailed": "{{host}} の設定を更新できませんでした。"
         },
         "nodeDistMirrorDialog": {
           "action": "Node.js のミラーを使う…",
@@ -14254,25 +13741,6 @@
           "noMatches": "一致する項目がありません。",
           "searchHosts": "ホストを検索…",
           "searchLanguages": "言語を検索…"
-        },
-        "accountsPaneActionErrors": {
-          "codexSignInTimedOut": "Codex へのサインインに時間がかかりすぎました。もう一度お試しください。",
-          "codexSignInUnavailable": "Codex へのサインインは一時的に利用できません。少し待ってからもう一度お試しください。",
-          "claudeSignInFailed": "Claude へのサインインに失敗しました。もう一度お試しください。"
-        },
-        "StatusBarUsageFormatSetting": {
-          "reset": "リセット",
-          "previewLabel": "プレビュー",
-          "previewBuiltin": "空欄にすると Orca の組み込みフォーマットを使用します。",
-          "placeholder": {
-            "provider": "プロバイダー名",
-            "plan": "プラン (Codex)",
-            "windows": "ウィンドウごとの使用率",
-            "reset": "リセットまでの時間 (例: 3h 15m)",
-            "resetAt": "リセット時刻 (例: 20:50)",
-            "optional": "内側のプレースホルダーが空の場合は省略されます",
-            "namedUsagePools": "名前付き使用量プール（例: Antigravity や Cursor のプランプール）"
-          }
         },
         "RepositoryRemoveProjectSection": {
           "filesNoteVmRecipe": "環境とファイルを削除するかどうかは VM レシピによって決まります。",
@@ -16669,13 +16137,6 @@
           },
           "feature": {
             "wall": {
-              "usage": {
-                "tracking": {
-                  "b94ec70eda": "追跡が設定されていません",
-                  "cc39a87288": "接続済み · システムのデフォルト",
-                  "00087eecb2": "接続されました · {{value0}}"
-                }
-              },
               "setup": {
                 "checklist": {
                   "localized": {
@@ -16734,28 +16195,6 @@
                 "7b26349cb2": "pnpm 移行最新",
                 "78f0318ac1": "実行をリクエスト中",
                 "79971d1539": "認証フローを再設計する"
-              },
-              "UsageAccountsCard": {
-                "6986b36708": "表面レート制限とインラインのスワップ口座。",
-                "d90d2e1f6d": "セッションと毎週の使用状況を追跡します。",
-                "8919321417": "Codex のサインインに失敗しました。",
-                "c7b90c140b": "Codex アカウントが追加されました。",
-                "9ddeb558f9": "Claude アカウントが追加されました。",
-                "29d0653961": "サインイン",
-                "945865332e": "サインインする",
-                "accountStatusUnknown": "アカウントのステータスが不明です",
-                "4e71d72912": "Claude のサインインに失敗しました。"
-              },
-              "UsagePage": {
-                "64265cb295": "29% 使用 5時間",
-                "be5a165875": "切り替え先",
-                "277a9c65a9": "Codex アカウント",
-                "4dce5ca3aa": "4d 3h でリセット",
-                "05ce4ecdd3": "38%使用",
-                "0470aaed99": "毎週",
-                "f421abf962": "セッション",
-                "5e45fb1238": "1分前に更新されました",
-                "6a4b1d3c38": "Codex"
               }
             }
           },
@@ -19750,17 +19189,6 @@
         "3d8e5f1b9c": "非公開リンクでスキルを共有し、使用するマシンにインストールします。",
         "c5b3e8a17d": "Orca にサインインする"
       },
-      "web": {
-        "preloadApi": {
-          "cursorAccounts": {
-            "hostOnly": "Cursor のサインイン詳細は、Orca を実行しているコンピュータでのみ読み取れます。"
-          },
-          "accounts": {
-            "signInHostOnly": "アカウントの追加や再サインインは、Orca を実行しているコンピュータのデスクトップアプリでのみ利用できます。",
-            "claudeWslDefaultUnavailable": "WSL のアカウントをシステムのデフォルトに戻す操作は、デスクトップアプリでのみ利用できます。"
-          }
-        }
-      },
       "TaskPageJiraSavedFilters": {
         "6c381858a1": "Saved filters",
         "d14121662d": "フィルターはまだ保存されていません。",
@@ -21259,9 +20687,6 @@
         "replaceDescription": "ここで「{{title}}」を再開すると、このチャットで {{agent}} が行っている処理が停止します。",
         "replace": "置き換える"
       },
-      "signIn": {
-        "title": "チャットを始めるには {{agent}} にサインインしてください"
-      },
       "claudeSignIn": {
         "signingIn": "サインイン中…"
       },
@@ -21476,9 +20901,6 @@
         "you": "あなた"
       },
       "usageLimitActions": {
-        "switchAccount": "アカウントを切り替え",
-        "addAccount": "アカウントを追加…",
-        "accountUnavailable": "このチャットは別のアカウントに移せません。別の Agent に引き継いでください。",
         "copyTruncated": "コピーしたテキストは {{count}} 文字に収まるよう短縮されました。",
         "copyFailed": "エラーをコピーできませんでした。",
         "cancelAt": "{{time}} に続行しない",
@@ -21634,22 +21056,7 @@
       },
       "usage": {
         "description": "このチャットの Codex アカウントの使用量を表示",
-        "loading": "Codex の使用量を読み込み中…",
-        "failed": "Codex の使用量を読み込めませんでした。もう一度お試しください。",
-        "codexVersion": "このバージョンの Codex は使用量を報告しません。Codex を更新してください。",
-        "apiKeyAuth": "APIキーでは Codex の使用量を確認できません。使用量を表示するには、ChatGPT アカウントで Codex にサインインしてください。",
-        "title": "Codex の使用量",
-        "account": "このチャットで使用するアカウント",
-        "retry": "再試行",
-        "resetFailed": "Codex の制限をリセットできませんでした。もう一度お試しください。",
-        "confirmReset": "{{account}} の Codex レート制限リセットクレジットを 1 回分使用し、対象となる使用量の時間枠をただちにリセットします。",
-        "sharedAccount": "現在の共有アカウント",
-        "outcome": {
-          "reset": "Codex の制限をリセットしました。",
-          "nothingToReset": "現在リセットできるものはありません。",
-          "noCredit": "このアカウントには Codex のリセットクレジットが残っていません。",
-          "alreadyRedeemed": "そのリセットクレジットはすでに使用されています。"
-        }
+        "sharedAccount": "現在の共有アカウント"
       },
       "cardKindHidden": {
         "description": "いつでも次の場所で変更できます：",
@@ -21969,53 +21376,12 @@
         "signedIn": "サインインしました。もう一度送信してください。",
         "notSent": "送信されませんでした: {{agent}} にサインインしていません。",
         "notSignedIn": "{{agent}} にサインインしていません。",
-        "opensAntigravitySettings": "設定 → アカウント → Antigravity を開きます",
         "signIn": "サインイン",
         "signsInClaudeAccount": "この Claude アカウントにサインインします",
         "signsInCodexAccount": "この Codex アカウントにサインインします",
         "runsCommand": "ターミナルで {{command}} を実行します",
         "thenSlashCommand": "サインインしてから {{slashCommand}} を入力してください。",
         "signsInAgy": "ブラウザで Google を使って agy にサインインします"
-      },
-      "antigravityAuth": {
-        "chipLabel": "Antigravity のサインイン方法: {{method}}。変更",
-        "chipTitle": "Antigravity のサインイン方法: {{method}}",
-        "menuTitle": "Antigravity のサインイン方法",
-        "detected": "検出済み",
-        "settings": "サインイン設定…",
-        "switched": "Antigravity は {{method}} を使用するようになりました。",
-        "switchFailed": "Orca は Antigravity のサインイン方法を変更できませんでした。もう一度お試しください。",
-        "confirmTitle": "{{method}} に切り替えますか?",
-        "confirmBody": "このホストで実行中の Antigravity チャットが再起動します。進行中の返信は停止しますが、会話は残ります。",
-        "cancel": "キャンセル",
-        "confirm": "切り替え",
-        "otherWays": "API キーまたは gcloud でサインインすることもできます。",
-        "moreOptions": "その他のオプション…",
-        "useApiKey": "Gemini API キーを使用",
-        "useGoogle": "Google サインインを使用",
-        "apiKeySaved": "Orca に保存済み",
-        "googleFound": "以前このホストで Google にサインインしています",
-        "askApiKeyEnvironment": "代わりに、環境で見つかった Gemini API キーを使用しますか?",
-        "askApiKeySaved": "代わりに、Orca に保存された Gemini API キーを使用しますか?",
-        "askGcloud": "代わりに gcloud ログイン (プロジェクト {{project}}) を使用しますか?",
-        "askGoogle": "代わりに Google サインインを使用しますか?",
-        "noSubscription": "この Google アカウントには Antigravity のサブスクリプションがありません。",
-        "ineligible": "この Google アカウントでは Antigravity を使用できません。",
-        "signedOut": "Antigravity にサインインしていません。",
-        "refused": "Google がこのチャットの認証情報を拒否しました。",
-        "usageLimit": "このサインインは使用量の上限に達しました。",
-        "signInGoogle": "Google でサインイン",
-        "yourAgyVersion": "お使いの agy · v{{version}}",
-        "runsOn": "実行元: {{program}}",
-        "keepsOwnLogin": "このチャットは agy 独自の Google ログインを使い続けます。新規チャットでは {{method}} を使用します。",
-        "apiKeyEnvironment": "環境から取得",
-        "foundGcloud": "gcloud ログインも使用できます。",
-        "foundKey": "Gemini API キーも使用できます。",
-        "foundKeyAndGcloud": "Gemini API キーと gcloud ログインも使用できます。",
-        "gcloudProject": "プロジェクト {{project}}",
-        "otherWaysMenu": "その他のサインイン方法…",
-        "useGcloudLogin": "gcloud ログインを使用",
-        "otherWaysLabel": "その他のサインイン方法"
       },
       "pairedServerAsk": {
         "always": "{{server}} を常に許可",
@@ -25037,267 +24403,13 @@
       "title": "{{distro}} ではアカウントの選択が適用されていません",
       "description": "WSL 内の Orca が更新されるまで、そこの Agent はディストリビューションの既定の Claude と Codex アカウントを使用します。"
     },
-    "managedData": {
-      "description": "Orca ホストのターミナルでこのコマンドを実行してアカウントを追加します。選択はそのホストでの新規 Agent 起動に適用されます。直接 SSH 接続とWindows上の WSL は独自の認証情報を使用します。",
-      "copied": "コピーしました",
-      "add": "セットアップコマンドをコピー",
-      "refresh": "アカウントを更新",
-      "upgrade": "アカウントが表示されない場合はOrcaホストを更新または再起動してください。",
-      "system": "システムの既定",
-      "remove": "削除",
-      "removeTitle": "管理アカウントを削除しますか？",
-      "removeDescription": "まずこのプロファイルを使う Agent を停止してください。削除すると保存済みの認証情報と会話データが消去されます。システムのログインには影響しません。",
-      "cancel": "キャンセル"
-    },
-    "antigravity": {
-      "chatCancel": "キャンセル",
-      "chatCopyLink": "サインインリンクをコピー",
-      "chatCopyFailed": "リンクをコピーできませんでした。",
-      "chatStarting": "サインインを開始しています…",
-      "chatOpenFailed": "リンクをコピーしてブラウザーで開いてください。",
-      "chatVerifying": "サインインを完了しています…",
-      "chatContinue": "続行",
-      "chatCancelled": "サインインをキャンセルしました。",
-      "chatExpired": "サインインがタイムアウトしました。もう一度お試しください。",
-      "chatFailed": "サインインに失敗しました。もう一度お試しください。",
-      "chatReadFailed": "{{host}} のサインインを確認できませんでした。",
-      "retry": "再試行",
-      "changed": "ネイティブアカウントが変更されました。AGYを起動する前に、保存したアカウントを再度選択してください。",
-      "refresh": "アカウントを更新する",
-      "saved": "保存されたGoogleアカウント",
-      "remove": "削除",
-      "searchDescription": "実行ホストにネイティブのagy Googleアカウントを保存して選択します。",
-      "title": "Antigravity",
-      "keyword": {
-        "antigravity": "反重力",
-        "agy": "agy",
-        "google": "グーグル",
-        "accounts": "アカウント"
-      },
-      "windowsChanged": "ホストのデフォルトのアカウントが変更されました。もう一度適用するには、保存済みのアカウントを選択してください。",
-      "switched": "{{account}} に切り替えました",
-      "switchedDescription": "新規チャットではすぐに使用されます。ターンを実行中のチャットは、次のメッセージから切り替わります。",
-      "switchFailedToast": "Antigravity アカウントを更新できませんでした。",
-      "authMethod": "サインイン方法",
-      "personal": "Google アカウント",
-      "enterprise": "Gemini Enterprise",
-      "gcpProject": "Google Cloud プロジェクト",
-      "projectPlaceholder": "my-project-id",
-      "locationPlaceholder": "us-central1",
-      "settingsIncomplete": "Antigravity アカウントの種類を選択し、Google Cloud のプロジェクトとロケーションを入力してください。",
-      "settingsLoadFailed": "Orca は Antigravity のサインイン設定を読み込めませんでした。もう一度お試しください。",
-      "settingsSaveFailed": "Orca は Antigravity のサインイン設定を保存できませんでした。もう一度お試しください。",
-      "fd47b5a5dd": "Antigravityアカウント",
-      "personalOption": "個人の Google AI プラン",
-      "enterpriseOption": "組織のライセンス",
-      "apiKeyOption": "Google AI Studio のキー",
-      "agentPlatformOption": "gcloud のログイン（ADC）",
-      "apiKey": "Gemini API キー",
-      "agentPlatform": "Google Agent Platform",
-      "projectFromGcloud": "gcloud から取得",
-      "locationGlobal": "グローバル",
-      "adcHint": "任意。Orca は gcloud のプロジェクトとグローバルのロケーションを使用します。最初に一度 gcloud auth application-default login を実行してください。",
-      "apiKeySaveFailed": "Orca はキーを保存できませんでした。もう一度お試しください。",
-      "apiKeySaved": "キーはこのホストに暗号化して保存されました。",
-      "apiKeyFromEnvironment": "環境の GEMINI_API_KEY を使用しています。別のキーを使用するには、キーを貼り付けてください。",
-      "apiKeyLabel": "Gemini API キー",
-      "apiKeyPlaceholder": "API キーを貼り付け",
-      "apiKeySave": "保存",
-      "apiKeyReplace": "キーを置き換える",
-      "apiKeyRemove": "削除",
-      "location": "ロケーション",
-      "signInEllipsis": "サインイン…",
-      "loadFailed": "agy のアカウントを読み込めませんでした",
-      "loading": "アカウントを読み込み中…",
-      "notSignedIn": "サインインしていません",
-      "runAgy": "このホストで agy を実行してサインイン",
-      "signInHelp": "サインインのヘルプ",
-      "currentLogin": "現在の agy ログイン",
-      "currentNotSaved": "現在の agy ログイン · 未保存",
-      "noEmailNotSaved": "agy からメールアドレスが返されませんでした · 未保存",
-      "adcAuth": "AGY_ADC_AUTH が設定されているため、agy とチャットは gcloud を使います · Google アカウントを使うには解除してください",
-      "adcAuthTerminal": "AGY_ADC_AUTH が設定されているため、ターミナルの agy は gcloud を使います · Google アカウントを使うには解除してください",
-      "adcTitle": "gcloud 認証情報",
-      "environment": "環境変数",
-      "googleLogin": "Google ログイン",
-      "expired": "期限切れ",
-      "expiredUnused": "{{date}} に期限切れ · 未保存",
-      "expiredOn": "{{date}} に期限切れ",
-      "signInAgain": "もう一度サインイン",
-      "saveShort": "保存",
-      "chatTitle": "Antigravity チャット",
-      "terminalTitle": "ターミナルの agy",
-      "terminalDescription": "agy 自身に保存されたアカウントを使用します。切り替えは新規 agy セッションに適用されます。",
-      "addAccountHelp": "アカウントを追加するには、agy で /logout を実行して再度サインインし、ここで保存してください。",
-      "description": "チャットとターミナルの agy は、agy の Google アカウントを共有します。チャットは代わりに Gemini API キーまたは gcloud でサインインすることもできます。",
-      "descriptionWindows": "チャットとターミナルの agy は、agy の Google アカウントを共有します。切り替えはホストのデフォルトの agy 認証情報に適用されます。チャットは代わりに Gemini API キーまたは gcloud でサインインすることもできます。",
-      "signInGoogle": "Google でサインイン",
-      "addAccount": "アカウントを追加",
-      "addAccountInApp": "別の Google アカウントにサインインします。両方ともここに保存され、切り替えられます。",
-      "chatCancelSignIn": "サインインをキャンセル",
-      "chatCopied": "コピーしました",
-      "chatCopySignInLink": "サインインリンクをコピー",
-      "chatFinishInBrowser": "ブラウザで完了してから、コードを貼り付けてください。",
-      "chatOtherWindow": "別のウィンドウでサインインが進行中です。",
-      "chatPageDidntOpen": "ページが開きませんでしたか？",
-      "chatPasteCode": "コードを貼り付け",
-      "chatPasteCodeLabel": "サインイン後に Google が表示するコード、またはそのページのアドレス",
-      "apiKeyGet": "APIキーを取得する",
-      "launchesUse": "新しく起動する agy はこのアカウントを使います",
-      "loginNow": "現在の agy のログイン",
-      "signedInUnread": "agy はサインイン済みです",
-      "unreadDetail": "どのアカウントかを確認するにはアカウントを表示してください。macOS がキーチェーンへのアクセス許可を求めることがあります。",
-      "showAccount": "アカウントを表示",
-      "agyCli": "agy CLI",
-      "agyUpdateAvailable": "v{{installed}} · v{{latest}} が利用可能",
-      "agyNotInstalled": "このホストにインストールされていません。",
-      "agyInstallLink": "Google のインストーラーでインストール",
-      "switchSessions": {
-        "bodyFresh": "1 件の Antigravity セッションがまだ {{previous}} で実行中です。Orca はその会話を特定できないため、再起動すると {{next}} で新規会話が始まります。処理中のセッションは現在の作業を中断してすぐに再起動します。",
-        "body_other": "{{count}} 件の Antigravity セッションがまだ {{previous}} で実行中です。再起動すると、各会話が {{next}} で続行されます。処理中のセッションは現在の作業を中断してすぐに再起動します。",
-        "bodyFreshCount_other": "そのうち {{count}} 件は、Orca が元の会話を特定できないため、新規会話を開始します。",
-        "reviewBody_other": "{{count}} 件の Antigravity セッションは {{next}} に移動されませんでした。",
-        "listLabel": "再起動する Antigravity セッション",
-        "session": "Antigravity セッション",
-        "reasonNewConversation": "新規会話を開始",
-        "restartingOne": "{{account}} で Antigravity セッションを 1 件再起動中",
-        "restartingOther": "{{account}} で Antigravity セッションを {{count}} 件再起動中",
-        "hostAskOne": "1 件の Antigravity セッションがまだ {{previous}} で実行中です。",
-        "hostAskOther": "{{count}} 件の Antigravity セッションがまだ {{previous}} で実行中です。",
-        "strandedOne": "1 件の Antigravity セッションがまだ {{previous}} で実行中の可能性があります。切り替えるには手動で再起動してください。",
-        "strandedOther": "{{count}} 件の Antigravity セッションがまだ {{previous}} で実行中の可能性があります。切り替えるには手動で再起動してください。",
-        "settingTitle": "ターミナルで agy を実行中にアカウントを切り替える場合",
-        "settingDescription": "再開可能な待機中セッションは自動で切り替わります。作業中または会話履歴のないセッションは維持され、再起動オプションが表示されます。",
-        "unsavedLogin": "agy の以前のログイン",
-        "freshRestarts_other": "{{count}} 件は、Orca が元の会話を特定できないため、新規会話を開始します。"
-      },
-      "openSwitcherAria": "Antigravity の詳細とアカウント切り替えを開く",
-      "lastReadAgo": "最終取得 {{time}}",
-      "notReadYet": "未取得",
-      "notReadYetHint": "このアカウントがアクティブなときに更新されます"
-    },
     "claude": {
-      "added": "アカウントを追加しました。次に起動する Claude で使用するには、これを選択してください。",
-      "nextLaunch": "{{value0}} → {{value1}}。次に起動する Claude ターミナルはこのアカウントを使用します。実行中の Claude ターミナルはそれぞれのアカウントを維持します。",
-      "profileSwitching": "切り替えは、任意のタブで次に起動する Claude に適用されます。実行中のセッションはそれぞれのアカウントを維持します。",
-      "systemDefault": "システムのデフォルト",
-      "unnamedAccount": "Claude アカウント",
-      "systemDefaultNamed": "システムのデフォルト: {{value0}}",
-      "systemDefaultIsSaved": "システムのデフォルトは {{value0}} としてサインインしており、これは保存済みのアカウントでもあります。以前のバージョンの Orca がそのログインをここにコピーした可能性があります。自分のログインでない場合は、システムのデフォルトを選択して claude /login を実行してください。",
-      "systemDefaultIsSavedDismiss": "閉じる",
-      "signInRequired": "このアカウントを使用するにはもう一度サインインしてください",
-      "signInAgain": "もう一度サインイン",
       "usageSignInLabel": "もう一度サインイン",
       "usageSignInMessage": "このアカウントは再度サインインが必要です。",
-      "signIn": "サインイン",
-      "moreSignInOptions": "その他のサインインオプション",
-      "copySignInLink": "代わりにサインインリンクをコピー",
-      "signInLinkCopied": "サインインリンクをコピーしました。別のアカウントでサインインするには、プライベートウィンドウで開いてください。",
-      "signInLinkCopyFailed": "リンクをコピーできませんでした。",
-      "switchSessions": {
-        "busy": "作業中",
-        "idle": "アイドル",
-        "keyword": {
-          "restart": "再起動",
-          "running": "実行中"
-        },
-        "settingAsk": "待機中のセッションを再起動",
-        "title": "{{account}} に切り替えました",
-        "dontAskAgainHint": "これは、「設定」→「AI プロバイダーアカウント」でオフにできます。",
-        "dontAskAgain": "今後は確認しない（自動で再起動する）",
-        "listLabel": "再起動する Claude セッション",
-        "restartOne": "セッションを再起動",
-        "keep": "そのままにする",
-        "session": "Claude セッション",
-        "settingDescription": "待機中のセッションは新しいアカウントで自動的に再開します。実行中のセッションは維持され、再起動オプションが表示されます。",
-        "settingTitle": "ターミナルで Claude を実行中にアカウントを切り替える場合",
-        "restartingOne": "{{account}} で Claude セッションを 1 件再起動中",
-        "restartingOther": "{{account}} で Claude セッションを {{count}} 件再起動中",
-        "settingRestart": "常に再起動する",
-        "settingKeep": "再起動しない",
-        "groupOnAccount": "{{account}} で実行中",
-        "groupElsewhere": "{{account}} 以外",
-        "groupCantMove": "移動できません",
-        "selectGroup": "{{group}} のセッションをすべて選択",
-        "reasonWsl": "WSL ターミナル",
-        "reasonOwnFolder": "独自の Claude フォルダーを使用",
-        "reasonUnknownAccount": "アカウント不明",
-        "reasonNoSession": "再開できません",
-        "notMovedOne": "他の 1 件のセッションは移動されませんでした。",
-        "notMovedOther": "他の {{count}} 件のセッションは移動されませんでした。",
-        "review": "確認",
-        "uncheckedOne": "1 つのターミナルで Claude を確認できませんでした。そこで Claude が実行中の場合、再起動するまで {{previous}} のままになります。",
-        "uncheckedOther": "{{count}} 個のターミナルで Claude を確認できませんでした。そこで実行中の Claude は、再起動するまで {{previous}} のままになります。",
-        "restartCount_other": "{{count}} 件のセッションを再起動",
-        "reviewBody_other": "{{count}} 件の Claude セッションは {{next}} に移動されませんでした。",
-        "body_other": "{{count}} 件の Claude セッションがまだ {{previous}} で実行中です。再起動すると、各会話が {{next}} で続行されます。処理中のセッションは現在の作業を中断してすぐに再起動します。",
-        "reasonSharedSession": "別のペインでも開いています",
-        "sharedOne": "別のペインで同じ会話が開いているため、1 件の Claude セッションは {{previous}} のままです。再起動すると別のペインの会話が再び開く可能性があります。",
-        "sharedOther": "別のペインで同じ会話が開いているため、{{count}} 件の Claude セッションは {{previous}} のままです。再起動すると別のペインの会話が再び開く可能性があります。",
-        "strandedOne": "1 件の Claude セッションがまだ {{previous}} で実行中の可能性があります。切り替えるには手動で再起動してください。",
-        "strandedOther": "{{count}} 件の Claude セッションがまだ {{previous}} で実行中の可能性があります。切り替えるには手動で再起動してください。",
-        "hostAskOne": "1 件の Claude セッションがまだ {{previous}} で実行中です。",
-        "hostAskOther": "{{count}} 件の Claude セッションがまだ {{previous}} で実行中です。",
-        "hostAskDescription": "再起動すると進行中の作業は停止します。",
-        "hostAskRestart": "再起動",
-        "heldBusyAndFresh": "{{count}} 件のセッションは実行を継続しました（作業中 {{busy}} 件、新規チャット開始 {{fresh}} 件）。",
-        "heldBusyOne": "1 件のセッションは作業中のため継続しました。",
-        "heldBusyOther": "{{count}} 件のセッションは作業中のため継続しました。",
-        "heldFreshOne": "1 件のセッションは再開できる会話がないため継続しました。",
-        "heldFreshOther": "{{count}} 件のセッションは再開できる会話がないため継続しました。",
-        "restartNowOne": "今すぐ再起動",
-        "restartNowOther": "{{count}} 件を再起動"
-      },
-      "oauthUsage": {
-        "title": "Claude の使用量の定期取得",
-        "description": "Claude Code のログイン情報を使って、使用量、クレジット、非アクティブなアカウントを確認します。オフにすると、実行中のターミナルセッションからの使用量データのみを表示します。",
-        "about": "Claude の使用量の定期取得について"
-      },
-      "organizationSuffix": "組織 ···{{suffix}}",
-      "personalOrganization": "個人"
+      "signIn": "サインイン"
     },
     "codex": {
-      "usageSignInLabel": "サインアウト済み",
-      "usageSignInMessage": "使用量を表示するにはサインインしてください。",
-      "usageSignInSettingsMessage": "サインインするには、設定 → アカウントを開いてください。"
-    },
-    "hostSignIn": {
-      "copied": "コピーしました",
-      "continue": "続行",
-      "copyLink": "リンクをコピー",
-      "open": "オープン",
-      "copyCode": "コードをコピーする",
-      "cancel": "キャンセル",
-      "copyFailed": "コピーできませんでした",
-      "pasteCodeHelp": "サインインすると、ページにコードが表示されます。ここに貼り付けてください。",
-      "enterCode": "そのページに次のコードを入力してください：",
-      "verifying": "{{host}} でサインインを完了しています…",
-      "cancelFailed": "キャンセルするためのサーバーにまだ接続できませんでした。",
-      "starting": "{{host}} にサインインを開始しています…",
-      "waiting": "このデバイスでこのページを開いてサインインしてください。アカウントは {{host}} に保存されます。",
-      "errors": {
-        "ownerSilent": "このサインインを開始したデバイスが応答しなくなりました。",
-        "superseded": "このホスト上でアカウントが変更されたため、サインインが中止されました。やり直してください。",
-        "noPrompt": "サーバーのログインコマンドが1分以内にサインインリンクを表示しませんでした。サーバーのOrcaを更新してから、もう一度お試しください。",
-        "failed": "サインインに失敗しました。もう一度お試しください。"
-      }
-    },
-    "remoteScopeAccountsAddHere": "{{value0}} によって管理されているアカウントを表示しています。新規アカウントはそこにサインインします。このデバイスのブラウザで完了します。",
-    "selection": {
-      "claudeRemoteWslDefaultUnavailable": "このホストの WSL レーンをシステムデフォルトに戻す操作は、まだここからは行えません。",
-      "claudeWslLanesNotReset": "WSL の Claude アカウントは、まだここからリセットできません。",
-      "codexSystemDefaultIncludingWsl": "現在の {{value0}} の Codex ログインを使用します（WSL を含む）。",
-      "systemDefaultIncludingWsl": "{{value0}} · WSL を含む"
-    },
-    "rename": {
-      "action": "名前を変更",
-      "title": "アカウント名を変更",
-      "description": "Orca での表示名だけが変わります。空欄にすると {{email}} が表示されます。",
-      "label": "表示名",
-      "reset": "デフォルトにリセット",
-      "cancel": "キャンセル",
-      "save": "保存",
-      "unsupportedHost": "この設定を変更するには、{{host}} の Orca を更新してください。"
+      "usageSignInLabel": "サインアウト済み"
     }
   },
   "osDocumentOpen": {
@@ -27287,9 +26399,6 @@
       },
       "tile10": {
         "title": "キーボード中心の操作"
-      },
-      "tile11": {
-        "title": "使用量とレート制限を把握"
       },
       "tile12": {
         "title": "PDF、画像、CSV、Markdown"

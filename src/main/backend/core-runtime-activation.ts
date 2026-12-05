@@ -168,9 +168,6 @@ export async function activateBackendRuntime(
     await import('../orcad/account-launch/orcad-account-services')
   const accountLaunch = createOrcadAccountServices({
     store: profileStore,
-    setClaudeStatusLineListener: (listener) =>
-      agentHookServer.setClaudeStatusLineListener(listener),
-    registerCleanup,
     clientCodexHomes: codexAccountHomes
   })
   const { loadAgentSessionClaimSigner } =

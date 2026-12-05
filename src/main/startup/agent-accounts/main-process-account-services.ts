@@ -1,14 +1,9 @@
-import { installProviderAccountCatalogWarmup } from '../../providers/accounts/provider-account-catalog-warmup'
+import { getClaudeAgentViewService } from '../../claude/agent-view/agent-view-service'
+import { ClaudeRuntimeAuthService } from '../../claude-accounts/runtime-auth-service'
+import { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
 import { createDesktopCodexSessionMigration } from '../../codex/history/backfill/desktop-codex-session-migration'
 import { KeybindingService } from '../../keybindings/keybinding-service'
 import { getUnavailableKeybindingActionIds } from '../../keybindings/keybinding-feature-gates'
-import { createProviderAccountServices } from '../../providers/accounts/provider-account-services'
-import {
-  hasOpenCodeGoApiKey,
-  readOpenCodeGoApiKey,
-  saveOpenCodeGoApiKey
-} from '../../opencode/accounts/opencode-go-api-key-store'
-import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
 import { setAgentBrowserUseEnabledResolver } from '../../browser/browser-team-policy'
 import { setGiteaApiBaseUrlResolver } from '../../gitea/auth-config'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
@@ -27,10 +22,10 @@ export type DesktopAccountServiceDeps = {
   openExternal: (url: string) => Promise<void>
 }
 
-export async function initializeMainProcessAccountServices(
+export function initializeMainProcessAccountServices(
   core: DesktopCore,
   { store, homePath, isQuitting, openExternal }: DesktopAccountServiceDeps
-): Promise<void> {
+): void {
   if (!core.claudeUsage || !core.codexUsage) {
     throw new Error('Usage stores must be initialized before account services')
   }
@@ -39,12 +34,12 @@ export async function initializeMainProcessAccountServices(
     () => core.codexRuntimeHome,
     isQuitting
   )
-  const services = createProviderAccountServices(store, {
-    codexAccountLifecycle: { onHostSystemDefaultSelected: core.codexSessionMigration.requestRun },
-    setClaudeStatusLineListener: (listener) => agentHookServer.setClaudeStatusLineListener(listener)
-  })
-  core.rateLimits = services.rateLimits
-  core.codexRuntimeHome = services.codexRuntimeHome
+  const agentView = getClaudeAgentViewService()
+  void agentView.reconcile(store.getSettings())
+  store.onSettingsChanged((_updates, settings) => void agentView.reconcile(settings))
+  const codexRuntimeHome = new CodexRuntimeHomeService(store)
+  core.codexRuntimeHome = codexRuntimeHome
+  core.claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   // Saving the field rewrites it even unchanged; only a new host folder or sharing switch counts.
   const importSetting = (): string =>
     `${store.getSettings().codexSessionSourceHome?.host ?? ''}\0${store.getSettings().codexShareHistoryAcrossAccounts}`
@@ -53,12 +48,9 @@ export async function initializeMainProcessAccountServices(
     const next = importSetting()
     if (next !== lastImportSetting) {
       lastImportSetting = next
-      services.codexRuntimeHome.importCodexHistoryInBackground({ settingChanged: true })
+      codexRuntimeHome.importCodexHistoryInBackground({ settingChanged: true })
     }
   })
-  core.codexAccounts = services.codexAccounts
-  core.claudeRuntimeAuth = services.claudeRuntimeAuth
-  core.claudeAccounts = services.claudeAccounts
   core.orcaAccount = createDesktopOrcaAccountService(openExternal)
   const orcaAccount = core.orcaAccount
   // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
@@ -73,12 +65,6 @@ export async function initializeMainProcessAccountServices(
   setBotToolSignInBrowser(openExternal)
   // Defer shared-home migration; compatibility launches re-arm non-destructive scans for new rollouts (#4444, #8612, #12480).
   core.codexSessionMigration.scheduleInitialRun()
-  installProviderAccountCatalogWarmup(store)
-  await store.migrateLegacyOpenCodeGoApiKey({
-    has: hasOpenCodeGoApiKey,
-    read: readOpenCodeGoApiKey,
-    save: saveOpenCodeGoApiKey
-  })
   core.keybindings = new KeybindingService({
     homePath,
     getLegacyOverrides: () => store.getSettings().keybindings,

@@ -1,5 +1,4 @@
 import { RuntimeAgentStatusSources } from './runtime-agent-status-sources'
-import type { ClaudeAccountSelectedHandler } from '../../../shared/agent-accounts/managed-account-types'
 
 import type * as Calls from './runtime-host-service-calls'
 import type { RuntimeConstructionBindings as HostBindings } from './runtime-construction-dependencies'
@@ -245,13 +244,7 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
 
   protected ptyControllerInventoryGenerationByProvider = new Map<string, number>()
 
-  protected readonly accounts = new RuntimeAccountController((change) =>
-    this.onClaudeAccountSelected(change)
-  )
-
-  protected abstract onClaudeAccountSelected(
-    ...change: Parameters<ClaudeAccountSelectedHandler>
-  ): ReturnType<ClaudeAccountSelectedHandler>
+  protected readonly accounts = new RuntimeAccountController()
 
   protected readonly mobileSpeechOwners = createLazyMobileSpeechOwners(() => this.store)
 

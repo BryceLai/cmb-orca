@@ -1,15 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { writeSecureFile } from '../../shared/secure-storage/secure-file'
 import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../shared/agent-accounts/managed-account-types'
-import { captureDataAccountCredentials } from './credential-capture'
-import { ManagedDataAccountProfileRemoval } from './profile-removal'
 import {
   captureManagedDataAccountOriginalEnvironment,
   restoreManagedDataAccountEnvironment
@@ -35,34 +32,9 @@ const stateSchema = z.object({
 })
 
 export class ManagedDataAccountService {
-  private pending: Promise<unknown> = Promise.resolve()
-  private readonly listeners = new Set<() => void>()
   private readonly inlineAuthBaselines = new Map<string, InlineAuthBaseline>()
-  private readonly profileRemoval: ManagedDataAccountProfileRemoval
 
-  constructor(
-    private readonly root: string,
-    removeDirectory?: (directory: string) => void | Promise<void>
-  ) {
-    this.profileRemoval = new ManagedDataAccountProfileRemoval(
-      root,
-      (path) => this.assertOwned(path),
-      (contents) => stateSchema.parse(JSON.parse(contents)),
-      removeDirectory
-    )
-    if (existsSync(root)) {
-      for (const provider of ['opencode', 'devin'] as const) {
-        void this.mutate(async () => {
-          const registered = new Set(this.list(provider).accounts.map((account) => account.id))
-          await this.profileRemoval.retry(provider, registered)
-        }).catch(() => {
-          console.warn(
-            '[managed-data-accounts] Could not read accounts for private directory cleanup.'
-          )
-        })
-      }
-    }
-  }
+  constructor(private readonly root: string) {}
 
   list(provider: ManagedDataAccountProvider): ManagedDataAccountsState {
     const path = join(this.root, provider, 'accounts.json')
@@ -70,81 +42,6 @@ export class ManagedDataAccountService {
       return { accounts: [], activeAccountId: null }
     }
     return this.readState(path)
-  }
-
-  add(
-    provider: ManagedDataAccountProvider,
-    sourceDataHome: string,
-    label: string
-  ): Promise<ManagedDataAccountsState> {
-    return this.mutate(async () => {
-      const state = this.list(provider)
-      if (state.accounts.length >= 64) {
-        throw new Error('Managed account limit reached.')
-      }
-      const id = randomUUID()
-      const directory = join(this.root, provider, id)
-      mkdirSync(directory, { recursive: true, mode: 0o700 })
-      this.assertOwned(directory)
-      try {
-        const integrations = await captureDataAccountCredentials(
-          provider,
-          sourceDataHome,
-          join(directory, 'data')
-        )
-        return this.persist(provider, {
-          accounts: [...state.accounts, { id, label, integrations, createdAt: Date.now() }],
-          activeAccountId: id
-        })
-      } catch (error) {
-        let registered = true
-        try {
-          registered = this.readState(join(this.root, provider, 'accounts.json')).accounts.some(
-            (account) => account.id.toLowerCase() === id.toLowerCase()
-          )
-        } catch (metadataError) {
-          if (
-            metadataError instanceof Error &&
-            'code' in metadataError &&
-            metadataError.code === 'ENOENT'
-          ) {
-            registered = false
-          }
-          // Unreadable registry metadata cannot prove the profile is unregistered.
-        }
-        if (!registered) {
-          rmSync(directory, { recursive: true, force: true })
-        }
-        throw error
-      }
-    })
-  }
-
-  select(
-    provider: ManagedDataAccountProvider,
-    accountId: string | null
-  ): Promise<ManagedDataAccountsState> {
-    return this.mutate(async () => {
-      const state = this.list(provider)
-      const activeAccountId =
-        accountId === null ? null : this.requireAccount(provider, accountId).id
-      return this.persist(provider, { ...state, activeAccountId })
-    })
-  }
-
-  remove(
-    provider: ManagedDataAccountProvider,
-    accountId: string
-  ): Promise<ManagedDataAccountsState> {
-    return this.mutate(() =>
-      this.profileRemoval.remove(
-        provider,
-        accountId,
-        this.list(provider),
-        (next) => this.writeState(provider, next),
-        () => this.notifyChanged()
-      )
-    )
   }
 
   launchEnvironment(provider: ManagedDataAccountProvider): Record<string, string> {
@@ -232,11 +129,6 @@ export class ManagedDataAccountService {
     }
   }
 
-  onChanged(listener: () => void): () => void {
-    this.listeners.add(listener)
-    return () => this.listeners.delete(listener)
-  }
-
   private requireAccount(
     provider: ManagedDataAccountProvider,
     id: string,
@@ -251,43 +143,9 @@ export class ManagedDataAccountService {
     return { id: account.id, directory }
   }
 
-  private persist(
-    provider: ManagedDataAccountProvider,
-    state: ManagedDataAccountsState
-  ): ManagedDataAccountsState {
-    const checked = this.writeState(provider, state)
-    this.notifyChanged()
-    return checked
-  }
-
   private readState(path: string): ManagedDataAccountsState {
     this.assertOwned(path)
     return stateSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
-  }
-
-  private writeState(
-    provider: ManagedDataAccountProvider,
-    state: ManagedDataAccountsState
-  ): ManagedDataAccountsState {
-    const checked = stateSchema.parse(state)
-    const path = join(this.root, provider, 'accounts.json')
-    if (existsSync(path)) {
-      this.assertOwned(path)
-    }
-    if (!writeSecureFile(path, JSON.stringify(checked), { durable: true })) {
-      throw new Error('Could not restrict account metadata permissions.')
-    }
-    return checked
-  }
-
-  private notifyChanged(): void {
-    for (const listener of this.listeners) {
-      try {
-        listener()
-      } catch {
-        console.warn('[managed-data-accounts] Account change listener failed.')
-      }
-    }
   }
 
   private assertOwned(path: string): void {
@@ -298,12 +156,6 @@ export class ManagedDataAccountService {
     ) {
       throw new Error('Managed account path is outside Orca account storage.')
     }
-  }
-
-  private mutate<T>(operation: () => Promise<T>): Promise<T> {
-    const next = this.pending.then(operation)
-    this.pending = next.catch(() => {})
-    return next
   }
 }
 

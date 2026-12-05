@@ -22,7 +22,6 @@ import type {
   OpenCodeUsageSlice
 } from './slices/usage/usage-provider-slice-contract'
 import type { BrowserSlice } from './slices/browser/browser-slice-contract'
-import type { RateLimitSlice } from './slices/usage/rate-limits'
 import type { SshSlice } from './slices/ssh/create-ssh-slice'
 import type { RuntimeEnvironmentSshSlice } from './slices/ssh/runtime-environment-ssh'
 import type { WslHostsSlice } from './slices/wsl/wsl-hosts'
@@ -76,7 +75,6 @@ export type AppState = RepoSlice &
   OpenCodeUsageSlice &
   MuseUsageSlice &
   BrowserSlice &
-  RateLimitSlice &
   SshSlice &
   RuntimeEnvironmentSshSlice &
   WslHostsSlice &

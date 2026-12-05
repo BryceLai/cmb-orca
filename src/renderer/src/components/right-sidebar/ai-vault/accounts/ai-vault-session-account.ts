@@ -1,6 +1,9 @@
+import type {
+  ClaudeRateLimitAccountsState,
+  CodexRateLimitAccountsState
+} from '../../../../../../shared/agent-accounts/managed-account-types'
 import { useMemo, useSyncExternalStore } from 'react'
 import type { ManagedDataAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
-import type { ProviderAccountsSnapshot } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
 import {
   sessionAccountBinding,
   type SessionAccountSource,
@@ -14,7 +17,12 @@ import {
 } from './ai-vault-native-account-index'
 import type { SessionAccountSettings } from './ai-vault-saved-account-index'
 
-type SessionAccounts = Partial<ProviderAccountsSnapshot> & { opencode?: ManagedDataAccountsState }
+export type SessionAccounts = {
+  claude?: ClaudeRateLimitAccountsState
+  codex?: CodexRateLimitAccountsState
+  opencode?: ManagedDataAccountsState
+  failedProviders?: ('claude' | 'codex')[]
+}
 
 export function resolveAiVaultSessionAccount(
   session: SessionAccountSource,

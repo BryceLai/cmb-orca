@@ -1,20 +1,11 @@
-import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
-import { getMiniMaxStatusBarToggleSearchEntry } from './appearance-status-bar-minimax-toggle-search'
-import { getAntigravityStatusBarToggleSearchEntry } from './appearance-status-bar-antigravity-toggle-search'
-import { getGrokStatusBarToggleSearchEntry } from './appearance-status-bar-grok-toggle-search'
-import { getCursorStatusBarToggleSearchEntry } from './appearance-status-bar-cursor-toggle-search'
-import { getCopilotStatusBarToggleSearchEntry } from './appearance-status-bar-copilot-toggle-search'
-import { getZcodeStatusBarToggleSearchEntry } from './appearance-status-bar-zcode-toggle-search'
-import { getMuseStatusBarToggleSearchEntry } from './appearance-status-bar-muse-toggle-search'
-import { getDeepSeekStatusBarToggleSearchEntry } from './appearance-status-bar-deepseek-toggle-search'
 import { getGitBlameStatusBarToggleSearchEntry } from './appearance-status-bar-git-blame-toggle-search'
 
-const getAllStatusBarToggles = createLocalizedCatalog(
+export const getStatusBarToggles = createLocalizedCatalog(
   (): readonly {
     id: StatusBarItem
     title: string
@@ -22,135 +13,6 @@ const getAllStatusBarToggles = createLocalizedCatalog(
     keywords: string[]
     toggleDescription: string
   }[] => [
-    {
-      id: 'claude',
-      title: translate('auto.components.settings.appearance.search.931c53cd16', 'Claude usage'),
-      description: translate(
-        'auto.components.settings.appearance.search.de50c6f516',
-        'Show Claude token and cost usage in the status bar.'
-      ),
-      keywords: [
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.896eb53fd4',
-          'status bar'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.c9fe3a7876',
-          'claude'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.00a028f25f', 'usage'),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.afbb6a3767',
-          'tokens'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.edbf0f63a0', 'cost'),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.dea0a9a665',
-          'anthropic'
-        )
-      ],
-      toggleDescription: translate(
-        'settings.appearance.statusBar.claudeToggleDescription',
-        'Show Claude token and cost usage for the active workspace.'
-      )
-    },
-    {
-      id: 'codex',
-      title: translate('auto.components.settings.appearance.search.40c10c4deb', 'Codex usage'),
-      description: translate(
-        'auto.components.settings.appearance.search.e9e4412545',
-        'Show Codex token and cost usage in the status bar.'
-      ),
-      keywords: [
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.896eb53fd4',
-          'status bar'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.8dfd676c28', 'codex'),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.00a028f25f', 'usage'),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.afbb6a3767',
-          'tokens'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.edbf0f63a0', 'cost'),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.97957e374e', 'openai')
-      ],
-      toggleDescription: translate(
-        'settings.appearance.statusBar.codexToggleDescription',
-        'Show Codex token and cost usage for the active workspace.'
-      )
-    },
-    {
-      id: 'opencode-go',
-      title: translate(
-        'auto.components.settings.appearance.search.20e7d30150',
-        'OpenCode Go usage'
-      ),
-      description: translate(
-        'auto.components.settings.appearance.search.7f72de7cbe',
-        'Show OpenCode Go token and cost usage in the status bar.'
-      ),
-      keywords: [
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.896eb53fd4',
-          'status bar'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.a9d56852eb',
-          'opencode'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.d77537b580',
-          'opencode-go'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.00a028f25f', 'usage'),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.afbb6a3767',
-          'tokens'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.edbf0f63a0', 'cost')
-      ],
-      toggleDescription: translate(
-        'settings.appearance.statusBar.opencodeGoToggleDescription',
-        'Show OpenCode Go token and cost usage for the active workspace.'
-      )
-    },
-    {
-      id: 'kimi',
-      title: translate('auto.components.settings.appearance.search.c29089716e', 'Kimi usage'),
-      description: translate(
-        'auto.components.settings.appearance.search.c927a155d5',
-        'Show Kimi subscription usage in the status bar.'
-      ),
-      keywords: [
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.896eb53fd4',
-          'status bar'
-        ),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.40e5c3c285', 'kimi'),
-        ...translateSearchKeyword('auto.components.settings.appearance.search.00a028f25f', 'usage'),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.de586def95',
-          'subscription'
-        ),
-        ...translateSearchKeyword(
-          'auto.components.settings.appearance.search.35565867cb',
-          'moonshot'
-        )
-      ],
-      toggleDescription: translate(
-        'settings.appearance.statusBar.kimiToggleDescription',
-        'Show Kimi subscription usage for the active workspace.'
-      )
-    },
-    getMiniMaxStatusBarToggleSearchEntry(),
-    getAntigravityStatusBarToggleSearchEntry(),
-    getGrokStatusBarToggleSearchEntry(),
-    getCursorStatusBarToggleSearchEntry(),
-    getCopilotStatusBarToggleSearchEntry(),
-    getZcodeStatusBarToggleSearchEntry(),
-    getMuseStatusBarToggleSearchEntry(),
-    getDeepSeekStatusBarToggleSearchEntry(),
     ...(MANAGED_HOSTS_AVAILABLE
       ? [
           {
@@ -263,12 +125,3 @@ const getAllStatusBarToggles = createLocalizedCatalog(
     getGitBlameStatusBarToggleSearchEntry()
   ]
 )
-
-export const getStatusBarToggles = createLocalizedCatalog(() => {
-  const toggles = getAllStatusBarToggles()
-  return EXTERNAL_AI_ACCOUNTS_ENABLED
-    ? toggles
-    : toggles.filter(
-        ({ id }) => id === 'ssh' || id === 'ports' || id === 'resource-usage' || id === 'git-blame'
-      )
-})

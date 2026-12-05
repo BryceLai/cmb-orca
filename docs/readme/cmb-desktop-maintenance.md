@@ -6,13 +6,13 @@
 
 桌面保留本地项目、终端、Agent、MCP，以及它们调用的本机 CLI。Git 仍可通过系统 Git 使用公司的 SSH 仓库地址。工作区、项目、Bot、自动化和技能安装使用本机。Windows 上可以继续在本机项目中使用 WSL 终端和项目运行环境。Orca 托管的 WSL 主机与临时 VM 配方已退出桌面版，桌面不会重连旧主机。已有主机与工作区记录仍保存在用户数据中，使用这些项目时需在旧版本迁回本机，或重新添加本机可访问的项目目录。
 
-## Orca Cloud 与外部 AI 账号开关
+## Orca Cloud 与 AI 厂商账户
 
 首版构建默认关闭 Orca 账号及云分享，保留本机 Skills、Bot、Agent 及工作区。要验证后续自建服务，在构建或者启动开发实例前设置 `ORCA_CMB_CLOUD_ENABLED=1`，并重新构建 Electron。对接时还需配置内网认证地址和客户端 ID、实现 Orca 会话接口，并为自建域名更新分享服务地址及允许列表。首版部署请勿下发要求 Orca 云登录的 `requireSignIn` 或 `allowedOrgIds` 策略。
 
-首版也关闭外部 AI 厂商账号管理、登录和订阅额度轮询。本地 Agent 仍可使用自身的内网配置。开发时可在构建或启动 Electron 前设置 `ORCA_CMB_PROVIDER_ACCOUNTS_ENABLED=1`，恢复厂商账号功能。
+内网桌面版已移除内置 AI 厂商的账号管理、登录和订阅额度轮询。本地 Agent 仍可使用自身的内网配置，未来接入内网厂商时可复用 `QuotaSnapshot` 数据契约。
 
-后续接入内网厂商额度查询时，在 Electron 主进程里对接厂商的只读接口，将结果转换成 [QuotaSnapshot](../../src/shared/agent-usage/rate-limits/rate-limit-types.ts)。它支持额度窗口、重置时间、按模型分组的额度、余额和查询状态。内网适配可以独立提供给界面，外部厂商账号开关保持关闭。现有 `rateLimits:*` IPC 继续兼容内置厂商的账号和额度结构。
+后续接入内网厂商额度查询时，在 Electron 主进程里对接厂商的只读接口，将结果转换成 [QuotaSnapshot](../../src/shared/agent-usage/rate-limits/rate-limit-types.ts)。它支持额度窗口、重置时间、按模型分组的额度、余额和查询状态。接入时由内网适配提供读取入口。旧厂商的 `rateLimits:*` IPC、账号管理 RPC 和 `orca account` 命令已移除。旧用户数据仍可用于本地 Agent 启动和历史会话读取。
 
 ## 分支与配置
 

@@ -1,15 +1,4 @@
-import type {
-  AntigravityAccountsApi,
-  ClaudeAccountsApi,
-  CodexAccountsApi,
-  CodexConfigSyncApi,
-  CopilotAccountsApi,
-  CursorAccountsApi,
-  DeepSeekCredentialsApi,
-  GrokAccountsApi,
-  MinimaxCredentialsApi,
-  ZcodePlanCredentialsApi
-} from './api/agent-accounts/agent-account-api'
+import type { CodexConfigSyncApi } from './api/agent-accounts/agent-account-api'
 import type { HooksApi } from './api/agent-hooks/agent-hook-api'
 import type { SkillsApi } from './api/skills/agent-skill-api'
 import type { AgentAwakeApi, AgentStatusApi } from './api/agent-status/agent-status-api'
@@ -17,8 +6,7 @@ import type {
   ClaudeUsageApi,
   CodexUsageApi,
   MuseUsageApi,
-  OpenCodeUsageApi,
-  RateLimitsApi
+  OpenCodeUsageApi
 } from './api/agent-usage/agent-usage-api'
 import type { AiVaultApi } from './api/ai-vault/ai-vault-api'
 import type { AppApi, E2EApi, PlatformApi } from './api/app-api'
@@ -136,10 +124,6 @@ export type PreloadApi = {
   agentAwake: AgentAwakeApi
   localhostWorktreeLabels: LocalhostWorktreeLabelsApi
   keybindings: KeybindingsApi
-  codexAccounts: CodexAccountsApi
-  claudeAccounts: ClaudeAccountsApi
-  /** Absent from the web client, whose host's own window moves the host's terminals. */
-  antigravityAccounts?: AntigravityAccountsApi
   cli: CliApi
   orcaUninstall: OrcaUninstallApi
   codexConfigSync: CodexConfigSyncApi
@@ -182,18 +166,6 @@ export type PreloadApi = {
   ui: Merged<UiCommandEventApi & UiWindowApi & BotLinkEventApi & StartupDraftUiApi>
   runtime: RuntimeApi['runtime']
   runtimeEnvironments: RuntimeApi['runtimeEnvironments']
-  rateLimits: RateLimitsApi
-  opencodeGoCredentials: {
-    getStatus: () => Promise<{ apiKeyConfigured: boolean }>
-    saveApiKey: (key: string) => Promise<{ apiKeyConfigured: boolean }>
-    clearApiKey: () => Promise<{ apiKeyConfigured: boolean }>
-  }
-  minimaxCredentials: MinimaxCredentialsApi
-  zcodePlanCredentials: ZcodePlanCredentialsApi
-  deepseekCredentials: DeepSeekCredentialsApi
-  grokAccounts: GrokAccountsApi
-  cursorAccounts: CursorAccountsApi
-  copilotAccounts: CopilotAccountsApi
   ssh: SshApi
   /** Desktop only: an unmanaged ssh login to a host whose move is blocked. */
   plainSsh?: PlainSshTerminalApi

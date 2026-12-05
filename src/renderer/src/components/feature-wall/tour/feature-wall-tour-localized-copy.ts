@@ -140,7 +140,6 @@ const getTileTitleById = createLocalizedCatalog((): Record<FeatureWallMediaTileI
   'tile-08': translate('featureWall.tiles.tile08.title', 'Inline review, back to the agent'),
   'tile-09': translate('featureWall.tiles.tile09.title', 'Orca CLI'),
   'tile-10': translate('featureWall.tiles.tile10.title', 'Keyboard-native'),
-  'tile-11': translate('featureWall.tiles.tile11.title', 'Usage & rate-limit aware'),
   'tile-12': translate('featureWall.tiles.tile12.title', 'PDFs, images, CSV, Markdown')
 }))
 

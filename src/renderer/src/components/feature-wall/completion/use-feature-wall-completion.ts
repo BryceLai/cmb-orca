@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import type { FeatureWallWorkflowId } from '../../../../../shared/feature-education/explore/feature-wall-workflows'
 import type { AgentsStepId } from '../../../../../shared/feature-education/explore/agents-orchestration-steps'
 import type { WorkbenchStepId } from '../../../../../shared/feature-education/explore/workbench-steps'
@@ -17,10 +17,8 @@ import {
   FEATURE_WALL_WORKBENCH_STEP_IDS,
   getFeatureWallCompletionProgress
 } from './feature-wall-completion-progress'
-import { hasFeatureWallUsageTracking } from './feature-wall-usage-tracking'
 import { usePersistedFeatureWallCompletion } from './use-persisted-feature-wall-completion'
 import { useFeatureWallSessionDepth } from './use-feature-wall-session-depth'
-import { useMountedRef } from '@/hooks/useMountedRef'
 
 export type FeatureWallCompletionState = {
   workflowDone: Record<FeatureWallWorkflowId, boolean>
@@ -31,7 +29,6 @@ export type FeatureWallCompletionState = {
   markAgentStepVisited: (id: AgentsStepId) => void
   markWorkbenchStepVisited: (id: WorkbenchStepId) => void
   markReviewStepVisited: (id: ReviewStepId) => void
-  refreshUsageAccountState: () => Promise<void>
   getTourDepthSummary: () => FeatureWallTourDepthSummary
 }
 
@@ -45,10 +42,7 @@ export function useFeatureWallCompletion(
 ): FeatureWallCompletionState {
   const { onTourDepthSummaryChange } = options
   const settings = useAppStore((s) => s.settings)
-  const mountedRef = useMountedRef()
   const preflightStatus = useAppStore((s) => s.preflightStatus)
-  const rateLimits = useAppStore((s) => s.rateLimits)
-  const fetchRateLimits = useAppStore((s) => s.fetchRateLimits)
   const githubConfigured =
     preflightStatus?.gh.installed === true && preflightStatus.gh.authenticated === true
   const commitMessageAi = settings?.commitMessageAi
@@ -69,7 +63,7 @@ export function useFeatureWallCompletion(
           !isNamingOnlyTextAgent(resolvedCommitMessageAgent)
         : false)
 
-  const [hasUsageAccount, setHasUsageAccount] = useState(false)
+  const hasUsageAccount = false
   const persistedCompletion = usePersistedFeatureWallCompletion()
   const {
     visitedWorkflows,
@@ -90,26 +84,6 @@ export function useFeatureWallCompletion(
     markReviewStepCompleted
   } = persistedCompletion
 
-  const readUsageAccountState = useCallback(async (): Promise<boolean> => {
-    const [claude, codex] = await Promise.all([
-      window.api.claudeAccounts.list().catch(() => null),
-      window.api.codexAccounts.list().catch(() => null)
-    ])
-    return hasFeatureWallUsageTracking({
-      claudeManagedAccountCount: claude?.accounts.length ?? 0,
-      codexManagedAccountCount: codex?.accounts.length ?? 0,
-      claudeRateLimits: rateLimits.claude,
-      codexRateLimits: rateLimits.codex
-    })
-  }, [rateLimits.claude, rateLimits.codex])
-
-  const refreshUsageAccountState = useCallback(async (): Promise<void> => {
-    const nextHasUsageAccount = await readUsageAccountState()
-    if (mountedRef.current) {
-      setHasUsageAccount(nextHasUsageAccount)
-    }
-  }, [mountedRef, readUsageAccountState])
-
   const sessionDepth = useFeatureWallSessionDepth({
     isOpen,
     hasConnectedTaskSource,
@@ -121,34 +95,6 @@ export function useFeatureWallCompletion(
     aiCommitPrConfigured,
     onTourDepthSummaryChange
   })
-
-  // Refresh on open and after external sign-in returns focus.
-  useEffect(() => {
-    if (isOpen) {
-      void fetchRateLimits()
-    }
-  }, [fetchRateLimits, isOpen])
-
-  useEffect(() => {
-    if (!isOpen) {
-      return
-    }
-    let stale = false
-    const refresh = async (): Promise<void> => {
-      const nextHasUsageAccount = await readUsageAccountState()
-      if (stale) {
-        return
-      }
-      setHasUsageAccount(nextHasUsageAccount)
-    }
-    void refresh()
-    const onFocus = (): void => void refresh()
-    window.addEventListener('focus', onFocus)
-    return () => {
-      stale = true
-      window.removeEventListener('focus', onFocus)
-    }
-  }, [isOpen, readUsageAccountState])
 
   const currentProgress = useMemo(
     () =>
@@ -302,7 +248,6 @@ export function useFeatureWallCompletion(
     markAgentStepVisited: markAgentStepVisitedForSession,
     markWorkbenchStepVisited: markWorkbenchStepVisitedForSession,
     markReviewStepVisited: markReviewStepVisitedForSession,
-    refreshUsageAccountState,
     getTourDepthSummary
   }
 }

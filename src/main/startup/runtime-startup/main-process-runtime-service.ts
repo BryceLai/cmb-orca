@@ -194,11 +194,9 @@ export function configureRuntimeServices(
     isPackaged
   }: Pick<DesktopRuntimeServiceDeps, 'store' | 'userDataPath' | 'isPackaged'>
 ): void {
-  const claudeAccounts = core.claudeAccounts
-  const codexAccounts = core.codexAccounts
-  const rateLimits = core.rateLimits
-  if (!claudeAccounts || !codexAccounts || !rateLimits) {
-    throw new Error('Account services must be initialized before runtime wiring')
+  const claudeRuntimeAuth = core.claudeRuntimeAuth
+  if (!claudeRuntimeAuth) {
+    throw new Error('Claude runtime config must be initialized before runtime wiring')
   }
   configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
   runtime.setBotShareClient(
@@ -210,7 +208,7 @@ export function configureRuntimeServices(
       requireHttps: isPackaged
     }
   )
-  runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
+  runtime.setClaudeRuntimeConfig((target) => claudeRuntimeAuth.getRuntimeConfigDir(target))
   installWslOrcadAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({
     // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
@@ -219,7 +217,7 @@ export function configureRuntimeServices(
         await import('../agent-accounts/codex-launch-preparation')
       return prepareCodexRuntimeHomeForLaunch(target)
     },
-    prepareForClaudeLaunch: (target) => core.claudeRuntimeAuth!.prepareForClaudeLaunch(target),
+    prepareForClaudeLaunch: (target) => claudeRuntimeAuth.prepareForClaudeLaunch(target),
     resolveBaseEnvironment: async () => {
       const { resolveHostAgentBaseEnvironment } =
         await import('../../runtime/agent-session/environment/structured-agent-shell-environment')

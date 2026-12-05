@@ -32,7 +32,6 @@ import {
   createOpenCodeUsageSlice
 } from './slices/usage/usage-provider-slices'
 import { createBrowserSlice } from './slices/browser/create-browser-slice'
-import { createRateLimitSlice } from './slices/usage/rate-limits'
 import { createSshSlice } from './slices/ssh/create-ssh-slice'
 import { createRuntimeEnvironmentSshSlice } from './slices/ssh/runtime-environment-ssh'
 import { createWslHostsSlice } from './slices/wsl/wsl-hosts'
@@ -135,7 +134,6 @@ export const useAppStore = create<AppState>()(
               ...createOpenCodeUsageSlice(...a),
               ...createMuseUsageSlice(...a),
               ...createBrowserSlice(...a),
-              ...createRateLimitSlice(...a),
               ...createSshSlice(...a),
               ...createRuntimeEnvironmentSshSlice(...a),
               ...createWslHostsSlice(...a),

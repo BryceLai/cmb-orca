@@ -2,7 +2,6 @@ import type { JSX } from 'react'
 import { cn } from '@/lib/class-names'
 import type { AgentsStepId } from '../../../../../shared/feature-education/explore/agents-orchestration-steps'
 import { StatusesPage } from './StatusesPage'
-import { UsagePage } from './UsagePage'
 import { OrchestrationPage } from './OrchestrationPage'
 
 const PANEL_HEIGHT_PX = 392
@@ -35,9 +34,6 @@ export function AgentsOrchestrationVisual(props: {
     >
       <Page active={activeStepId === 'statuses'}>
         <StatusesPage active={activeStepId === 'statuses'} reducedMotion={reducedMotion} />
-      </Page>
-      <Page active={activeStepId === 'usage'}>
-        <UsagePage active={activeStepId === 'usage'} reducedMotion={reducedMotion} />
       </Page>
       <Page active={activeStepId === 'orchestration'}>
         <OrchestrationPage

@@ -15,7 +15,6 @@ import {
   type AntigravityCredentialBackend,
   type AntigravityLaunchRestore
 } from './native-account-service'
-import { antigravitySignInHoldsNativeLogin } from './antigravity-chat-sign-in'
 
 let service: AntigravityAccountService | null = null
 const wslServices = new Map<string, AntigravityAccountService>()
@@ -102,9 +101,7 @@ export async function getAntigravityAccountService(
     createAntigravityHostCredentialBackend(getAppEnvironment().getPath('home')),
     getAntigravityAccountVaultPath(),
     // Windows launches aren't gated (native-account-launch.ts), so nothing restores there.
-    process.platform === 'win32'
-      ? {}
-      : { launchRestore: { signInHoldsLogin: antigravitySignInHoldsNativeLogin } }
+    process.platform === 'win32' ? {} : { launchRestore: { signInHoldsLogin: () => false } }
   )
   return service
 }

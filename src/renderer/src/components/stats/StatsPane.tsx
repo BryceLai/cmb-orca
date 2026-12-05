@@ -1,11 +1,9 @@
-import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { useEffect, useState } from 'react'
 import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
 import { useAppStore } from '../../store'
 import { StatCard } from './StatCard'
 import { ClaudeUsagePane } from './ClaudeUsagePane'
 import { CodexUsagePane } from './CodexUsagePane'
-import { GrokUsagePane } from './GrokUsagePane'
 import { OpenCodeUsagePane } from './OpenCodeUsagePane'
 import { MuseUsagePane } from './MuseUsagePane'
 import { UsageOverviewPane } from './UsageOverviewPane'
@@ -68,7 +66,7 @@ function formatTrackingSince(
   })
 }
 
-type UsageTab = 'overview' | 'claude' | 'codex' | 'opencode' | 'muse' | 'grok'
+type UsageTab = 'overview' | 'claude' | 'codex' | 'opencode' | 'muse'
 
 const USAGE_ANALYTICS_OPTIONS = [
   {
@@ -99,12 +97,6 @@ const USAGE_ANALYTICS_OPTIONS = [
     id: 'muse',
     get label() {
       return translate('auto.lib.agent.catalog.muse_label', 'Muse')
-    }
-  },
-  {
-    id: 'grok',
-    get label() {
-      return translate('auto.components.stats.StatsPane.grokUsageTab', 'Grok')
     }
   }
 ] as const satisfies readonly { id: UsageTab; label: string }[]
@@ -150,11 +142,7 @@ function StatsPaneContent({
   const fetchStatsSummary = useAppStore((s) => s.fetchStatsSummary)
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
-  // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
-  const usageOptions =
-    hostName || !EXTERNAL_AI_ACCOUNTS_ENABLED
-      ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
-      : USAGE_ANALYTICS_OPTIONS
+  const usageOptions = USAGE_ANALYTICS_OPTIONS
   const activeUsageOption =
     usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
 
@@ -267,10 +255,8 @@ function StatsPaneContent({
             <CodexUsagePane />
           ) : activeUsageTab === 'opencode' ? (
             <OpenCodeUsagePane />
-          ) : activeUsageTab === 'muse' ? (
-            <MuseUsagePane />
           ) : (
-            <GrokUsagePane />
+            <MuseUsagePane />
           )}
         </div>
       </div>

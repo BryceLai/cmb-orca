@@ -1,4 +1,3 @@
-import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
 import { PanelsTopLeft } from 'lucide-react'
@@ -16,7 +15,6 @@ import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/w
 import { FloatingTerminalIconContextMenu } from '@/components/floating-terminal/trigger/FloatingTerminalIconContextMenu'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import { useStatusBarController } from './composition/use-status-bar-controller'
-import { StatusBarUsageArea } from './StatusBarUsageArea'
 import { scrollStripSidewaysOnWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
@@ -97,14 +95,8 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
-      {EXTERNAL_AI_ACCOUNTS_ENABLED ? (
-        <StatusBarUsageArea controller={controller} />
-      ) : (
-        <div className="min-w-0 flex-1" />
-      )}
+      <div className="min-w-0 flex-1" />
 
-      {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of
-          compressing; the row's padding keeps edge badges and focus rings inside the scroll box. */}
       <div
         ref={attachSidewaysWheel}
         className="-mx-1 flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"

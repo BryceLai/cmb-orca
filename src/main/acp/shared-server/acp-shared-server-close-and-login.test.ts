@@ -11,13 +11,13 @@ import {
   agyDirectSharedServerRevision,
   noteAgyDirectLoginChanged,
   observeAgyDirectLoginGrant,
-  resetAgyDirectLoginRevisionForTesting
+  resetAgyDirectLoginRevisionForTesting,
+  retireAgySharedServers
 } from '../../antigravity/agy-direct-login-revision'
 import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
 import type { StructuredAgentSessionAcquireInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { ProviderProcessExit } from '../../provider-process/managed-provider-process'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
-import { restartIdleAgyChats } from '../../runtime/rpc/methods/accounts/antigravity-chat-backend'
 import { ACP_PROTOCOL_VERSION } from '../generated/acp-protocol.generated'
 import { AcpLaunchGate, acpSpawnWindowKey } from '../launch/acp-launch-gate'
 import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
@@ -579,7 +579,7 @@ describe('STA-22446: direct agy login change reopens Antigravity chats on a fres
 
     expect(await adapter.closeSession('chat-2')).toBe(true)
     expect(spawned[2]!.process.rootVerdict).toBe('live')
-    restartIdleAgyChats({ runtime: 'host' })
+    retireAgySharedServers('all')
     await vi.waitFor(() => expect(spawned[2]!.process.rootVerdict).toBe('exited'))
     expect(spawned[3]!.process.rootVerdict).toBe('live')
 
@@ -593,7 +593,7 @@ describe('STA-22446: direct agy login change reopens Antigravity chats on a fres
       options: {}
     })
     expect(spawned).toHaveLength(5)
-    restartIdleAgyChats({ runtime: 'host' })
+    retireAgySharedServers('all')
     expect(spawned[4]!.process.rootVerdict).toBe('live')
 
     const savedFresh = await pool.open({
@@ -620,7 +620,7 @@ describe('STA-22446: direct agy login change reopens Antigravity chats on a fres
       onServerSpawned: () => {
         if (!retiredMidStart) {
           retiredMidStart = true
-          restartIdleAgyChats({ runtime: 'host' })
+          retireAgySharedServers('all')
         }
       }
     })
@@ -765,7 +765,7 @@ describe('STA-22446: direct agy login change reopens Antigravity chats on a fres
       launch: { command: 'agy', args: ['acp'], cwd: home, env: { HOME: home } },
       options: {}
     })
-    restartIdleAgyChats({ runtime: 'host' })
+    retireAgySharedServers('all')
     refuseRootExit = true
     expect(await sib.close()).toBe(true)
     await vi.waitFor(() => expect(spawned[1]!.process.rootVerdict).toBe('live'))

@@ -73,8 +73,6 @@ export function shouldRouteSubscriptionBySupport(method: string): boolean {
     method === 'runtime.clientEvents.subscribe' ||
     method === 'session.tabs.subscribe' ||
     method === 'session.tabs.subscribeAll' ||
-    method === 'accounts.subscribe' ||
-    method === 'accounts.antigravityLoginSubscribe' ||
     method === 'notifications.subscribe' ||
     method === 'files.watch' ||
     // Every remote chat holds one; share the control socket rather than open a socket per pane.

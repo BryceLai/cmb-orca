@@ -57,7 +57,6 @@ import { structuredAgentSessionHostPlace } from '../../pane/ownership/use-struct
 import { sayAgentSessionFailureTranslated } from './agent-session-failure-words-text'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { nativeChatSignInHostWords } from '../../host-access/native-chat-sign-in-notice'
-import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../shared/agent-session/journal/codex-browser-completion'
 
@@ -88,7 +87,7 @@ export function NativeChatNoticeRow({
   agentName?: string
   /** Pure usage-limit rows live in the dock card; mixed-block system notices keep their full text. */
   suppressUsageLimitRow?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   useTranslation()
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
@@ -306,8 +305,7 @@ export function NativeChatNoticeRow({
             )
           : (agentSessionRestartNoteText(block.text, t) ?? agentSessionGoalControlWords(block.text))
   const failureDetail = agentSessionFailureDetailText(failure)
-  // The dock's card says the chat's current stop, and a past one leaves only Antigravity's sign-in
-  // offer; a current notice the card is not saying (e.g. a /compact's) keeps its full row.
+  // The dock card covers usage-limit notices from past turns.
   // Mixed-block system messages and subagent sheets (no dock card) keep their full text and details.
   if (
     suppressUsageLimitRow &&
@@ -316,7 +314,7 @@ export function NativeChatNoticeRow({
     failure?.kind === 'usageLimitReached' &&
     block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)
   ) {
-    return <NativeChatNoticeAuthRecovery block={block} agentName={agentName} standalone />
+    return null
   }
   const detail = failureDetail?.trim() !== text.trim() ? failureDetail : undefined
   const tone = named ? 'notice' : look.kind === 'line' ? look.tone : null
@@ -356,7 +354,6 @@ export function NativeChatNoticeRow({
         ) : null}
       </div>
       <NativeChatSetupButton failureKind={block.failure?.kind} rowId={messageId} />
-      {resolved ? null : <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />}
       {details}
     </div>
   )

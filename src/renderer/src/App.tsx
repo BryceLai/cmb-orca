@@ -1,4 +1,3 @@
-import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../shared/agent-accounts/external-ai-accounts-enabled'
 import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdateReviewHost'
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -13,7 +12,6 @@ import { SkillFreshnessNudge } from './components/skills/freshness/SkillFreshnes
 import PinnedTabCloseDialog from './components/terminal-pane/layout/close/PinnedTabCloseDialog'
 import RunningTerminalCloseDialog from './components/terminal-pane/layout/close/RunningTerminalCloseDialog'
 import WorktreeBaseFallbackDialog from './components/sidebar/workspace-creation/base-ref-update/WorktreeBaseFallbackDialog'
-import AccountSwitchDialog from './components/provider-accounts/account-switch/AccountSwitchDialog'
 import { UnreadDockBadgeSync } from './attention/unread/UnreadDockBadgeSync'
 import { isWebClientLocation } from './app-shell/platform/web-client-location'
 import { AppBackgroundServices } from './app-shell/AppBackgroundServices'
@@ -157,12 +155,7 @@ function App(): React.JSX.Element {
           <SkillFreshnessNudge />
           {/* One account-link confirm at a time, over whatever screen the owner is on. */}
           <WorktreeBaseFallbackDialog />
-          {EXTERNAL_AI_ACCOUNTS_ENABLED ? (
-            <>
-              <AccountSwitchDialog agent="claude" />
-              <AccountSwitchDialog agent="antigravity" />
-            </>
-          ) : null}
+
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
         </>

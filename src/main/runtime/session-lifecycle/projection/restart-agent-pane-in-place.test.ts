@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../../orca-runtime'
-import { RuntimeAccountController } from '../../agent-session/environment/runtime-account-controller'
 import { getDefaultWorkspaceSession } from '../../../../shared/orca-profiles/constants'
 import type { TerminalTab } from '../../../../shared/workspace-layout/terminal-tab-types'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
@@ -129,26 +128,5 @@ it.each(savedLayoutsThatRefuse)(
       result: { ok: false, reason: refusal },
       stopped: []
     })
-  }
-)
-
-// Main's layout gives the terminal no pane, so a switch has no Claude pane to count.
-it.skipIf(ORCA_LAYOUT_OWNER_IS_MAIN).each(savedLayoutsThatRefuse)(
-  'reports the Claude terminal as not moved by a switch when the saved layout %s',
-  async (_case, savedPtyId, savedTabs) => {
-    const { runtime } = runtimeWithSavedLayout(savedPtyId, savedTabs)
-    const accounts = { accounts: [], activeAccountId: 'next' }
-    vi.spyOn(RuntimeAccountController.prototype, 'getClaudeAccountsSnapshot').mockReturnValue(
-      accounts
-    )
-
-    const summary = await runtime.moveRunningClaudePanes({
-      target: { runtime: 'host' },
-      before: { state: accounts, accountId: null },
-      after: { state: accounts, accountId: 'next' },
-      runningSessions: 'restart'
-    })
-
-    expect(summary).toEqual({ restarting: 0, notMoved: 1 })
   }
 )

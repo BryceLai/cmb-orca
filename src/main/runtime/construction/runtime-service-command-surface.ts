@@ -50,32 +50,9 @@ export type RuntimeServiceCommandSurface = {
   registerMobilePushDevice: RuntimeMobileNotificationController['registerPushDevice']
   unregisterMobilePushDevice: RuntimeMobileNotificationController['unregisterPushDevice']
   coveredMobilePushTokenDigests: RuntimeMobileNotificationController['coveredPushTokenDigests']
-  setAccountServices: RuntimeAccountController['setServices']
-  getDataAccountsSnapshot: RuntimeAccountController['dataAccountsSnapshot']
+  setClaudeRuntimeConfig: RuntimeAccountController['setClaudeRuntimeConfig']
   setCommitMessageAgentEnvironmentResolvers: RuntimeAccountController['setCommitMessageAgentEnvironment']
   getCommitMessageAgentEnvironmentResolvers: RuntimeAccountController['getCommitMessageAgentEnvironment']
-  getAccountsSnapshot: RuntimeAccountController['getSnapshot']
-  getAccountsStreamSnapshot: RuntimeAccountController['getStreamSnapshot']
-  getUsageRateLimits: RuntimeAccountController['usageRateLimits']
-  requireUsageRateLimits: RuntimeAccountController['requireUsageRateLimits']
-  refreshAccountsForMobile: RuntimeAccountController['refreshForMobile']
-  refreshAccountsForMobileSubscriber: RuntimeAccountController['refreshForMobileSubscriber']
-  selectClaudeAccount: RuntimeAccountController['selectClaude']
-  selectCodexAccount: RuntimeAccountController['selectCodex']
-  selectCodexAccountForTarget: RuntimeAccountController['selectCodexForTarget']
-  consumeCodexRateLimitResetCredit: RuntimeAccountController['consumeCodexResetCredit']
-  removeClaudeAccount: RuntimeAccountController['removeClaude']
-  beginClaudeSignIn: RuntimeAccountController['beginClaudeSignIn']
-  finishClaudeSignIn: RuntimeAccountController['finishClaudeSignIn']
-  cancelClaudeSignIn: RuntimeAccountController['cancelClaudeSignIn']
-  runHostAccountSignIn: RuntimeAccountController['runHostSignIn']
-  removeCodexAccount: RuntimeAccountController['removeCodex']
-  renameManagedAccount: RuntimeAccountController['renameAccount']
-  addCodexAccountFromHome: RuntimeAccountController['addCodexFromHome']
-  addDataAccountFromHome: RuntimeAccountController['addDataFromHome']
-  selectDataAccount: RuntimeAccountController['selectData']
-  removeDataAccount: RuntimeAccountController['removeData']
-  onAccountsChanged: RuntimeAccountController['onChanged']
   setHostAccountLaunchEnv: RuntimeAccountController['setHostLaunchEnv']
   restoreHostAccountLaunchEnv: RuntimeAccountController['restoreHostLaunchEnv']
   listMobileSpeechModels: RuntimeMobileSpeechCatalog['list']
@@ -167,34 +144,11 @@ export function installRuntimeServiceCommandSurface(
     registerMobilePushDevice: notifications.registerPushDevice.bind(notifications),
     unregisterMobilePushDevice: notifications.unregisterPushDevice.bind(notifications),
     coveredMobilePushTokenDigests: notifications.coveredPushTokenDigests.bind(notifications),
-    setAccountServices: accounts.setServices.bind(accounts),
-    getDataAccountsSnapshot: accounts.dataAccountsSnapshot.bind(accounts),
+    setClaudeRuntimeConfig: accounts.setClaudeRuntimeConfig.bind(accounts),
     setCommitMessageAgentEnvironmentResolvers:
       accounts.setCommitMessageAgentEnvironment.bind(accounts),
     getCommitMessageAgentEnvironmentResolvers:
       accounts.getCommitMessageAgentEnvironment.bind(accounts),
-    getAccountsSnapshot: accounts.getSnapshot.bind(accounts),
-    getAccountsStreamSnapshot: accounts.getStreamSnapshot.bind(accounts),
-    getUsageRateLimits: accounts.usageRateLimits.bind(accounts),
-    requireUsageRateLimits: accounts.requireUsageRateLimits.bind(accounts),
-    refreshAccountsForMobile: accounts.refreshForMobile.bind(accounts),
-    refreshAccountsForMobileSubscriber: accounts.refreshForMobileSubscriber.bind(accounts),
-    selectClaudeAccount: accounts.selectClaude.bind(accounts),
-    selectCodexAccount: accounts.selectCodex.bind(accounts),
-    selectCodexAccountForTarget: accounts.selectCodexForTarget.bind(accounts),
-    consumeCodexRateLimitResetCredit: accounts.consumeCodexResetCredit.bind(accounts),
-    removeClaudeAccount: accounts.removeClaude.bind(accounts),
-    beginClaudeSignIn: accounts.beginClaudeSignIn.bind(accounts),
-    finishClaudeSignIn: accounts.finishClaudeSignIn.bind(accounts),
-    cancelClaudeSignIn: accounts.cancelClaudeSignIn.bind(accounts),
-    runHostAccountSignIn: accounts.runHostSignIn.bind(accounts),
-    removeCodexAccount: accounts.removeCodex.bind(accounts),
-    renameManagedAccount: accounts.renameAccount.bind(accounts),
-    addCodexAccountFromHome: accounts.addCodexFromHome.bind(accounts),
-    addDataAccountFromHome: accounts.addDataFromHome.bind(accounts),
-    selectDataAccount: accounts.selectData.bind(accounts),
-    removeDataAccount: accounts.removeData.bind(accounts),
-    onAccountsChanged: accounts.onChanged.bind(accounts),
     setHostAccountLaunchEnv: accounts.setHostLaunchEnv.bind(accounts),
     restoreHostAccountLaunchEnv: accounts.restoreHostLaunchEnv.bind(accounts),
     listMobileSpeechModels: (params) =>

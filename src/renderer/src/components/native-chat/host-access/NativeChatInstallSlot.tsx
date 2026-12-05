@@ -10,14 +10,7 @@ import {
 } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import type { ManagedRuntimeInstallState } from '../../../../../shared/agent-launch/installation/managed-runtime-install'
 import { NativeChatInstallStrip } from './NativeChatInstallStrip'
-import {
-  NativeChatSignInStrip,
-  useAntigravityChatSignInStrip,
-  type NativeChatSignInStripState
-} from './NativeChatSignInStrip'
-import { useStructuredAgentSessionOwnLogin } from '../session/status/structured-agent-session-status-hooks'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
-import type { NativeChatAntigravityAuthTarget } from '../antigravity-auth/native-chat-antigravity-auth'
 
 export type NativeChatInstallSlotState =
   | { kind: 'none' }
@@ -39,37 +32,23 @@ const RESERVED: NativeChatInstallSlotState = { kind: 'reserved' }
 export function useNativeChatInstallSlot(
   props: Pick<NativeChatStructuredViewProps, 'target' | 'agent' | 'isVisible' | 'sessionId'>,
   agentLabel: string,
-  layout: ManagedRuntimeInstallLayout,
-  sessionActive = false
+  layout: ManagedRuntimeInstallLayout
 ): {
   slot: NativeChatInstallSlotState
-  signIn: NativeChatSignInStripState | null
   sendBlockedReason: string | null
   unavailableHint: string | undefined
-  /** How this Antigravity chat signs in on its host; null for every other chat. */
-  antigravityAuth: NativeChatAntigravityAuthTarget | null
 } {
   const t = useTranslate()
-  const ownLogin = useStructuredAgentSessionOwnLogin(props.sessionId, props.target)
   const observation = useManagedRuntimeInstall(props.target, props.agent, props.isVisible)
   const slot = nativeChatInstallSlotState(observation, layout)
-  const antigravity = props.agent === 'antigravity' && props.isVisible
-  // Advisory, as the host's other verdicts: a login agy gets elsewhere isn't seen at once.
-  const signIn = useAntigravityChatSignInStrip(
-    antigravity && slot.kind === 'none' ? props.target : null,
-    props.agent,
-    sessionActive
-  )
   const unavailableHint =
     slot.kind === 'install'
       ? managedRuntimeInstallCard(slot.state, agentLabel, slot.layout, undefined, t).title
       : undefined
   return {
     slot,
-    signIn,
     sendBlockedReason: unavailableHint ?? installSlotSendBlockedReason(slot, agentLabel, t),
-    unavailableHint,
-    antigravityAuth: antigravity ? { host: props.target, ownLogin } : null
+    unavailableHint
   }
 }
 
@@ -113,16 +92,14 @@ function installSlotSendBlockedReason(
 
 /** Setup stays reachable whenever the empty pane is not showing the hero. */
 export function NativeChatInstallSlot(props: {
-  install: { slot: NativeChatInstallSlotState; signIn: NativeChatSignInStripState | null }
+  install: { slot: NativeChatInstallSlotState }
   agentLabel: string
   /** A new bot's setup card offers the install and the sign-in itself. */
   inCard?: boolean
 }): React.JSX.Element | null {
-  const { slot, signIn } = props.install
+  const { slot } = props.install
   const strip = props.inCard ? null : slot.kind === 'install' && slot.layout === 'strip' ? (
     <NativeChatInstallStrip slot={slot} agentLabel={props.agentLabel} />
-  ) : signIn ? (
-    <NativeChatSignInStrip state={signIn} agentLabel={props.agentLabel} />
   ) : null
   if (!strip) {
     return null

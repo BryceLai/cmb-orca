@@ -1,4 +1,4 @@
-import type { CodexAccountService } from '../../codex-accounts/service'
+import type { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { Store } from '../../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
@@ -60,7 +60,7 @@ export const DASHBOARD_POPOUT_IPC_CHANNELS = [
 
 export function registerLazySetupIpcHandlers(
   store: Store,
-  codexAccounts: CodexAccountService,
+  codexRuntimeHome: CodexRuntimeHomeService,
   keybindings?: KeybindingService
 ): void {
   registerLazyIpcHandleGroup(CLI_IPC_CHANNELS, async (ipc) => {
@@ -77,7 +77,7 @@ export function registerLazySetupIpcHandlers(
   })
   registerLazyIpcHandleGroup(CODEX_CONFIG_SYNC_IPC_CHANNELS, async (ipc) => {
     const { registerCodexConfigSyncHandlers } = await import('../accounts/codex-config-sync')
-    registerCodexConfigSyncHandlers(codexAccounts.runtimeHomeService, ipc)
+    registerCodexConfigSyncHandlers(codexRuntimeHome, ipc)
   })
   registerLazyIpcHandleGroup(LOCALHOST_WORKTREE_LABELS_IPC_CHANNELS, async (ipc) => {
     const { registerLocalhostWorktreeLabelHandlers } =

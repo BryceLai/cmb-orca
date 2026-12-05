@@ -63,10 +63,8 @@ import { BROWSER_CLIENT_FILE_CHANNEL_METHODS } from './browser/browser-client-fi
 import { BROWSER_NETWORK_TUNNEL_METHODS } from './browser/browser-network-tunnel'
 import { STATS_METHODS } from './host-management/stats'
 import { USAGE_ANALYTICS_METHODS } from './host-management/usage-analytics'
-import { ACCOUNT_METHODS } from './accounts/accounts'
-import { ANTIGRAVITY_ACCOUNT_METHODS } from './accounts/antigravity-accounts'
+import { HOST_LAUNCH_ENV_METHODS } from './accounts/host-launch-env'
 import { ORCA_ACCOUNT_METHODS } from './orca-account'
-import { USAGE_CREDENTIAL_METHODS } from './accounts/usage-credentials'
 import { GITHUB_METHODS } from './source-control/github/github'
 import { ORCAD_MIGRATION_METHODS } from './orcad/orcad-migration'
 import { WORKSPACE_CLEANUP_RUNNER_METHODS } from './workspaces/workspace-cleanup-runner-methods'
@@ -177,10 +175,8 @@ const SERVICE_RPC_METHODS = [
   ...BROWSER_NETWORK_TUNNEL_METHODS,
   ...STATS_METHODS,
   ...USAGE_ANALYTICS_METHODS,
-  ...ACCOUNT_METHODS,
-  ...ANTIGRAVITY_ACCOUNT_METHODS,
+  ...HOST_LAUNCH_ENV_METHODS,
   ...ORCA_ACCOUNT_METHODS,
-  ...USAGE_CREDENTIAL_METHODS,
   ...GITHUB_METHODS,
   ...NOTIFICATION_METHODS,
   ...FILE_METHODS,

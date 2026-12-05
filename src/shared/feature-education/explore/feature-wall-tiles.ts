@@ -9,7 +9,6 @@ export type FeatureWallTileId =
   | 'tile-08'
   | 'tile-09'
   | 'tile-10'
-  | 'tile-11'
   | 'tile-12'
 
 type FeatureWallTileBase = {
@@ -42,7 +41,6 @@ export const FEATURE_WALL_MEDIA_TILE_IDS = [
   'tile-08',
   'tile-09',
   'tile-10',
-  'tile-11',
   'tile-12'
 ] as const satisfies readonly FeatureWallTileId[]
 
@@ -174,18 +172,6 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     recordedAtPath: 'tile-10.recorded-at.json',
     owner: 'keyboard-ux',
     docsUrl: 'https://orca.dev/docs/model/quick-open'
-  },
-  {
-    id: 'tile-11',
-    kind: 'media',
-    title: 'Usage & rate-limit aware',
-    caption:
-      'See Claude and Codex usage, rate-limit resets, and hot-swap Codex accounts without re-logging in.',
-    gifPath: 'tile-11.webp',
-    posterPath: 'tile-11.poster.jpg',
-    recordedAtPath: 'tile-11.recorded-at.json',
-    owner: 'usage-rate-limits',
-    docsUrl: 'https://orca.dev/docs/agents/usage-tracking'
   },
   {
     id: 'tile-12',

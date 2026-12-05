@@ -23,10 +23,6 @@ import { dropInvalidWorkspaceLayoutsAtLoad } from '../restoring-sessions/invalid
 import { repairPersistedTabTerminalPanes } from '../restoring-sessions/tab-terminal-pane-binding-repair'
 import { scheduleFullProfileSave, scheduleSave } from './profile-writing/write-scheduling'
 import {
-  migrateLegacyOpenCodeGoApiKey,
-  type OpenCodeGoApiKeyTarget
-} from './profile-loading/legacy-opencode-go-api-key-migration'
-import {
   enqueuePrimaryStateOperation,
   writeToDiskAsync
 } from './profile-writing/primary-state-writes'
@@ -176,13 +172,6 @@ export class Store {
       } else if (movedReadMarks !== normalized.state) {
         scheduleSave(this.domains.scheduling, ['ui'])
       }
-    }
-  }
-
-  /** Retain the legacy settings key until migration to the main-owned store succeeds. */
-  async migrateLegacyOpenCodeGoApiKey(target: OpenCodeGoApiKeyTarget): Promise<void> {
-    if (await migrateLegacyOpenCodeGoApiKey(this.runtime.protectedSecrets, target)) {
-      scheduleSave(this.domains.scheduling, ['settings'])
     }
   }
 

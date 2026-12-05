@@ -1,17 +1,6 @@
 import type { PreloadApi } from '../../../preload/api-types'
 import type { StatsSummary } from '../../../shared/diagnostics/process-stats-types'
 import { createWebE2EApi } from './preload-api/app/web-e2e-api'
-import {
-  createClaudeAccountsApi,
-  createCodexAccountsApi,
-  createCopilotAccountsApi,
-  createCursorAccountsApi,
-  createDeepSeekCredentialsApi,
-  createGrokAccountsApi,
-  createZcodePlanCredentialsApi,
-  createOpenCodeGoCredentialsApi,
-  createMiniMaxCredentialsApi
-} from './preload-api/agents/web-agent-accounts-api'
 import { createWebAgentStatusApi } from './preload-api/agents/web-agent-status-api'
 import { createWebAiVaultApi } from './preload-api/agents/web-ai-vault-api'
 import { createRuntimeUsageProviderApi } from '../runtime/usage-analytics/runtime-usage-provider-api'
@@ -41,7 +30,6 @@ import { createWebOnboardingApi } from './preload-api/app/web-onboarding-api'
 import { createWebOrcaProfilesApi } from './preload-api/app/web-orca-profiles-api'
 import { createWebPlatformApi } from './preload-api/host-capabilities/web-platform-api'
 import { createWebPluginsApi } from './preload-api/host-capabilities/web-plugins-api'
-import { createRateLimitsApi } from './preload-api/agents/web-rate-limits-api'
 import { createReposApi } from './preload-api/workspaces/web-repositories-api'
 import { createHooksApi, createRuntimeNamespaceApi } from './preload-api/web-review-api'
 import { createWebJiraApi } from './preload-api/jira/web-jira-api'
@@ -134,16 +122,6 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
     museUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'museUsage'),
     preflight: createPreflightApi(),
     notifications: createNotificationsApi(),
-    rateLimits: createRateLimitsApi(),
-    opencodeGoCredentials: createOpenCodeGoCredentialsApi(),
-    minimaxCredentials: createMiniMaxCredentialsApi(),
-    zcodePlanCredentials: createZcodePlanCredentialsApi(),
-    deepseekCredentials: createDeepSeekCredentialsApi(),
-    grokAccounts: createGrokAccountsApi(),
-    cursorAccounts: createCursorAccountsApi(),
-    copilotAccounts: createCopilotAccountsApi(),
-    codexAccounts: createCodexAccountsApi(),
-    claudeAccounts: createClaudeAccountsApi(),
     cli: createCliApi(),
     macosTccPrompts: createMacosTccPromptsApi(),
     codexConfigSync: {

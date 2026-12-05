@@ -2,7 +2,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
 export type SessionSearchDemoRow = {
-  agent: 'pi' | 'codebuddy'
+  agent: 'pi' | 'kimi'
   title: string
   role: string
   /** Hit snippets use the index's [[match]] markers so the demo highlights like real results. */
@@ -36,7 +36,7 @@ export function getSessionSearchDemoRecentRows(t: Translate = translate): Sessio
       age: t('featureTips.sessionSearch.ageMinutes', '12m')
     },
     {
-      agent: 'codebuddy',
+      agent: 'kimi',
       title: t('featureTips.sessionSearch.recent2Title', 'Bump the lockfile'),
       role: userRole(t),
       text: t(
@@ -77,7 +77,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
           age: t('featureTips.sessionSearch.demoHit1Age', '3d')
         },
         {
-          agent: 'codebuddy',
+          agent: 'kimi',
           title: t('featureTips.sessionSearch.demoHit2Title', 'Session refresh after sleep'),
           role: userRole(t),
           text: t(
@@ -104,7 +104,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
       query: t('featureTips.sessionSearch.demoQuery2', 'migration rollback'),
       hits: [
         {
-          agent: 'codebuddy',
+          agent: 'kimi',
           title: t('featureTips.sessionSearch.demoHit4Title', 'Orders table migration'),
           role: assistantRole(t),
           text: t(

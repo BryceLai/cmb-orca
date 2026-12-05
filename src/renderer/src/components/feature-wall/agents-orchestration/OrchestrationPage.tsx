@@ -23,7 +23,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
 
 const INITIAL_CHILD_PENDING: RowPending = {
-  'child-codebuddy': true,
+  'child-qwen': true,
   'child-pi': true
 }
 
@@ -82,11 +82,11 @@ export function OrchestrationPage(props: {
       arrows.innerHTML = ''
       return
     }
-    const codebuddyEl = stage.querySelector('[data-feature-wall-card="child"]')
+    const qwenEl = stage.querySelector('[data-feature-wall-card="child"]')
     const piEl = stage.querySelector('[data-feature-wall-card="child-pi"]')
     const paths: string[] = []
-    if (codebuddyEl instanceof HTMLElement) {
-      paths.push(arrowPathFromCoordTo(coordEl, codebuddyEl, stageRect))
+    if (qwenEl instanceof HTMLElement) {
+      paths.push(arrowPathFromCoordTo(coordEl, qwenEl, stageRect))
     }
     if (piEl instanceof HTMLElement) {
       paths.push(arrowPathFromCoordTo(coordEl, piEl, stageRect))
@@ -349,16 +349,16 @@ export function OrchestrationPage(props: {
                 childPadding
                 rows={[
                   <AgentRow
-                    key="child-codebuddy"
-                    agentKey="child-codebuddy"
-                    icon={<AgentIcon agent="codebuddy" size={13} />}
-                    state={rowState['child-codebuddy']}
-                    message={rowMessages['child-codebuddy']}
-                    flashKey={rowFlash['child-codebuddy'] ?? 0}
-                    pending={rowPending['child-codebuddy']}
+                    key="child-qwen"
+                    agentKey="child-qwen"
+                    icon={<AgentIcon agent="qwen-code" size={13} />}
+                    state={rowState['child-qwen']}
+                    message={rowMessages['child-qwen']}
+                    flashKey={rowFlash['child-qwen'] ?? 0}
+                    pending={rowPending['child-qwen']}
                     spawnRow
                     registerRef={(node) => {
-                      rowRefs.current['child-codebuddy'] = node
+                      rowRefs.current['child-qwen'] = node
                     }}
                   />
                 ]}

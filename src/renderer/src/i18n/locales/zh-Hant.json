@@ -16754,7 +16754,7 @@
             "209713d3c7": "可選"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "CodeBuddy",
+            "5dbd27c4c2": "Qwen Code",
             "09094f25e2": "Pi",
             "294aaff104": "傳送備註至",
             "ea4e45b71b": "新增備註",
@@ -16836,7 +16836,7 @@
             "16877e038d": "向下分割",
             "a2b114dad0": "向右分割 ·",
             "0bc9ad0cd1": "同一窗格：",
-            "fc84f17fe7": "CodeBuddy 工作階段已啟動"
+            "fc84f17fe7": "Qwen Code 工作階段已啟動"
           },
           "agent": {
             "capability": {

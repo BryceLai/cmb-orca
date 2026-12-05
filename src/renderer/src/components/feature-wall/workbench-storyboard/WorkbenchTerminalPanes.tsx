@@ -23,7 +23,7 @@ export function WorkbenchAgentTerminalPane(props: {
   splitOpen: boolean
   reducedMotion: boolean
   lines: readonly WorkbenchTerminalLine[]
-  isCodeBuddy: boolean
+  isQwenCode: boolean
   promptAccentClass: string
   showInputLine: boolean
   promptGlyph: '$' | '>'
@@ -41,7 +41,7 @@ export function WorkbenchAgentTerminalPane(props: {
     >
       <RightPaneScrollback
         lines={props.lines}
-        isCodeBuddy={props.isCodeBuddy}
+        isQwenCode={props.isQwenCode}
         promptAccentClass={props.promptAccentClass}
       />
       {props.showInputLine ? (
@@ -180,7 +180,7 @@ function AgentAction(props: { action: 'Read' | 'Grep' }): JSX.Element {
 
 function RightPaneScrollback(props: {
   lines: readonly WorkbenchTerminalLine[]
-  isCodeBuddy?: boolean
+  isQwenCode?: boolean
   promptAccentClass?: string
 }): JSX.Element {
   const t = useTranslate()
@@ -199,17 +199,17 @@ function RightPaneScrollback(props: {
         if (line.kind === 'session-started') {
           return (
             <TermLine key={key} muted>
-              {props.isCodeBuddy ? (
+              {props.isQwenCode ? (
                 <span aria-hidden className="mr-1.5 inline-flex text-foreground align-[-2px]">
-                  <AgentIcon agent="codebuddy" size={12} />
+                  <AgentIcon agent="qwen-code" size={12} />
                 </span>
               ) : (
                 <span className="mr-1.5 text-foreground">●</span>
               )}
-              {props.isCodeBuddy
+              {props.isQwenCode
                 ? t(
                     'auto.components.feature.wall.WorkbenchAnimatedVisual.fc84f17fe7',
-                    'CodeBuddy session started'
+                    'Qwen Code session started'
                   )
                 : t(
                     'auto.components.feature.wall.WorkbenchAnimatedVisual.431ca9842a',
@@ -250,9 +250,9 @@ function RightPaneScrollback(props: {
         return (
           <TermLine key={key}>
             {line.withGlyph ? (
-              props.isCodeBuddy ? (
+              props.isQwenCode ? (
                 <span aria-hidden className="mr-1.5 inline-flex text-foreground align-[-2px]">
-                  <AgentIcon agent="codebuddy" size={12} />
+                  <AgentIcon agent="qwen-code" size={12} />
                 </span>
               ) : (
                 <span className="mr-1.5 text-amber-600">●</span>

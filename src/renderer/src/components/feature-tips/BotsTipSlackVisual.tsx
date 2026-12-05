@@ -57,11 +57,11 @@ export const BotsTipSlackVisual = memo(function BotsTipSlackVisual({
   const agents = [
     { agent: 'pi', name: t('featureTips.botsTeammate.taskDesktop', 'Desktop settings layout') },
     {
-      agent: 'codebuddy',
+      agent: 'kimi',
       name: t('featureTips.botsTeammate.taskMobile', 'Mobile settings screen')
     },
     { agent: 'pi', name: t('featureTips.botsTeammate.taskScreenshots', 'Screenshot tests') },
-    { agent: 'codebuddy', name: t('featureTips.botsTeammate.taskTypes', 'Type errors') }
+    { agent: 'kimi', name: t('featureTips.botsTeammate.taskTypes', 'Type errors') }
   ] as const
   return (
     <div className="relative flex h-full flex-col items-center justify-center overflow-hidden p-6">

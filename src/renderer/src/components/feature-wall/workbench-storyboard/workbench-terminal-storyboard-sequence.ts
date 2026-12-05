@@ -1,7 +1,7 @@
 import {
   WORKBENCH_PI_COMMAND,
-  WORKBENCH_CODEBUDDY_COMMAND,
-  WORKBENCH_CODEBUDDY_PROMPT,
+  WORKBENCH_QWEN_CODE_COMMAND,
+  WORKBENCH_QWEN_CODE_PROMPT,
   WORKBENCH_RESPONSE_WIDTHS,
   WORKBENCH_REVIEW_PROMPT,
   type WorkbenchAnimatedVisualVariant,
@@ -127,7 +127,7 @@ export async function runWorkbenchTerminalStoryboardSequence(
     }
 
     controls.setPhase({ kind: 'split-active' })
-    const agentCommand = isTwoAgentsChecklist ? WORKBENCH_CODEBUDDY_COMMAND : WORKBENCH_PI_COMMAND
+    const agentCommand = isTwoAgentsChecklist ? WORKBENCH_QWEN_CODE_COMMAND : WORKBENCH_PI_COMMAND
     if (await typeIntoRightPane(controls, agentCommand, TYPE_PER_CHAR_MS)) {
       return
     }
@@ -151,7 +151,7 @@ export async function runWorkbenchTerminalStoryboardSequence(
       return
     }
 
-    const taskPrompt = isTwoAgentsChecklist ? WORKBENCH_CODEBUDDY_PROMPT : WORKBENCH_REVIEW_PROMPT
+    const taskPrompt = isTwoAgentsChecklist ? WORKBENCH_QWEN_CODE_PROMPT : WORKBENCH_REVIEW_PROMPT
     if (await typeIntoRightPane(controls, taskPrompt, PROMPT_PER_CHAR_MS)) {
       return
     }

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 /** Null segments use canonical .agents/skills without a separate placement; IDs match detected Orca agents. */
@@ -278,10 +279,14 @@ export function isSkillInstallProviderId(value: string): value is SkillInstallPr
   return SKILL_INSTALL_PROVIDERS.some((provider) => provider.id === value)
 }
 
+export function isAvailableSkillInstallProvider(value: string): value is SkillInstallProviderId {
+  return isSkillInstallProviderId(value) && (value !== 'codebuddy' || isShippedTuiAgent(value))
+}
+
 /** Explicit choices include agents installed later; removal omits choices to clean every previously used root. */
 export function selectedOrDetectedSkillProviders(
   detectedProviders: readonly string[],
   selectedProviders: readonly string[] | undefined
 ): readonly string[] {
-  return selectedProviders ?? detectedProviders
+  return (selectedProviders ?? detectedProviders).filter(isAvailableSkillInstallProvider)
 }

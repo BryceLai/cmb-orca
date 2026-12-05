@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 // `orca bot create --offer`: shows the owner a card proposing a new bot, which creates nothing until
 // they press Create bot. Creating a bot is the owner's, in Orca.
 import * as z from 'zod'
@@ -75,8 +76,11 @@ async function worktreesOf(client: RuntimeClient, selectors: string[]): Promise<
 const OfferHostStatus = z.object({ capabilities: z.array(z.string()).optional() })
 
 function agentFlag(value: string | undefined): BotAgent | undefined {
-  if (value !== undefined && !isBotAgent(value)) {
-    throw new RuntimeClientError('invalid_argument', `--agent is one of: ${BOT_AGENTS.join(', ')}`)
+  if (value !== undefined && (!isBotAgent(value) || !isShippedTuiAgent(value))) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `--agent is one of: ${BOT_AGENTS.filter(isShippedTuiAgent).join(', ')}`
+    )
   }
   return value
 }

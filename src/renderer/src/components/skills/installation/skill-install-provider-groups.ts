@@ -1,4 +1,5 @@
 import {
+  isAvailableSkillInstallProvider,
   SKILL_INSTALL_PROVIDERS,
   type SkillInstallProviderDefinition,
   type SkillInstallProviderId
@@ -31,6 +32,9 @@ export function groupSkillInstallProviders(
   const canonical: SkillInstallProviderDefinition[] = []
   const selectable: SkillInstallProviderChoice[] = []
   for (const provider of SKILL_INSTALL_PROVIDERS) {
+    if (!isAvailableSkillInstallProvider(provider.id)) {
+      continue
+    }
     const segments = scope === 'global' ? provider.globalSegments : provider.workspaceSegments
     if (segments) {
       selectable.push({ provider, directory: skillProviderDirectoryLabel(segments, scope) })
@@ -56,7 +60,9 @@ export function groupSkillInstallProviders(
 export function defaultSelectedSkillProviders(
   detectedAgents: readonly string[] | null
 ): Set<SkillInstallProviderId> {
-  const ids = SKILL_INSTALL_PROVIDERS.map((provider) => provider.id)
+  const ids = SKILL_INSTALL_PROVIDERS.map((provider) => provider.id).filter(
+    isAvailableSkillInstallProvider
+  )
   if (!detectedAgents) {
     return new Set(ids)
   }

@@ -70,7 +70,7 @@ export function TerminalLaunchDemo(): React.JSX.Element {
         <DemoRow agent="pi" label={getAgentLabel('pi')} alt />
         <DemoRow agent="dsh" label={getAgentLabel('dsh')} />
         <div className="my-[3px] h-px bg-border" />
-        <DemoRow agent="codebuddy" label={`${getAgentLabel('codebuddy')} ${cli}`} />
+        <DemoRow agent="qwen-code" label={`${getAgentLabel('qwen-code')} ${cli}`} />
         <DemoRow agent="kimi" label={`${getAgentLabel('kimi')} ${cli}`} picked />
       </div>
       <svg
@@ -90,7 +90,7 @@ function DemoRow({
   alt,
   picked
 }: {
-  agent: 'pi' | 'dsh' | 'codebuddy' | 'kimi'
+  agent: 'pi' | 'dsh' | 'qwen-code' | 'kimi'
   label: string
   alt?: boolean
   picked?: boolean

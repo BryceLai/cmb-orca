@@ -20,6 +20,7 @@ import {
   hasReplaceableLeave
 } from './bundled-skill-install-lines'
 import {
+  isAvailableSkillInstallProvider,
   isSkillInstallProviderId,
   SKILL_INSTALL_PROVIDERS,
   type SkillInstallProviderId
@@ -63,11 +64,13 @@ function requestedAgents(
       continue
     }
     const agent = isSkillInstallProviderId(value) ? value : SKILLS_CLI_KEY_ALIASES.get(value)
-    if (!agent) {
+    if (!agent || !isAvailableSkillInstallProvider(agent)) {
       throw new RuntimeClientError(
         'invalid_argument',
         `Unknown --agent value "${value}". Use one or more of: ` +
-          `${SKILL_INSTALL_PROVIDERS.map((provider) => provider.id).join(', ')}, ` +
+          `${SKILL_INSTALL_PROVIDERS.map((provider) => provider.id)
+            .filter(isAvailableSkillInstallProvider)
+            .join(', ')}, ` +
           `or ${SHARED_FOLDER_ONLY} for the shared .agents/skills folder alone.`
       )
     }

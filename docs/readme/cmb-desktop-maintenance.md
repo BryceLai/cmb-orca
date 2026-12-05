@@ -16,9 +16,9 @@
 
 ## 内置 Agent
 
-内网桌面版提供 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）、DeepSeek Harness（`dsh`）和 CodeBuddy（`codebuddy`）。设置、终端启动、原生聊天和 CLI 共同使用 [内置名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
+内网桌面版提供 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）和 DeepSeek Harness（`dsh`）。设置、终端启动、原生聊天和 CLI 共同使用 [内置名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
 
-内网版按内置名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi、DeepSeek Harness 和 CodeBuddy 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
+内网版按内置名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi 和 DeepSeek Harness 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
 
 ## 分支与配置
 

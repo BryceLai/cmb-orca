@@ -397,10 +397,10 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
               {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.09094f25e2', 'Pi')}
             </span>
           </div>
-          <div className="ravs-menu-row" data-send-row="codebuddy">
-            <AgentIcon agent="codebuddy" size={14} />
+          <div className="ravs-menu-row" data-send-row="qwen-code">
+            <AgentIcon agent="qwen-code" size={14} />
             <span>
-              {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.5dbd27c4c2', 'CodeBuddy')}
+              {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.5dbd27c4c2', 'Qwen Code')}
             </span>
           </div>
         </div>

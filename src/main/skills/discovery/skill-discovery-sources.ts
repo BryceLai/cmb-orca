@@ -12,6 +12,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../shared/execution-host/execution-host'
 import {
+  isAvailableSkillInstallProvider,
   SKILL_INSTALL_PROVIDERS,
   type SkillInstallProviderId
 } from '../../../shared/skills/installation/skill-install-providers'
@@ -50,7 +51,7 @@ function providerHomeSources(
   keepsDefaultHomes: boolean
 ): SkillScanRoot[] {
   return SKILL_INSTALL_PROVIDERS.flatMap((provider) => {
-    if (!provider.globalSegments) {
+    if (!provider.globalSegments || !isAvailableSkillInstallProvider(provider.id)) {
       return []
     }
     const id = `home-${provider.id}`
@@ -89,7 +90,7 @@ function providerRepoSources(
 ): SkillScanRoot[] {
   return SKILL_INSTALL_PROVIDERS.flatMap((provider) => {
     const segments = provider.workspaceSegments
-    if (!segments) {
+    if (!segments || !isAvailableSkillInstallProvider(provider.id)) {
       return []
     }
     return [

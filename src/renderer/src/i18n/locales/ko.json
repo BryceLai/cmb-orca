@@ -16188,7 +16188,7 @@
             "209713d3c7": "선택 사항"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "CodeBuddy",
+            "5dbd27c4c2": "Qwen Code",
             "09094f25e2": "Pi",
             "294aaff104": "메모 보내기",
             "ea4e45b71b": "메모 추가",
@@ -16270,7 +16270,7 @@
             "16877e038d": "아래로 분할",
             "a2b114dad0": "오른쪽으로 분할 ·",
             "0bc9ad0cd1": "동일한 창:",
-            "fc84f17fe7": "CodeBuddy 세션이 시작되었습니다"
+            "fc84f17fe7": "Qwen Code 세션이 시작되었습니다"
           },
           "agent": {
             "capability": {

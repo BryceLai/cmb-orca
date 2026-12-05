@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../agent-launch/catalog/shipped-agent-roster'
 import type { AgentHookSource } from './transport/agent-hook-relay'
 
 export const HOOK_SOURCE_BY_PATHNAME: Readonly<Record<string, AgentHookSource>> = Object.freeze({
@@ -6,7 +7,7 @@ export const HOOK_SOURCE_BY_PATHNAME: Readonly<Record<string, AgentHookSource>> 
   '/hook/qoder': 'qoder',
   '/hook/qoder-cn': 'qoder-cn',
   '/hook/qwen-code': 'qwen-code',
-  '/hook/codebuddy': 'codebuddy',
+  ...(isShippedTuiAgent('codebuddy') ? { '/hook/codebuddy': 'codebuddy' } : {}),
   '/hook/antigravity': 'antigravity',
   '/hook/amp': 'amp',
   '/hook/opencode': 'opencode',

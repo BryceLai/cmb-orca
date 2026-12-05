@@ -4,7 +4,10 @@ import {
   skillPathInside,
   skillPathsEqual
 } from '../../../shared/skills/paths/skill-path-containment'
-import type { SkillInstallProviderId } from '../../../shared/skills/installation/skill-install-providers'
+import {
+  isAvailableSkillInstallProvider,
+  type SkillInstallProviderId
+} from '../../../shared/skills/installation/skill-install-providers'
 import type { ResolvedSkillInstallDestination } from '../install/skill-install-destinations'
 import {
   resolveSkillProviderDestinations,
@@ -75,7 +78,7 @@ export async function resolveBundledSkillTargets(
     scope,
     homeDirectory,
     ...(workspaceDirectory ? { workspaceDirectory } : {}),
-    detectedProviders: request.agents,
+    detectedProviders: request.agents.filter(isAvailableSkillInstallProvider),
     ...(request.providerRootOverrides
       ? { providerRootOverrides: request.providerRootOverrides }
       : {})

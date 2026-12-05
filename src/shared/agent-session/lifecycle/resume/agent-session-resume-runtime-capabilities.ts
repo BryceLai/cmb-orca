@@ -1,3 +1,5 @@
+import { isShippedTuiAgent } from '../../../agent-launch/catalog/shipped-agent-roster'
+
 // Probe before Kimi host-authority resume: older ensureAgentSession enums reject it with invalid_argument, which launch fallback cannot retry.
 export const AGENT_SESSION_CURSOR_RESUME_RUNTIME_CAPABILITY =
   'agent-session.cursor-resume.v1' as const
@@ -31,6 +33,6 @@ export const AGENT_SESSION_RESUME_RUNTIME_CAPABILITIES = [
   AGENT_SESSION_QODER_RESUME_RUNTIME_CAPABILITY,
   AGENT_SESSION_QODER_CN_RESUME_RUNTIME_CAPABILITY,
   AGENT_SESSION_QWEN_CODE_RESUME_RUNTIME_CAPABILITY,
-  AGENT_SESSION_CODEBUDDY_RESUME_RUNTIME_CAPABILITY,
+  ...(isShippedTuiAgent('codebuddy') ? [AGENT_SESSION_CODEBUDDY_RESUME_RUNTIME_CAPABILITY] : []),
   AGENT_SESSION_ZCODE_RESUME_RUNTIME_CAPABILITY
 ] as const

@@ -17388,7 +17388,7 @@
             "209713d3c7": "Optional"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "CodeBuddy",
+            "5dbd27c4c2": "Qwen Code",
             "09094f25e2": "Pi",
             "294aaff104": "Send notes to",
             "ea4e45b71b": "Add note",
@@ -17470,7 +17470,7 @@
             "16877e038d": "splits down",
             "a2b114dad0": "splits right ·",
             "0bc9ad0cd1": "Same pane:",
-            "fc84f17fe7": "CodeBuddy session started"
+            "fc84f17fe7": "Qwen Code session started"
           },
           "agent": {
             "capability": {

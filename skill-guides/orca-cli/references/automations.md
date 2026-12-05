@@ -6,7 +6,7 @@ An automation is a scheduled Orca prompt run by a chosen provider against either
 ORCA automations list --json
 ORCA automations show <automationId> --json
 ORCA automations create --name "Daily review" --trigger daily --time 09:00 --prompt "Review open changes" --provider pi --repo id:<repoId> --json
-ORCA automations create --name "Weekday triage" --trigger "0 9 * * 1-5" --prompt "Triage issues" --provider codebuddy --repo path:/abs/repo --disabled --json
+ORCA automations create --name "Weekday triage" --trigger "0 9 * * 1-5" --prompt "Triage issues" --provider qwen-code --repo path:/abs/repo --disabled --json
 ORCA automations create --name "Inbox digest" --trigger hourly --prompt "Summarize unread mail" --provider pi --workspace active --reuse-session --json
 ORCA automations edit <automationId> --trigger weekdays --time 09:30 --fresh-session --json
 ORCA automations run <automationId> --json
@@ -29,7 +29,7 @@ Use `--setup run|skip` on create or edit to choose whether each new-per-run work
 
 On a plain folder project, `new_per_run` creates separate Orca workspace entries pointing to the same folder. Removing the automation leaves these entries available. To remove one, copy its full `id` from `ORCA worktree list --json`, then run `ORCA worktree rm --worktree "id:<full-instance-id>"`. This removes that entry and stops its sessions without deleting the folder or touching Git. Select by instance ID rather than the shared path; the folder project root cannot be removed with this command.
 
-Use `--extra-agent-args="--model internal-review"` to add arguments after the host's default agent Arguments on every fresh run (always pass it with `=`, since the value starts with `--`). Only model and effort options, plus Claude's `--add-dir`, are accepted, for `antigravity`, `claude`, `codex`, `codebuddy`, `cursor`, `grok`, `omp`, and `pi` (`--model`, `--thinking`). Model or effort in the extras replaces the default's; a default Pi `--provider` stays and scopes the model. Extras can't be combined with `--reuse-session`. `--extra-agent-args=` on edit clears them.
+Use `--extra-agent-args="--model internal-review"` to add arguments after the host's default agent Arguments on every fresh run (always pass it with `=`, since the value starts with `--`). For Pi, use `--model` and `--thinking`. Values in the extras replace the defaults for those options. A default Pi `--provider` still scopes the model. Extras can't be combined with `--reuse-session`. `--extra-agent-args=` on edit clears them.
 
 ## Bot automations and events
 

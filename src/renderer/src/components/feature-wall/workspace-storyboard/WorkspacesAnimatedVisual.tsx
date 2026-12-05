@@ -4,7 +4,7 @@ import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 
-type AgentKind = 'pi' | 'codebuddy' | 'kimi'
+type AgentKind = 'pi' | 'qwen-code' | 'kimi'
 
 type WorkspaceMock = {
   id: string
@@ -14,8 +14,8 @@ type WorkspaceMock = {
 
 const WORKSPACES: readonly WorkspaceMock[] = [
   { id: 'a', name: 'set up orca.yaml', agents: ['pi'] },
-  { id: 'b', name: 'fix login race condition', agents: ['pi', 'kimi', 'codebuddy'] },
-  { id: 'c', name: 'speed up CI pipeline', agents: ['pi', 'codebuddy'] }
+  { id: 'b', name: 'fix login race condition', agents: ['pi', 'kimi', 'qwen-code'] },
+  { id: 'c', name: 'speed up CI pipeline', agents: ['pi', 'qwen-code'] }
 ]
 
 const SELECTED_ID = WORKSPACES[0].id

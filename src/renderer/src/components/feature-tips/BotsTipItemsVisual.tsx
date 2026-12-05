@@ -76,7 +76,7 @@ function WorkerRow({
   lead,
   name
 }: {
-  agent: 'pi' | 'codebuddy'
+  agent: 'pi' | 'kimi'
   badge: 'run' | 'done'
   lead: string
   name: string
@@ -212,7 +212,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.safariWorker)}>
                     <WorkerRow
-                      agent="codebuddy"
+                      agent="kimi"
                       badge={itemsWorkerBadge(time, 'safari')}
                       lead={started}
                       name="safari-login"
@@ -247,7 +247,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.followUp)}>
                     <WorkerRow
-                      agent="codebuddy"
+                      agent="kimi"
                       badge={itemsWorkerBadge(time, 'follow-up')}
                       lead={t(
                         'components.native-chat.agentMessage.row.followedUp',

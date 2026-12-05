@@ -16035,7 +16035,7 @@
             "209713d3c7": "任意"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "CodeBuddy",
+            "5dbd27c4c2": "Qwen Code",
             "09094f25e2": "Pi",
             "294aaff104": "メモの送信先",
             "ea4e45b71b": "メモを追加",
@@ -16117,7 +16117,7 @@
             "16877e038d": "分割する",
             "a2b114dad0": "右に分割します ·",
             "0bc9ad0cd1": "同じペイン:",
-            "fc84f17fe7": "CodeBuddy セッションが開始されました"
+            "fc84f17fe7": "Qwen Code セッションが開始されました"
           },
           "agent": {
             "capability": {

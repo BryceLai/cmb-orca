@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import {
   EVENT_ONLY_SCHEDULE,
   isConnectorTrigger,
@@ -87,11 +88,11 @@ export function getBotAgentSetupEdit(
     }
     return { kind: 'clear' }
   }
-  if (agent !== undefined && !isBotAgent(agent)) {
+  if (agent !== undefined && (!isBotAgent(agent) || !isShippedTuiAgent(agent))) {
     const heldBack = BOT_HELD_BACK_AGENTS.some((entry) => entry === agent)
     throw new RuntimeClientError(
       'invalid_argument',
-      `Bots can't run on ${agent}${heldBack ? ' yet' : ''}; use one of: ${BOT_AGENTS.join(', ')}.`
+      `Bots can't run on ${agent}${heldBack ? ' yet' : ''}; use one of: ${BOT_AGENTS.filter(isShippedTuiAgent).join(', ')}.`
     )
   }
   return { kind: 'set', ...(agent ? { agent } : {}), model, effort }

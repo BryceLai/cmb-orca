@@ -25,19 +25,19 @@ const PI_ACTIVITIES: readonly PiActivity[] = [
 export function StatusesPage(props: { active: boolean; reducedMotion: boolean }): JSX.Element {
   const t = useTranslate()
   const { active, reducedMotion } = props
-  const [revealed, setRevealed] = useState({ pi: false, kimi: false, codebuddy: false })
+  const [revealed, setRevealed] = useState({ pi: false, kimi: false, qwen: false })
   const [piIdx, setPiIdx] = useState(0)
   const [piFading, setPiFading] = useState(false)
 
   useEffect(() => {
     if (!active) {
-      setRevealed({ pi: false, kimi: false, codebuddy: false })
+      setRevealed({ pi: false, kimi: false, qwen: false })
       setPiIdx(0)
       setPiFading(false)
       return
     }
     if (reducedMotion) {
-      setRevealed({ pi: true, kimi: true, codebuddy: true })
+      setRevealed({ pi: true, kimi: true, qwen: true })
       return
     }
     const timeouts: number[] = []
@@ -46,7 +46,7 @@ export function StatusesPage(props: { active: boolean; reducedMotion: boolean })
     }
     schedule(() => setRevealed((r) => ({ ...r, pi: true })), 700)
     schedule(() => setRevealed((r) => ({ ...r, kimi: true })), 1200)
-    schedule(() => setRevealed((r) => ({ ...r, codebuddy: true })), 1900)
+    schedule(() => setRevealed((r) => ({ ...r, qwen: true })), 1900)
 
     let idx = 0
     // Pause hidden-window work; keep idx so revealing resumes without skipping an activity.
@@ -84,12 +84,12 @@ export function StatusesPage(props: { active: boolean; reducedMotion: boolean })
         </div>
         <div className="flex flex-col gap-3 pl-[30px] pr-2 pt-2.5 pb-1">
           <AgentRow
-            icon={<AgentIcon agent="codebuddy" size={18} />}
-            name="CodeBuddy"
-            state={revealed.codebuddy ? 'permission' : 'working'}
-            permission={revealed.codebuddy}
+            icon={<AgentIcon agent="qwen-code" size={18} />}
+            name="Qwen Code"
+            state={revealed.qwen ? 'permission' : 'working'}
+            permission={revealed.qwen}
           >
-            {revealed.codebuddy ? (
+            {revealed.qwen ? (
               <span>
                 {t(
                   'auto.components.feature.wall.agents.orchestration.StatusesPage.78f0318ac1',

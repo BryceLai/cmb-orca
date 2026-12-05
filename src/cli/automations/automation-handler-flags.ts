@@ -10,6 +10,7 @@ import { canonicalAutomationSchedule } from '../../shared/automations/scheduling
 import { EVENT_ONLY_SCHEDULE } from '../../shared/automation-event-triggers'
 import { TRIGGER_REFUSAL_HINTS } from '../specs/automation-trigger-hints'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import {
   getOptionalStringFlag,
   getOptionalStringFlagAllowingEmpty,
@@ -91,6 +92,12 @@ export function getProviderFlag(flags: Map<string, string | boolean>): TuiAgent 
   if (!isTuiAgent(provider)) {
     throw new RuntimeClientError('invalid_argument', `Unknown provider: ${provider}`)
   }
+  if (!isShippedTuiAgent(provider)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Provider ${provider} is unavailable in this build.`
+    )
+  }
   return provider
 }
 
@@ -103,6 +110,12 @@ export function getOptionalProviderFlag(
   }
   if (!isTuiAgent(provider)) {
     throw new RuntimeClientError('invalid_argument', `Unknown provider: ${provider}`)
+  }
+  if (!isShippedTuiAgent(provider)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      `Provider ${provider} is unavailable in this build.`
+    )
   }
   return provider
 }

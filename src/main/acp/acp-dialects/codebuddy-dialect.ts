@@ -3,12 +3,12 @@ import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
 import type { AcpDialect } from './acp-dialect'
 
-const toolMetaSchema = lazyZodSchema(() =>
+const toolMetaSchema = /* @__PURE__ */ lazyZodSchema(() =>
   z.looseObject({
     _meta: z.looseObject({ 'codebuddy.ai/toolName': z.string().min(1) })
   })
 )
-const shellResponseSchema = lazyZodSchema(() =>
+const shellResponseSchema = /* @__PURE__ */ lazyZodSchema(() =>
   z.looseObject({
     rawOutput: z.looseObject({ type: z.literal('text'), text: z.string() }),
     _meta: z.looseObject({
@@ -17,7 +17,7 @@ const shellResponseSchema = lazyZodSchema(() =>
     })
   })
 )
-const skillMetaSchema = lazyZodSchema(() =>
+const skillMetaSchema = /* @__PURE__ */ lazyZodSchema(() =>
   z.looseObject({ _meta: z.looseObject({ type: z.literal('skill') }) })
 )
 

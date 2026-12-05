@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { Label } from '../../ui/label'
@@ -94,7 +95,8 @@ export function ExperimentalPane({
   return (
     <div className="space-y-8">
       <SettingsGroup>
-        {matchesSettingsSearch(searchQuery, [accountSwitchingEntry]) ? (
+        {EXTERNAL_AI_ACCOUNTS_ENABLED &&
+        matchesSettingsSearch(searchQuery, [accountSwitchingEntry]) ? (
           <SearchableSetting {...accountSwitchingEntry} className="py-3">
             <SettingsSwitchRow
               label={accountSwitchingEntry.title}

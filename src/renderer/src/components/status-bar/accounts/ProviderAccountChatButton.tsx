@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { ArrowLeftRight } from 'lucide-react'
@@ -27,7 +28,7 @@ export function ProviderAccountChatButton({
   disabled: boolean
   /** Still learning whether the chat can switch; announced as busy. */
   busy?: boolean
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const t = useTranslate()
   const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const openSettingsPage = useAppStore((state) => state.openSettingsPage)
@@ -57,6 +58,9 @@ export function ProviderAccountChatButton({
   // The slotted menu marks itself open; its label would sit over the open menu.
   const [tooltipOpen, setTooltipOpen] = useState(false)
   const menuOpen = buttonProps['aria-expanded'] === true || buttonProps['aria-expanded'] === 'true'
+  if (!EXTERNAL_AI_ACCOUNTS_ENABLED) {
+    return null
+  }
   return (
     <Tooltip open={tooltipOpen && !menuOpen} onOpenChange={setTooltipOpen}>
       <TooltipTrigger asChild>
@@ -87,7 +91,7 @@ export function providerChatAccountControl(
   signedInCount: number,
   busy: boolean
 ): { add: boolean; button: React.JSX.Element } | undefined {
-  if (!action) {
+  if (!EXTERNAL_AI_ACCOUNTS_ENABLED || !action) {
     return undefined
   }
   const add = loaded && signedInCount <= 1

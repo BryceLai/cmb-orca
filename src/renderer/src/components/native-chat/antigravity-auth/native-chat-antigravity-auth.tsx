@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import {
   createContext,
   useCallback,
@@ -131,7 +132,7 @@ export function NativeChatAntigravityAuthProvider({
   target: NativeChatAntigravityAuthTarget | null
   children: React.ReactNode
 }): React.JSX.Element {
-  const hostProp = target?.host ?? null
+  const hostProp = EXTERNAL_AI_ACCOUNTS_ENABLED ? (target?.host ?? null) : null
   const ownLogin = target?.ownLogin === true
   const t = useTranslate()
   // Callers rebuild the target each render; one per host keeps the context value steady.

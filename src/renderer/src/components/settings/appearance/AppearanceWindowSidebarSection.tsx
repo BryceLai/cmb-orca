@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -85,8 +86,9 @@ export function AppearanceWindowSidebarSection({
     keywords: statusBarKeywords
   })
   const statusBarControlMatches =
-    matchesSettingsSearch(searchQuery, usagePercentageDisplayEntry) ||
-    matchesSettingsSearch(searchQuery, statusBarUsageFormatEntry) ||
+    (EXTERNAL_AI_ACCOUNTS_ENABLED &&
+      (matchesSettingsSearch(searchQuery, usagePercentageDisplayEntry) ||
+        matchesSettingsSearch(searchQuery, statusBarUsageFormatEntry))) ||
     visibleStatusBarToggles.some((toggle) =>
       matchesSettingsSearch(searchQuery, {
         title: toggle.title,
@@ -145,52 +147,56 @@ export function AppearanceWindowSidebarSection({
         <SettingsRow label={statusBarTitle} description={statusBarDescription} control={null} />
         {showStatusBarControls ? (
           <SettingsGroupNestedRows>
-            <SearchableSetting
-              id={USAGE_PERCENTAGE_DISPLAY_SETTING_ID}
-              title={usagePercentageDisplayEntry.title}
-              description={usagePercentageDisplayEntry.description}
-              keywords={usagePercentageDisplayEntry.keywords}
-            >
-              <SettingsRow
-                label={usagePercentageDisplayEntry.title}
-                description={usagePercentageDisplayEntry.description}
-                control={
-                  <SettingsSegmentedControl
-                    ariaLabel={usagePercentageDisplayEntry.title}
-                    value={usagePercentageDisplay}
-                    onChange={setUsagePercentageDisplay}
-                    options={[
-                      {
-                        value: 'used',
-                        label: t(
-                          'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayUsed',
-                          'Used'
-                        )
-                      },
-                      {
-                        value: 'remaining',
-                        label: t(
-                          'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayRemaining',
-                          'Remaining'
-                        )
-                      }
-                    ]}
+            {EXTERNAL_AI_ACCOUNTS_ENABLED ? (
+              <>
+                <SearchableSetting
+                  id={USAGE_PERCENTAGE_DISPLAY_SETTING_ID}
+                  title={usagePercentageDisplayEntry.title}
+                  description={usagePercentageDisplayEntry.description}
+                  keywords={usagePercentageDisplayEntry.keywords}
+                >
+                  <SettingsRow
+                    label={usagePercentageDisplayEntry.title}
+                    description={usagePercentageDisplayEntry.description}
+                    control={
+                      <SettingsSegmentedControl
+                        ariaLabel={usagePercentageDisplayEntry.title}
+                        value={usagePercentageDisplay}
+                        onChange={setUsagePercentageDisplay}
+                        options={[
+                          {
+                            value: 'used',
+                            label: t(
+                              'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayUsed',
+                              'Used'
+                            )
+                          },
+                          {
+                            value: 'remaining',
+                            label: t(
+                              'auto.components.settings.AppearanceWindowSidebarSection.usagePercentageDisplayRemaining',
+                              'Remaining'
+                            )
+                          }
+                        ]}
+                      />
+                    }
                   />
-                }
-              />
-            </SearchableSetting>
+                </SearchableSetting>
 
-            <SearchableSetting
-              title={statusBarUsageFormatEntry.title}
-              description={statusBarUsageFormatEntry.description}
-              keywords={statusBarUsageFormatEntry.keywords}
-              className="space-y-2"
-            >
-              <StatusBarUsageFormatSetting
-                format={statusBarUsageFormat}
-                onChange={setStatusBarUsageFormat}
-              />
-            </SearchableSetting>
+                <SearchableSetting
+                  title={statusBarUsageFormatEntry.title}
+                  description={statusBarUsageFormatEntry.description}
+                  keywords={statusBarUsageFormatEntry.keywords}
+                  className="space-y-2"
+                >
+                  <StatusBarUsageFormatSetting
+                    format={statusBarUsageFormat}
+                    onChange={setStatusBarUsageFormat}
+                  />
+                </SearchableSetting>
+              </>
+            ) : null}
 
             <AppearanceStatusBarToggles
               toggles={visibleStatusBarToggles}

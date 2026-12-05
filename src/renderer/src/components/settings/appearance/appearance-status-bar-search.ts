@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -13,7 +14,7 @@ import { getMuseStatusBarToggleSearchEntry } from './appearance-status-bar-muse-
 import { getDeepSeekStatusBarToggleSearchEntry } from './appearance-status-bar-deepseek-toggle-search'
 import { getGitBlameStatusBarToggleSearchEntry } from './appearance-status-bar-git-blame-toggle-search'
 
-export const getStatusBarToggles = createLocalizedCatalog(
+const getAllStatusBarToggles = createLocalizedCatalog(
   (): readonly {
     id: StatusBarItem
     title: string
@@ -262,3 +263,12 @@ export const getStatusBarToggles = createLocalizedCatalog(
     getGitBlameStatusBarToggleSearchEntry()
   ]
 )
+
+export const getStatusBarToggles = createLocalizedCatalog(() => {
+  const toggles = getAllStatusBarToggles()
+  return EXTERNAL_AI_ACCOUNTS_ENABLED
+    ? toggles
+    : toggles.filter(
+        ({ id }) => id === 'ssh' || id === 'ports' || id === 'resource-usage' || id === 'git-blame'
+      )
+})

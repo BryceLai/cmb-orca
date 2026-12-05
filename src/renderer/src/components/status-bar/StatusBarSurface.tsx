@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
 import { PanelsTopLeft } from 'lucide-react'
@@ -96,7 +97,11 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
-      <StatusBarUsageArea controller={controller} />
+      {EXTERNAL_AI_ACCOUNTS_ENABLED ? (
+        <StatusBarUsageArea controller={controller} />
+      ) : (
+        <div className="min-w-0 flex-1" />
+      )}
 
       {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of
           compressing; the row's padding keeps edge badges and focus rings inside the scroll box. */}

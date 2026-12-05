@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../shared/agent-accounts/external-ai-accounts-enabled'
 import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdateReviewHost'
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
@@ -156,8 +157,12 @@ function App(): React.JSX.Element {
           <SkillFreshnessNudge />
           {/* One account-link confirm at a time, over whatever screen the owner is on. */}
           <WorktreeBaseFallbackDialog />
-          <AccountSwitchDialog agent="claude" />
-          <AccountSwitchDialog agent="antigravity" />
+          {EXTERNAL_AI_ACCOUNTS_ENABLED ? (
+            <>
+              <AccountSwitchDialog agent="claude" />
+              <AccountSwitchDialog agent="antigravity" />
+            </>
+          ) : null}
           <PinnedTabCloseDialog />
           <RunningTerminalCloseDialog />
         </>

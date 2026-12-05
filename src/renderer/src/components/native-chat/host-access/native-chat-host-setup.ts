@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { useManagedAccountSignIn } from './native-chat-managed-account-sign-in'
 import { toast } from 'sonner'
@@ -238,7 +239,7 @@ function useNativeChatSignIn(
     [agent, command, displayCommand, terminal]
   )
   // A managed account owns sign-in: a terminal login after it succeeds would sign in another account.
-  return accountId ? managed : (antigravity ?? viaTerminal)
+  return EXTERNAL_AI_ACCOUNTS_ENABLED ? (accountId ? managed : (antigravity ?? viaTerminal)) : null
 }
 
 function useNativeChatInstall(

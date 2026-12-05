@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { useEffect, useState } from 'react'
 import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
 import { useAppStore } from '../../store'
@@ -150,9 +151,10 @@ function StatsPaneContent({
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
-  const usageOptions = hostName
-    ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
-    : USAGE_ANALYTICS_OPTIONS
+  const usageOptions =
+    hostName || !EXTERNAL_AI_ACCOUNTS_ENABLED
+      ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
+      : USAGE_ANALYTICS_OPTIONS
   const activeUsageOption =
     usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
 

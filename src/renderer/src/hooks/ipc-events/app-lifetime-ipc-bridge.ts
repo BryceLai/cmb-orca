@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { installBrowserInitializationPresentationLifetime } from '@/runtime/web-session-tabs-sync/tab-projection/browser-initialization-presentation'
 import { applySleepingMailWorktrees } from '@/attention/sleeping-mail-worktrees'
 import { observeJiraImageHostStatus } from '@/runtime/jira/runtime-jira-image-cache'
@@ -209,7 +210,9 @@ export function installAppLifetimeIpcEvents(): () => void {
   signalBrowserTabRequestsReadyAfterRestore(unsubs)
   registerBrowserTabActivateIpcBridge(unsubs)
   registerTabLifecycleIpcBridge(unsubs)
-  registerRateLimitIpcBridge(unsubs)
+  if (EXTERNAL_AI_ACCOUNTS_ENABLED) {
+    registerRateLimitIpcBridge(unsubs)
+  }
   registerPluginViewIpcBridge(unsubs)
   registerClaudeAccountSwitchIpcBridge(unsubs)
   registerAntigravityAccountSwitchIpcBridge(unsubs)

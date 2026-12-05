@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { getTerminalAppearanceSearchEntries } from '../terminal/terminal-search'
 import { getSidebarEntries, getWorkspaceCardLayoutEntry } from './appearance-sidebar-search'
@@ -257,8 +258,9 @@ export function getTilingWindowModeEntry(t: Translate = translate): SettingsSear
 
 /** Search entries for every Status Bar control, including the per-provider toggles. */
 export const getStatusBarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  getUsagePercentageDisplayEntry(),
-  getStatusBarUsageFormatEntry(),
+  ...(EXTERNAL_AI_ACCOUNTS_ENABLED
+    ? [getUsagePercentageDisplayEntry(), getStatusBarUsageFormatEntry()]
+    : []),
   ...getStatusBarToggles().map(({ title, description, keywords }) => ({
     title,
     description,

@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { MANAGED_HOSTS_AVAILABLE } from '@/runtime/hosts/managed-hosts-available'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -259,7 +260,8 @@ const getAvailableExperimentalSearchEntries = createLocalizedCatalog(
     Object.entries(getExperimentalSearchEntry()).filter(
       ([key]) =>
         (key !== 'sharedCodexServers' || sharedCodexServersSettingAvailable()) &&
-        (key !== 'ephemeralVms' || MANAGED_HOSTS_AVAILABLE)
+        (key !== 'ephemeralVms' || MANAGED_HOSTS_AVAILABLE) &&
+        (key !== 'accountSwitching' || EXTERNAL_AI_ACCOUNTS_ENABLED)
     )
 )
 

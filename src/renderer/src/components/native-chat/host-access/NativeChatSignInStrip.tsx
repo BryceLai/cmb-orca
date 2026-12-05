@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -41,14 +42,15 @@ export function useAntigravityChatSignInStrip(
   agent: AgentType,
   sessionActive = false
 ): NativeChatSignInStripState | null {
-  const view = useAntigravityChatSignIn(host)
-  const method = useAntigravityChatAuthDetection(host)?.method
-  const prompt = host ? antigravityChatSignInPrompt(view, { sessionActive }) : null
-  if (!host || prompt === null) {
+  const authHost = EXTERNAL_AI_ACCOUNTS_ENABLED ? host : null
+  const view = useAntigravityChatSignIn(authHost)
+  const method = useAntigravityChatAuthDetection(authHost)?.method
+  const prompt = authHost ? antigravityChatSignInPrompt(view, { sessionActive }) : null
+  if (!authHost || prompt === null) {
     return null
   }
   return prompt === 'signingIn' || isAntigravityGoogleMethod(method)
-    ? { prompt, view, agent, host }
+    ? { prompt, view, agent, host: authHost }
     : null
 }
 

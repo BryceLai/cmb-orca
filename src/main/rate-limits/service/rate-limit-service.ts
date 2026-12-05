@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../shared/agent-accounts/external-ai-accounts-enabled'
 import type { BrowserWindow } from 'electron'
 import { hasMiniMaxSessionCookie } from '../../minimax/minimax-cookie-store'
 import { hasMiniMaxApiKey } from '../../minimax/minimax-api-key-store'
@@ -174,6 +175,9 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
     this.pruneInactiveCodexState()
   }
   attach(mainWindow: BrowserWindow): void {
+    if (!EXTERNAL_AI_ACCOUNTS_ENABLED) {
+      return
+    }
     this.detachWindowListeners?.()
     this.mainWindow = mainWindow
     const refreshOnResume = (): void => {
@@ -244,6 +248,9 @@ export class RateLimitService extends RateLimitServiceTargetUsageRead {
   }
 
   start(options: { fetchImmediately?: boolean } = {}): void {
+    if (!EXTERNAL_AI_ACCOUNTS_ENABLED) {
+      return
+    }
     this.publicationStopped = false
     if (options.fetchImmediately !== false) {
       this.clearDeferredStartupRefresh()

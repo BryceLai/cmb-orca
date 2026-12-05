@@ -1,3 +1,4 @@
+import { EXTERNAL_AI_ACCOUNTS_ENABLED } from '../../../shared/agent-accounts/external-ai-accounts-enabled'
 import { isTuiAgentEnabled } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-defaults'
@@ -26,6 +27,9 @@ export function resolveProviderUsagePolicy(
   ui: UsagePolicyUI | undefined,
   context: ProviderUsagePolicyContext
 ): ProviderUsagePolicy {
+  if (!EXTERNAL_AI_ACCOUNTS_ENABLED) {
+    return 'disabled'
+  }
   const statusBarVisible = ui?.statusBarVisible !== false
   const statusBarItems = ui?.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
   const statusBarItemShown = statusBarItems.includes(provider)

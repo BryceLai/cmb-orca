@@ -6,9 +6,11 @@
 
 桌面保留本地项目、终端、Agent、MCP，以及它们调用的本机 CLI。Git 仍可通过系统 Git 使用公司的 SSH 仓库地址。工作区、项目、Bot、自动化和技能安装使用本机。Windows 上可以继续在本机项目中使用 WSL 终端和项目运行环境。Orca 托管的 WSL 主机与临时 VM 配方已退出桌面版，桌面不会重连旧主机。已有主机与工作区记录仍保存在用户数据中，使用这些项目时需在旧版本迁回本机，或重新添加本机可访问的项目目录。
 
-## Orca Cloud 开关
+## Orca Cloud 与外部 AI 账号开关
 
-首版构建默认关闭 Orca 账号及云分享，保留本机 Skills、Bot、Agent 账号及工作区。要验证后续自建服务，在构建或者启动开发实例前设置 `ORCA_CMB_CLOUD_ENABLED=1`，并重新构建 Electron。对接时还需配置内网认证地址和客户端 ID、实现 Orca 会话接口，并为自建域名更新分享服务地址及允许列表。首版部署请勿下发要求 Orca 云登录的 `requireSignIn` 或 `allowedOrgIds` 策略。
+首版构建默认关闭 Orca 账号及云分享，保留本机 Skills、Bot、Agent 及工作区。要验证后续自建服务，在构建或者启动开发实例前设置 `ORCA_CMB_CLOUD_ENABLED=1`，并重新构建 Electron。对接时还需配置内网认证地址和客户端 ID、实现 Orca 会话接口，并为自建域名更新分享服务地址及允许列表。首版部署请勿下发要求 Orca 云登录的 `requireSignIn` 或 `allowedOrgIds` 策略。
+
+首版也关闭外部 AI 厂商账号管理、登录和订阅额度轮询。本地 Agent 仍可使用自身的内网配置。开发时可在构建或启动 Electron 前设置 `ORCA_CMB_PROVIDER_ACCOUNTS_ENABLED=1`，恢复厂商账号功能。
 
 ## 分支与配置
 

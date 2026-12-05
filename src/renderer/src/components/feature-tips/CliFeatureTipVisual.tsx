@@ -64,10 +64,7 @@ export function CliFeatureTipVisual(): JSX.Element {
         <div className="space-y-1.5 px-3 py-3 font-mono text-[10.5px] leading-[1.35] text-foreground">
           <div className="truncate text-muted-foreground">
             <span className="mr-1.5 text-foreground">●</span>
-            {t(
-              'auto.components.feature.tips.CliFeatureTipVisual.22e62f3bab',
-              'Claude Code session started'
-            )}
+            {t('auto.components.feature.tips.CliFeatureTipVisual.22e62f3bab', 'Pi session started')}
           </div>
           {CLI_AGENT_COMMANDS.map((command, index) => {
             const isVisible = index < visibleCommandCount

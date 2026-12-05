@@ -27,9 +27,6 @@ export function initializeMainProcessAccountServices(
   core: DesktopCore,
   { store, homePath, isQuitting, openExternal }: DesktopAccountServiceDeps
 ): void {
-  if (!core.claudeUsage || !core.codexUsage) {
-    throw new Error('Usage stores must be initialized before account services')
-  }
   const agentView = getClaudeAgentViewService()
   void agentView.reconcile(store.getSettings())
   store.onSettingsChanged((_updates, settings) => void agentView.reconcile(settings))

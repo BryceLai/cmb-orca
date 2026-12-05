@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { JSX } from 'react'
 import { ChevronDown, Workflow } from 'lucide-react'
-import { ClaudeIcon, OpenAIIcon } from '../../status-bar/accounts/provider-icons'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import {
   BUBBLE_FLIGHT_MS,
   BUBBLE_GAP_MS,
@@ -23,8 +23,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
 
 const INITIAL_CHILD_PENDING: RowPending = {
-  'child-codex': true,
-  'child-claude': true
+  'child-codebuddy': true,
+  'child-pi': true
 }
 
 const CHILD_ONE_CREATE_MS = ORCHESTRATION_CLI_COMMAND_TIMINGS_MS[0]
@@ -82,14 +82,14 @@ export function OrchestrationPage(props: {
       arrows.innerHTML = ''
       return
     }
-    const codexEl = stage.querySelector('[data-feature-wall-card="child"]')
-    const claudeEl = stage.querySelector('[data-feature-wall-card="child-claude"]')
+    const codebuddyEl = stage.querySelector('[data-feature-wall-card="child"]')
+    const piEl = stage.querySelector('[data-feature-wall-card="child-pi"]')
     const paths: string[] = []
-    if (codexEl instanceof HTMLElement) {
-      paths.push(arrowPathFromCoordTo(coordEl, codexEl, stageRect))
+    if (codebuddyEl instanceof HTMLElement) {
+      paths.push(arrowPathFromCoordTo(coordEl, codebuddyEl, stageRect))
     }
-    if (claudeEl instanceof HTMLElement) {
-      paths.push(arrowPathFromCoordTo(coordEl, claudeEl, stageRect))
+    if (piEl instanceof HTMLElement) {
+      paths.push(arrowPathFromCoordTo(coordEl, piEl, stageRect))
     }
     arrows.innerHTML = paths.map((d) => `<path d="${d}"/>`).join('')
   }, [])
@@ -192,7 +192,7 @@ export function OrchestrationPage(props: {
           setRowPending((p) => ({ ...p, [beat.to]: false }))
         }
         const replacement =
-          beat.to === 'coord-claude' && beat.coordMsg ? beat.coordMsg : (beat.recipientMsg ?? '')
+          beat.to === 'coord-pi' && beat.coordMsg ? beat.coordMsg : (beat.recipientMsg ?? '')
         if (replacement) {
           setRowMessages((m) => ({ ...m, [beat.to]: replacement }))
           setRowFlash((f) => ({ ...f, [beat.to]: (f[beat.to] ?? 0) + 1 }))
@@ -286,14 +286,14 @@ export function OrchestrationPage(props: {
           dataCard="coord"
           rows={[
             <AgentRow
-              key="coord-claude"
-              agentKey="coord-claude"
-              icon={<ClaudeIcon size={13} />}
-              state={rowState['coord-claude']}
-              message={rowMessages['coord-claude']}
-              flashKey={rowFlash['coord-claude'] ?? 0}
+              key="coord-pi"
+              agentKey="coord-pi"
+              icon={<AgentIcon agent="pi" size={13} />}
+              state={rowState['coord-pi']}
+              message={rowMessages['coord-pi']}
+              flashKey={rowFlash['coord-pi'] ?? 0}
               registerRef={(node) => {
-                rowRefs.current['coord-claude'] = node
+                rowRefs.current['coord-pi'] = node
               }}
             />
           ]}
@@ -349,16 +349,16 @@ export function OrchestrationPage(props: {
                 childPadding
                 rows={[
                   <AgentRow
-                    key="child-codex"
-                    agentKey="child-codex"
-                    icon={<OpenAIIcon size={13} />}
-                    state={rowState['child-codex']}
-                    message={rowMessages['child-codex']}
-                    flashKey={rowFlash['child-codex'] ?? 0}
-                    pending={rowPending['child-codex']}
+                    key="child-codebuddy"
+                    agentKey="child-codebuddy"
+                    icon={<AgentIcon agent="codebuddy" size={13} />}
+                    state={rowState['child-codebuddy']}
+                    message={rowMessages['child-codebuddy']}
+                    flashKey={rowFlash['child-codebuddy'] ?? 0}
+                    pending={rowPending['child-codebuddy']}
                     spawnRow
                     registerRef={(node) => {
-                      rowRefs.current['child-codex'] = node
+                      rowRefs.current['child-codebuddy'] = node
                     }}
                   />
                 ]}
@@ -373,20 +373,20 @@ export function OrchestrationPage(props: {
                   'auto.components.feature.wall.agents.orchestration.OrchestrationPage.childPr2Name',
                   'PR 2/2: withSession middleware'
                 )}
-                dataCard="child-claude"
+                dataCard="child-pi"
                 childPadding
                 rows={[
                   <AgentRow
-                    key="child-claude"
-                    agentKey="child-claude"
-                    icon={<ClaudeIcon size={13} />}
-                    state={rowState['child-claude']}
-                    message={rowMessages['child-claude']}
-                    flashKey={rowFlash['child-claude'] ?? 0}
-                    pending={rowPending['child-claude']}
+                    key="child-pi"
+                    agentKey="child-pi"
+                    icon={<AgentIcon agent="pi" size={13} />}
+                    state={rowState['child-pi']}
+                    message={rowMessages['child-pi']}
+                    flashKey={rowFlash['child-pi'] ?? 0}
+                    pending={rowPending['child-pi']}
                     spawnRow
                     registerRef={(node) => {
-                      rowRefs.current['child-claude'] = node
+                      rowRefs.current['child-pi'] = node
                     }}
                   />
                 ]}

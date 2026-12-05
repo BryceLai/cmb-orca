@@ -28,10 +28,12 @@ export function getRepositoryMcpConfigSearchEntries(
           'auto.components.settings.repository.search.e760e3fae7',
           '.mcp.json'
         ),
-        ...translateSearchKeyword(
-          'auto.components.settings.repository.search.26f42fe773',
-          '.cursor/mcp.json'
-        ),
+        ...(isShippedTuiAgent('cursor')
+          ? translateSearchKeyword(
+              'auto.components.settings.repository.search.26f42fe773',
+              '.cursor/mcp.json'
+            )
+          : []),
         ...(isShippedTuiAgent('claude')
           ? translateSearchKeyword(
               'auto.components.settings.repository.search.db11b337c4',

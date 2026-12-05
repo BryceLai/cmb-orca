@@ -8728,7 +8728,7 @@
           "c12b253997": "プロンプトの例をコピーする",
           "d151e25078": "」",
           "b525ff2b12": "「",
-          "4daa95f25a": "これらのいずれかを、Orca CLI スキルがインストールされているプロジェクトの Claude Code、Codex、または別の Agent に貼り付けます。",
+          "4daa95f25a": "Orca CLI スキルをインストールしたプロジェクトで、いずれかの例を Agent に貼り付けます。",
           "0820b3f84f": "試してみてください — プロンプトの例",
           "1f608e7d60": "プロンプトのコピーに失敗しました。",
           "2b077b5544": "プロンプトをコピーしました。"
@@ -15950,7 +15950,7 @@
             "1c0cb4fabb": "AI作者",
             "bd14e9c42a": "未設定",
             "1f9468c5c9": "{{value0}} はサポートされていません",
-            "unsupportedAgent": "{{agent}} はサポートされていません。Claude、Codex、カスタムのいずれかを選択してください。"
+            "unsupportedAgent": "{{agent}} はサポートされていません。コマンドを入力するには、カスタムを選択してください。"
           },
           "BrowserAnimatedVisual": {
             "46df009982": "無料トライアルを開始する",
@@ -15959,8 +15959,8 @@
             "9e0f530390": "価格設定",
             "0ce7c24b4d": "処理中…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "Claude に送る",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "Pi に送る",
             "3d2352f94b": "変化を説明してください…",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16035,8 +16035,8 @@
             "209713d3c7": "任意"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "メモの送信先",
             "ea4e45b71b": "メモを追加",
             "271ea0cbf3": "キャンセル",
@@ -16104,8 +16104,8 @@
             "17cfdc3344": "グレップ",
             "9923847785": "読む",
             "c0eb94125e": "認証のエッジケースを確認する",
-            "431ca9842a": "Claude Code セッションが開始されました",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi セッションが開始されました",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8秒)",
             "944199e54a": "› カート合計の更新",
             "623881d72e": "checkout.spec.ts",
@@ -16117,7 +16117,7 @@
             "16877e038d": "分割する",
             "a2b114dad0": "右に分割します ·",
             "0bc9ad0cd1": "同じペイン:",
-            "fc84f17fe7": "Codex セッションが開始されました"
+            "fc84f17fe7": "CodeBuddy セッションが開始されました"
           },
           "agent": {
             "capability": {
@@ -16164,14 +16164,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16251,7 +16243,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code セッションが開始されました"
+            "22e62f3bab": "Pi セッションが開始されました"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "ショートカットは <link>設定 → ショートカット</link>でいつでも変更できます。"
@@ -25867,7 +25859,7 @@
     "catalogNotLoaded": "{{agent}} のモデルが読み込まれていません。",
     "retryModels": "再試行",
     "catalogEmpty": "{{agent}}に利用可能なモデルはありません。",
-    "search": "検索、例: Opus 5.5…",
+    "search": "Agent とモデルを検索…",
     "searchAgents": "Agent を検索…",
     "configure": "{{agent}} を設定",
     "arguments": "引数",

@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from 'react'
-import { ClaudeIcon } from '@/components/status-bar/accounts/provider-icons'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { FeatureWallClickRing } from '../storyboard-interaction/FeatureWallClickRing'
@@ -212,14 +212,14 @@ export function BrowserStoryboardWindow(props: {
                 ref={targets.sendButtonRef}
                 aria-label={t(
                   'auto.components.feature.wall.BrowserAnimatedVisual.0f8481e1a7',
-                  'Send to Claude'
+                  'Send to Pi'
                 )}
                 className={cn(
                   'inline-flex size-5 shrink-0 items-center justify-center rounded border border-border bg-muted text-foreground transition-[background-color,transform] duration-150',
                   phase === 'send-click' ? 'scale-[0.92] bg-foreground/[0.12]' : null
                 )}
               >
-                <ClaudeIcon size={12} />
+                <AgentIcon agent="pi" size={12} />
               </span>
             </div>
           </div>

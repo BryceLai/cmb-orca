@@ -72,8 +72,8 @@ export type DesktopCoreNative = {
   startObservers(): void
   getWorkingAgentCount(): number
   startUsageBackend(history: UsageWorktreeHistory): {
-    claudeUsage: AutomationUsageClient
-    codexUsage: AutomationUsageClient
+    claudeUsage?: AutomationUsageClient
+    codexUsage?: AutomationUsageClient
   }
   getDesktopWindowStatus(): RuntimeDesktopWindowStatus
   sendTerminalSideEffects(batch: TerminalSideEffectBatch): void
@@ -139,8 +139,8 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   )
   core.usageWorktreeHistory = usageWorktrees
   const usage = native.startUsageBackend(usageWorktrees)
-  core.claudeUsage = usage.claudeUsage
-  core.codexUsage = usage.codexUsage
+  core.claudeUsage = usage.claudeUsage ?? null
+  core.codexUsage = usage.codexUsage ?? null
 }
 
 async function sweepOrphanedAgentBrowserSessionsIfPresent(
@@ -249,8 +249,8 @@ export async function composeDesktopCore(
   core.automations = createRuntimeAutomationService({
     store,
     runtime,
-    claudeUsage: core.claudeUsage!,
-    codexUsage: core.codexUsage!,
+    claudeUsage: core.claudeUsage ?? undefined,
+    codexUsage: core.codexUsage ?? undefined,
     // Remote clients mirror schedules; only server processes execute remote_host_service ownership.
     allowRemoteHostScheduling: native.isServeMode(),
     // A macOS update closes windows long before will-quit.
@@ -288,11 +288,6 @@ export async function composeDesktopCore(
       startCodexStateDbBackfillRecoveryInBackground(getOrcaManagedCodexHomePath())
     })
   }
-  // Grok's, Cursor's and Droid's own MCP files follow the host list.
-  void providerMaintenanceReady.then(async () => {
-    const { startMcpAgentFileSync } = await import('../mcp-servers/agent-files/mcp-agent-file-sync')
-    deps.registerCleanup(startMcpAgentFileSync())
-  })
   if (isShippedTuiAgent('codex')) {
     // Register launch reconciliation now; defer background probes and scratch cleanup until first paint.
     startCodexHooks({

@@ -8,8 +8,7 @@ const CMB_AGENT_IDS = [
   'qwen-code',
   'kimi',
   'dsh',
-  'codebuddy',
-  'mimo-code'
+  'codebuddy'
 ] as const satisfies readonly TuiAgent[]
 
 const shippedAgentIds: ReadonlySet<string> = new Set(CMB_AGENT_IDS)

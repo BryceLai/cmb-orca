@@ -99,7 +99,7 @@ export const BotsTipGroupVisual = memo(function BotsTipGroupVisual({
                   {t('featureTips.botsTeammate.groupBuilding', 'Building it.')}
                   <NativeChatEventRow
                     className="mt-0.5"
-                    icon={<AgentIcon agent="claude" size={14} />}
+                    icon={<AgentIcon agent="pi" size={14} />}
                     badge={time >= p.workerDone ? null : 'running'}
                   >
                     {t('components.native-chat.agentMessage.row.started', 'Started')}{' '}

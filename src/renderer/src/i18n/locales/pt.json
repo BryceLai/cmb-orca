@@ -9598,7 +9598,7 @@
           "c12b253997": "Copiar prompt de exemplo",
           "d151e25078": "\"",
           "b525ff2b12": "\"",
-          "4daa95f25a": "Cole qualquer um destes no Claude Code, Codex, ou outro agente em um projeto onde a skill da CLI do Orca está instalada.",
+          "4daa95f25a": "Cole um destes exemplos em um agente de um projeto em que a habilidade da CLI do Orca esteja instalada.",
           "0820b3f84f": "Experimente — prompts de exemplo",
           "1f608e7d60": "Falha ao copiar o prompt.",
           "2b077b5544": "Prompt copiado."
@@ -16655,8 +16655,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "revisar casos extremos de autenticação",
-            "431ca9842a": "Sessão do Claude Code iniciada",
-            "000106adfe": "claude",
+            "431ca9842a": "Sessão do Pi iniciada",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8s)",
             "944199e54a": "› atualizações do total do carrinho",
             "623881d72e": "checkout.spec.ts",
@@ -16668,7 +16668,7 @@
             "16877e038d": "divide para baixo",
             "a2b114dad0": "divide para a direita ·",
             "0bc9ad0cd1": "Mesmo painel:",
-            "fc84f17fe7": "Sessão do Codex iniciada"
+            "fc84f17fe7": "Sessão do CodeBuddy iniciada"
           },
           "ReviewPRViewAnimatedVisual": {
             "7c2808ecff": "truncamento antes do merge.",
@@ -16700,8 +16700,8 @@
             "9e0f530390": "Preços",
             "0ce7c24b4d": "Trabalhando…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "Enviar para o Claude",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "Enviar para o Pi",
             "3d2352f94b": "Descreva a alteração…",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16805,7 +16805,7 @@
             "1c0cb4fabb": "Autor de IA",
             "bd14e9c42a": "Não configurado",
             "1f9468c5c9": "{{value0}} não suportado",
-            "unsupportedAgent": "{{agent}} não é suportado. Escolha Claude, Codex ou Personalizado."
+            "unsupportedAgent": "{{agent}} não é suportado. Escolha Personalizado para inserir um comando."
           },
           "ConnectIntegrationsList": {
             "33b650af52": "Conecte onde sua equipe rastreia o trabalho. O Orca inicia espaços de trabalho com o título, link e contexto da issue já anexados.",
@@ -16854,8 +16854,8 @@
             "6e3d62b816": "Abrir Acesso Total ao Disco"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "Enviar notas para",
             "ea4e45b71b": "Adicionar nota",
             "271ea0cbf3": "Cancelar",
@@ -16888,14 +16888,6 @@
             "readingIssue": "Lendo issue #{{number}}…"
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16952,7 +16944,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Sessão do Claude Code iniciada"
+            "22e62f3bab": "Sessão do Pi iniciada"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "Altere o atalho a qualquer momento em <link>Configurações → Atalhos</link>."
@@ -26637,7 +26629,7 @@
     "catalogNotLoaded": "Os modelos de {{agent}} não foram carregados.",
     "retryModels": "Tentar novamente",
     "catalogEmpty": "{{agent}} não tem modelos disponíveis.",
-    "search": "Pesquisar, por exemplo, Opus 5.5…",
+    "search": "Pesquisar agentes e modelos…",
     "searchAgents": "Pesquisar agentes…",
     "configure": "Configurar {{agent}}",
     "arguments": "Argumentos",

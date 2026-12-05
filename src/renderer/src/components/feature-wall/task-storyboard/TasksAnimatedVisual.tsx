@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { JSX } from 'react'
 import { ArrowRight, CircleDot } from 'lucide-react'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { ClaudeIcon } from '../../status-bar/accounts/provider-icons'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { FeatureWallClickRing } from '../storyboard-interaction/FeatureWallClickRing'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -309,7 +309,7 @@ export function TasksAnimatedVisual(props: { reducedMotion: boolean }): JSX.Elem
                 <span className="inline-flex size-4 items-center justify-center">
                   <AgentStateDot state="working" size="md" />
                 </span>
-                <ClaudeIcon size={14} />
+                <AgentIcon agent="pi" size={14} />
                 <span className="truncate font-mono text-[11px] leading-[1.2] text-muted-foreground">
                   {t(
                     'auto.components.feature.wall.TasksAnimatedVisual.readingIssue',

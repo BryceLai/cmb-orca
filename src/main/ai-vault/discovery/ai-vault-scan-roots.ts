@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { join } from 'node:path'
 import { isWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
@@ -51,12 +52,14 @@ export async function resolveLocalAiVaultScanRoots(): Promise<{
 }> {
   const [additionalCodexHomes, wsl] = await Promise.all([
     // Confirmed only: a stale list could name a distro that stopped; a failed probe drops WSL homes.
-    filterPathsToRunningWslDistrosAsync(configuredAdditionalCodexHomePaths(), {
-      requireConfirmed: true
-    }).catch(() => configuredAdditionalCodexHomePaths().filter((home) => !isWslUncPath(home))),
+    isShippedTuiAgent('codex')
+      ? filterPathsToRunningWslDistrosAsync(configuredAdditionalCodexHomePaths(), {
+          requireConfirmed: true
+        }).catch(() => configuredAdditionalCodexHomePaths().filter((home) => !isWslUncPath(home)))
+      : [],
     scanWslHomeDirs()
   ])
-  const devinAccountCliDirs = managedDevinCliDirectories()
+  const devinAccountCliDirs = isShippedTuiAgent('devin') ? managedDevinCliDirectories() : []
   return {
     wslConfirmed: wsl.confirmed,
     roots: {
@@ -65,19 +68,30 @@ export async function resolveLocalAiVaultScanRoots(): Promise<{
       ),
       wslHomeDirs: wsl.homes,
       // Scanner workers have no account router; supply profile roots from this process.
-      claudeProfileProjectsDirs: claudeProfileHistoryDirs('projects'),
-      opencodeAccountDataDirs: managedOpenCodeAccountDataDirs(),
+      claudeProfileProjectsDirs: isShippedTuiAgent('claude')
+        ? claudeProfileHistoryDirs('projects')
+        : [],
+      opencodeAccountDataDirs: isShippedTuiAgent('opencode')
+        ? managedOpenCodeAccountDataDirs()
+        : [],
       devinAccountCliDirs,
       // The chat host's state root, as structured-session-account-home resolves it.
-      antigravityChatBrainDir: antigravityChatBrainDir(getProfileUserDataPath()),
+      antigravityChatBrainDir: isShippedTuiAgent('antigravity')
+        ? antigravityChatBrainDir(getProfileUserDataPath())
+        : undefined,
       orcaJournalDbPath: journalDomainDatabasePath(getProfileUserDataPath()),
       ...(getAiVaultSessionSources().getFolderWorkspacePathsById
         ? { folderWorkspacePathsById: getAiVaultSessionSources().getFolderWorkspacePathsById!() }
         : {}),
-      wslOpenCodeReaders: await prepareOpenCodeWslReaders(
-        wsl.homes,
-        [defaultDevinCliDirectory(), ...devinAccountCliDirs].map((dir) => join(dir, 'sessions.db'))
-      ),
+      wslOpenCodeReaders:
+        isShippedTuiAgent('opencode') || isShippedTuiAgent('devin')
+          ? await prepareOpenCodeWslReaders(
+              wsl.homes,
+              [defaultDevinCliDirectory(), ...devinAccountCliDirs].map((dir) =>
+                join(dir, 'sessions.db')
+              )
+            )
+          : [],
       // Runtime-addressed callers restamp host-local results at the RPC edge instead of rescanning.
       executionHostId: LOCAL_EXECUTION_HOST_ID
     }

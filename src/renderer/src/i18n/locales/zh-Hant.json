@@ -9459,7 +9459,7 @@
           "c12b253997": "複製範例提示詞",
           "d151e25078": "」",
           "b525ff2b12": "「",
-          "4daa95f25a": "將其中任何內容貼上到安裝了 Orca CLI 技能的專案中的 Claude Code、Codex 或其他代理程式中。",
+          "4daa95f25a": "在已安裝 Orca CLI 技能的專案中，將任一範例貼到 Agent。",
           "0820b3f84f": "嘗試一下 — 範例提示詞",
           "1f608e7d60": "複製提示詞失敗。",
           "2b077b5544": "已複製提示詞。"
@@ -16669,7 +16669,7 @@
             "1c0cb4fabb": "AI 作者",
             "bd14e9c42a": "未設定",
             "1f9468c5c9": "{{value0}} 不支援",
-            "unsupportedAgent": "不支援 {{agent}}。請選擇 Claude、Codex 或「自訂」。"
+            "unsupportedAgent": "不支援 {{agent}}。請選擇「自訂」並輸入指令。"
           },
           "BrowserAnimatedVisual": {
             "46df009982": "開始免費試用",
@@ -16678,8 +16678,8 @@
             "9e0f530390": "定價",
             "0ce7c24b4d": "處理中…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "傳送給 Claude",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "傳送給 Pi",
             "3d2352f94b": "描述一下變化……",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16754,8 +16754,8 @@
             "209713d3c7": "可選"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "傳送備註至",
             "ea4e45b71b": "新增備註",
             "271ea0cbf3": "取消",
@@ -16823,8 +16823,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "讀",
             "c0eb94125e": "審查身分驗證的邊界情況",
-            "431ca9842a": "Claude Code 工作階段已啟動",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi 工作階段已啟動",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "（0.8 秒）",
             "944199e54a": "› 購物車總額更新",
             "623881d72e": "checkout.spec.ts",
@@ -16836,7 +16836,7 @@
             "16877e038d": "向下分割",
             "a2b114dad0": "向右分割 ·",
             "0bc9ad0cd1": "同一窗格：",
-            "fc84f17fe7": "Codex 工作階段已啟動"
+            "fc84f17fe7": "CodeBuddy 工作階段已啟動"
           },
           "agent": {
             "capability": {
@@ -16883,14 +16883,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16970,7 +16962,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 工作階段已啟動"
+            "22e62f3bab": "Pi 工作階段已啟動"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "可隨時在 <link>設定 → 快速鍵</link> 中變更快速鍵。"
@@ -29407,7 +29399,7 @@
     "argumentsTerminalHint": "僅適用於終端機（CLI）啟動",
     "searchAgentModels": "搜尋 {{agent}} 模型…",
     "moreModelsWithCount": "更多模型 ({{total}})",
-    "search": "搜尋，例如 Opus 5.5…",
+    "search": "搜尋 Agent 和模型…",
     "searchAgents": "搜尋代理程式…",
     "configure": "設定 {{agent}}",
     "arguments": "引數",

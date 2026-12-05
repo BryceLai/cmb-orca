@@ -33,7 +33,6 @@ describe('main-build worker and plain-Node entry isolation', () => {
     const guarded = [...new Set(GUARDED_ENTRY_NAMES)].sort()
 
     expect(guarded).toEqual(nonIndexInputs)
-    expect(WORKER_THREAD_ENTRY_NAMES).toContain('claude-conversation-fork-worker-entry')
     expect(WORKER_THREAD_ENTRY_NAMES).toContain('google-pdf-text-worker-entry')
   })
 

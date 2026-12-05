@@ -128,7 +128,7 @@ function WorkbenchTerminalVisualFrame(props: {
           splitOpen={splitOpen}
           reducedMotion={props.reducedMotion}
           lines={props.state.rightLines}
-          isCodex={isTwoAgentsChecklist}
+          isCodeBuddy={isTwoAgentsChecklist}
           promptAccentClass={promptAccentClass}
           showInputLine={props.state.showInputLine}
           promptGlyph={props.state.promptGlyph}

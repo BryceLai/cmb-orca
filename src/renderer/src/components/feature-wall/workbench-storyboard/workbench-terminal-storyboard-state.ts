@@ -28,17 +28,17 @@ export const WORKBENCH_RUN_QUEUE: readonly { name: string; desc: string }[] = [
 ]
 
 export const WORKBENCH_RUN_TICK_MS = 2400
-export const WORKBENCH_CLAUDE_COMMAND = 'claude'
+export const WORKBENCH_PI_COMMAND = 'pi'
 export const WORKBENCH_REVIEW_PROMPT = 'review src/auth for missing error handling'
-export const WORKBENCH_CODEX_COMMAND = 'codex'
-export const WORKBENCH_CODEX_PROMPT = 'fix failing checkout test'
+export const WORKBENCH_CODEBUDDY_COMMAND = 'codebuddy'
+export const WORKBENCH_CODEBUDDY_PROMPT = 'fix failing checkout test'
 export const WORKBENCH_RESPONSE_WIDTHS = [72, 88, 64, 78] as const
 
 export function getTwoAgentsReducedMotionLines(): readonly WorkbenchTerminalLine[] {
   return [
-    { kind: 'submitted-command', text: WORKBENCH_CODEX_COMMAND },
+    { kind: 'submitted-command', text: WORKBENCH_CODEBUDDY_COMMAND },
     { kind: 'session-started' },
-    { kind: 'submitted-prompt', text: WORKBENCH_CODEX_PROMPT },
+    { kind: 'submitted-prompt', text: WORKBENCH_CODEBUDDY_PROMPT },
     { kind: 'agent-action', action: 'Read', target: 'checkout.test.ts' },
     { kind: 'agent-action', action: 'Grep', target: 'timeout checkout' },
     { kind: 'agent-action', action: 'Edit', target: 'src/checkout.ts', working: true }

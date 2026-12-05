@@ -2,7 +2,7 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
 export const CHAT_DEMO_FILE = 'auth.ts'
-export const CHAT_DEMO_MODEL = 'Opus'
+export const CHAT_DEMO_MODEL = 'Pi'
 // Stands in for the file link so translations keep their own word order around it.
 const FILE_SLOT = '\u0001'
 

@@ -1,7 +1,7 @@
 import { withOrcaClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { claudeStartupAnswerObservation } from './child-process/claude-startup-answer-observation'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
-import type * as ClaudeAgentSdk from '@anthropic-ai/claude-agent-sdk'
+import { loadClaudeAgentSdk } from './claude-agent-sdk-loader'
 import type { CanUseTool, OnUserDialog, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk'
 import { spawnProcess } from '@orca/process-host'
 import { buildClaudeChildProcessEnv } from './child-process/claude-child-process-environment'
@@ -28,15 +28,6 @@ import { withLostProviderOutcome } from '../provider-process/provider-process-ex
 
 /** Bound output draining after proven exit so inherited pipes cannot hold close open. */
 export const CLAUDE_READER_DRAIN_AFTER_EXIT_MS = 2_000
-
-/** Lazy import confines SDK executable-search env mutation and missing-package failures to structured Claude. */
-
-let claudeAgentSdk: Promise<typeof ClaudeAgentSdk> | null = null
-
-export function loadClaudeAgentSdk(): Promise<typeof ClaudeAgentSdk> {
-  claudeAgentSdk ??= import('@anthropic-ai/claude-agent-sdk')
-  return claudeAgentSdk
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -103,7 +94,7 @@ export async function openClaudeStreamJsonConnection(
   launch: ClaudeStreamJsonLaunch,
   handlers: ClaudeStreamJsonConnectionHandlers = {},
   spawnImpl: ProviderProcessSpawner = spawnProcess,
-  queryImpl?: typeof ClaudeAgentSdk.query
+  queryImpl?: Awaited<ReturnType<typeof loadClaudeAgentSdk>>['query']
 ): Promise<ClaudeStreamJsonConnection> {
   const { query } = await loadClaudeAgentSdk()
   const startup = claudeStartupAnswerObservation(handlers.onStdout)

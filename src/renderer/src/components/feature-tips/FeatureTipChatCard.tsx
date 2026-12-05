@@ -32,7 +32,7 @@ export function FeatureTipChatCard({
       <div className="flex h-9 shrink-0 items-stretch border-b border-border bg-card">
         <span className="-mb-px flex max-w-[75%] items-center gap-1.5 border-r border-border bg-chat-canvas px-3 text-[11px] whitespace-nowrap text-foreground">
           <span className="shrink-0">
-            <AgentIcon agent="claude" size={12} />
+            <AgentIcon agent="pi" size={12} />
           </span>
           <span className="truncate">{tabTitle}</span>
           <X className="ml-1 size-2.5 shrink-0 text-muted-foreground" />

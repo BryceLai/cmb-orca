@@ -24,7 +24,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import {
-  AI_VAULT_AGENTS,
+  SHIPPED_AI_VAULT_AGENTS,
   type AiVaultAgent,
   type AiVaultGroup,
   type AiVaultScope
@@ -247,7 +247,7 @@ export function VaultViewMenu({
   onReset: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const allAgentsSelected = agents.length === AI_VAULT_AGENTS.length
+  const allAgentsSelected = agents.length === SHIPPED_AI_VAULT_AGENTS.length
   const noAgentsSelected = agents.length === 0
 
   return (
@@ -313,7 +313,7 @@ export function VaultViewMenu({
             </DropdownMenuItem>
           </div>
         </div>
-        {AI_VAULT_AGENTS.map((agent) => (
+        {SHIPPED_AI_VAULT_AGENTS.map((agent) => (
           <DropdownMenuCheckboxItem
             key={agent}
             checked={agents.includes(agent)}

@@ -153,8 +153,8 @@ export default defineCheck({
         agents: [
           {
             terminalId: 't1',
-            title: 'Claude',
-            agent: 'claude',
+            title: 'Pi',
+            agent: 'pi',
             state: 'working',
             stateStartedAt: 0
           }

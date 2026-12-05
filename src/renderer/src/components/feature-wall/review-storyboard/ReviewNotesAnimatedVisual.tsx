@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { JSX } from 'react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import {
-  ClaudeLogo,
-  CodexLogo,
   CornerEnterIcon,
   CursorIcon,
   MessageIcon,
@@ -277,10 +276,10 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           return
         }
 
-        const claudeRow = sendMenu.querySelector<HTMLDivElement>('[data-send-row="claude"]')
-        if (claudeRow) {
-          claudeRow.classList.add('is-hot')
-          moveCursor(claudeRow, 24, 10)
+        const piRow = sendMenu.querySelector<HTMLDivElement>('[data-send-row="pi"]')
+        if (piRow) {
+          piRow.classList.add('is-hot')
+          moveCursor(piRow, 24, 10)
         }
         await wait(540)
         if (cancelled) {
@@ -292,8 +291,8 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
           return
         }
         cursor.classList.remove('is-clicking')
-        if (claudeRow) {
-          claudeRow.classList.remove('is-hot')
+        if (piRow) {
+          piRow.classList.remove('is-hot')
         }
         sendMenu.classList.remove('is-visible')
         sendBtn.classList.add('is-flash')
@@ -392,19 +391,16 @@ export function ReviewNotesAnimatedVisual(props: { reducedMotion: boolean }): JS
               'Send notes to'
             )}
           </div>
-          <div className="ravs-menu-row" data-send-row="claude">
-            <ClaudeLogo />
+          <div className="ravs-menu-row" data-send-row="pi">
+            <AgentIcon agent="pi" size={14} />
             <span>
-              {t(
-                'auto.components.feature.wall.ReviewNotesAnimatedVisual.09094f25e2',
-                'Claude Code'
-              )}
+              {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.09094f25e2', 'Pi')}
             </span>
           </div>
-          <div className="ravs-menu-row" data-send-row="codex">
-            <CodexLogo />
+          <div className="ravs-menu-row" data-send-row="codebuddy">
+            <AgentIcon agent="codebuddy" size={14} />
             <span>
-              {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.5dbd27c4c2', 'Codex')}
+              {t('auto.components.feature.wall.ReviewNotesAnimatedVisual.5dbd27c4c2', 'CodeBuddy')}
             </span>
           </div>
         </div>

@@ -4,14 +4,13 @@ import { Wrench } from 'lucide-react'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { ClaudeIcon, OpenAIIcon } from '../../status-bar/accounts/provider-icons'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
-type ClaudeActivity = { kind: 'tool'; tool: string; arg: string } | { kind: 'msg'; text: ReactNode }
+type PiActivity = { kind: 'tool'; tool: string; arg: string } | { kind: 'msg'; text: ReactNode }
 
-const CLAUDE_ACTIVITIES: readonly ClaudeActivity[] = [
+const PI_ACTIVITIES: readonly PiActivity[] = [
   { kind: 'tool', tool: 'Edit', arg: 'auth/withSession.ts' },
   { kind: 'msg', text: 'Looking at the session middleware now…' },
   { kind: 'tool', tool: 'Bash', arg: 'pnpm run typecheck:node' },
@@ -26,38 +25,38 @@ const CLAUDE_ACTIVITIES: readonly ClaudeActivity[] = [
 export function StatusesPage(props: { active: boolean; reducedMotion: boolean }): JSX.Element {
   const t = useTranslate()
   const { active, reducedMotion } = props
-  const [revealed, setRevealed] = useState({ claude: false, opencode: false, codex: false })
-  const [claudeIdx, setClaudeIdx] = useState(0)
-  const [claudeFading, setClaudeFading] = useState(false)
+  const [revealed, setRevealed] = useState({ pi: false, kimi: false, codebuddy: false })
+  const [piIdx, setPiIdx] = useState(0)
+  const [piFading, setPiFading] = useState(false)
 
   useEffect(() => {
     if (!active) {
-      setRevealed({ claude: false, opencode: false, codex: false })
-      setClaudeIdx(0)
-      setClaudeFading(false)
+      setRevealed({ pi: false, kimi: false, codebuddy: false })
+      setPiIdx(0)
+      setPiFading(false)
       return
     }
     if (reducedMotion) {
-      setRevealed({ claude: true, opencode: true, codex: true })
+      setRevealed({ pi: true, kimi: true, codebuddy: true })
       return
     }
     const timeouts: number[] = []
     const schedule = (fn: () => void, delay: number): void => {
       timeouts.push(window.setTimeout(fn, delay))
     }
-    schedule(() => setRevealed((r) => ({ ...r, claude: true })), 700)
-    schedule(() => setRevealed((r) => ({ ...r, opencode: true })), 1200)
-    schedule(() => setRevealed((r) => ({ ...r, codex: true })), 1900)
+    schedule(() => setRevealed((r) => ({ ...r, pi: true })), 700)
+    schedule(() => setRevealed((r) => ({ ...r, kimi: true })), 1200)
+    schedule(() => setRevealed((r) => ({ ...r, codebuddy: true })), 1900)
 
     let idx = 0
     // Pause hidden-window work; keep idx so revealing resumes without skipping an activity.
     const stopCycle = installWindowVisibilityInterval({
       run: () => {
-        setClaudeFading(true)
+        setPiFading(true)
         const swap = window.setTimeout(() => {
-          idx = (idx + 1) % CLAUDE_ACTIVITIES.length
-          setClaudeIdx(idx)
-          setClaudeFading(false)
+          idx = (idx + 1) % PI_ACTIVITIES.length
+          setPiIdx(idx)
+          setPiFading(false)
         }, 280)
         timeouts.push(swap)
       },
@@ -85,12 +84,12 @@ export function StatusesPage(props: { active: boolean; reducedMotion: boolean })
         </div>
         <div className="flex flex-col gap-3 pl-[30px] pr-2 pt-2.5 pb-1">
           <AgentRow
-            icon={<OpenAIIcon size={18} />}
-            name="Codex"
-            state={revealed.codex ? 'permission' : 'working'}
-            permission={revealed.codex}
+            icon={<AgentIcon agent="codebuddy" size={18} />}
+            name="CodeBuddy"
+            state={revealed.codebuddy ? 'permission' : 'working'}
+            permission={revealed.codebuddy}
           >
-            {revealed.codex ? (
+            {revealed.codebuddy ? (
               <span>
                 {t(
                   'auto.components.feature.wall.agents.orchestration.StatusesPage.78f0318ac1',
@@ -107,22 +106,22 @@ export function StatusesPage(props: { active: boolean; reducedMotion: boolean })
               <Skel widthPct={64} />
             )}
           </AgentRow>
-          <AgentRow icon={<ClaudeIcon size={18} />} name="Claude" state="working">
-            {revealed.claude ? (
+          <AgentRow icon={<AgentIcon agent="pi" size={18} />} name="Pi" state="working">
+            {revealed.pi ? (
               <span
                 className={cn(
                   'block transition-opacity duration-[280ms]',
-                  claudeFading ? 'opacity-0' : 'opacity-100'
+                  piFading ? 'opacity-0' : 'opacity-100'
                 )}
               >
-                <ClaudeActivityLine activity={CLAUDE_ACTIVITIES[claudeIdx]} />
+                <PiActivityLine activity={PI_ACTIVITIES[piIdx]} />
               </span>
             ) : (
               <Skel widthPct={78} />
             )}
           </AgentRow>
-          <AgentRow icon={<AgentIcon agent="opencode" size={18} />} name="OpenCode" state="done">
-            {revealed.opencode ? (
+          <AgentRow icon={<AgentIcon agent="kimi" size={18} />} name="Kimi" state="done">
+            {revealed.kimi ? (
               <span>
                 {t(
                   'auto.components.feature.wall.agents.orchestration.StatusesPage.139e3d7458',
@@ -173,7 +172,7 @@ function AgentRow(props: {
   )
 }
 
-function ClaudeActivityLine(props: { activity: ClaudeActivity }): JSX.Element {
+function PiActivityLine(props: { activity: PiActivity }): JSX.Element {
   const a = props.activity
   if (a.kind === 'msg') {
     return <span>{a.text}</span>

@@ -236,9 +236,6 @@ importers:
 
   .:
     dependencies:
-      '@anthropic-ai/claude-agent-sdk':
-        specifier: 0.3.330
-        version: 0.3.330(@anthropic-ai/sdk@0.122.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.1(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
       '@linear/sdk':
         specifier: ^97.0.0
         version: 97.0.0(graphql@16.14.2)
@@ -291,6 +288,9 @@ importers:
       '@actions/expressions':
         specifier: 0.3.61
         version: 0.3.61
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 0.3.330
+        version: 0.3.330(@anthropic-ai/sdk@0.122.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.1(supports-color@7.2.0)(zod@4.6.7))(zod@4.6.7)
       '@ast-grep/cli':
         specifier: 0.51.1
         version: 0.51.1

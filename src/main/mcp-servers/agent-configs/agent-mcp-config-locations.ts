@@ -154,7 +154,7 @@ export function agentMcpProjectConfigLocations(
   agent: McpConfigAgent,
   projectPath: string
 ): AgentMcpConfigLocation[] {
-  if ((agent === 'claude' || agent === 'codex') && !isShippedTuiAgent(agent)) {
+  if (!isShippedTuiAgent(agent)) {
     return []
   }
   const format = formatOf(agent)
@@ -172,7 +172,7 @@ export async function agentMcpConfigLocations(
   context: AgentMcpConfigContext,
   projectPath?: string
 ): Promise<AgentMcpConfigLocation[]> {
-  if ((agent === 'claude' || agent === 'codex') && !isShippedTuiAgent(agent)) {
+  if (!isShippedTuiAgent(agent)) {
     return []
   }
   const format = formatOf(agent)

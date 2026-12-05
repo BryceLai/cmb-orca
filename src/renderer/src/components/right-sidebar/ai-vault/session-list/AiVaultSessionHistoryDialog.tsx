@@ -8,7 +8,7 @@ import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useTranslate } from '@/i18n/use-translate'
 import {
-  AI_VAULT_AGENTS,
+  SHIPPED_AI_VAULT_AGENTS,
   aiVaultHistoryAgents
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import AiVaultPanel from '../panel/AiVaultPanel'
@@ -87,7 +87,9 @@ export default function AiVaultSessionHistoryDialog(): React.JSX.Element | null 
             workspace={request.workspace}
             initialQuery={request.initialQuery}
             // An agent the filter doesn't list leaves every agent shown rather than none.
-            initialAgents={request.agent ? aiVaultHistoryAgents(request.agent) : AI_VAULT_AGENTS}
+            initialAgents={
+              request.agent ? aiVaultHistoryAgents(request.agent) : SHIPPED_AI_VAULT_AGENTS
+            }
             onSessionOpened={closeModal}
             resumeHere={{
               tabId: request.chatTabId,

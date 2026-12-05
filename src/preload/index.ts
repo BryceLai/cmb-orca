@@ -1,3 +1,4 @@
+import { AGENT_USAGE_ANALYTICS_AVAILABLE } from '../shared/backend/backend-service-contract'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
 import { installHiddenWindowFramePump } from './renderer/hidden-window-frame-pump'
@@ -180,10 +181,14 @@ const api = {
   ui: uiApi,
   stats: statsApi,
   memory: memoryApi,
-  claudeUsage: claudeUsageApi,
-  codexUsage: codexUsageApi,
-  openCodeUsage: openCodeUsageApi,
-  museUsage: museUsageApi,
+  ...(AGENT_USAGE_ANALYTICS_AVAILABLE
+    ? {
+        claudeUsage: claudeUsageApi,
+        codexUsage: codexUsageApi,
+        openCodeUsage: openCodeUsageApi,
+        museUsage: museUsageApi
+      }
+    : {}),
   aiVault: aiVaultApi,
   nativeChat: nativeChatApi,
   runtime: runtimeApi,

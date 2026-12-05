@@ -68,7 +68,7 @@ export const MCP_CONFIG_CANDIDATES = (
       serversPath: ['mcpServers']
     }
   ] satisfies McpConfigCandidate[]
-).filter(({ format }) => format !== 'claude' || isShippedTuiAgent('claude'))
+).filter(({ format }) => format === 'workspace' || isShippedTuiAgent(format))
 
 export const MCP_STARTER_CONFIG = `{
   "mcpServers": {}

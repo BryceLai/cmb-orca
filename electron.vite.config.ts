@@ -246,7 +246,7 @@ export const electronViteConfig: UserConfig = {
   },
   preload: {
     plugins: LAYOUT_OWNER_FOLD_PLUGINS,
-    define: DARK_BUILD_DEFINES,
+    define: { ...DARK_BUILD_DEFINES, CMB_UPSTREAM_AGENT_TEST_CATALOG: 'false' },
     build: {
       externalizeDeps: false,
       rollupOptions: { output: ONE_BYTE_UNMINIFIED_OUTPUT }

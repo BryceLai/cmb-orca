@@ -1,10 +1,8 @@
-import { isShippedTuiAgent } from '../../../../shared/agent-launch/catalog/shipped-agent-roster'
+import { AGENT_USAGE_ANALYTICS_AVAILABLE } from '../../../../shared/backend/backend-service-contract'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
-export const SHOW_PROVIDER_USAGE_ANALYTICS = (
-  ['claude', 'codex', 'opencode', 'muse'] as const
-).some(isShippedTuiAgent)
+export const SHOW_PROVIDER_USAGE_ANALYTICS = AGENT_USAGE_ANALYTICS_AVAILABLE
 
 export const getStatsPaneSearchEntries = createLocalizedCatalog(() => [
   {

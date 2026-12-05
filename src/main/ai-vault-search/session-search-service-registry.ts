@@ -17,7 +17,7 @@ import {
   type SessionSearchTransport
 } from '../../shared/ai-vault/search/ai-vault-search-transport'
 import type { SessionSearchService } from './session-search-service'
-import { AI_VAULT_AGENTS } from '../../shared/ai-vault/contracts/ai-vault-types'
+import { SHIPPED_AI_VAULT_AGENTS } from '../../shared/ai-vault/contracts/ai-vault-types'
 import { compatibleSearchAgents } from '../../shared/ai-vault/search/ai-vault-search-agent-compatibility'
 
 let service: SessionSearchService | null = null
@@ -41,11 +41,13 @@ export async function searchSessionService(
   const { within, supportedAgents, supportsQoderHistory, supportsJcodeHistory, ...request } = parsed
   // Older clients reject the whole page when a hit has an unknown agent tag.
   const requestedAgents = request.filters?.agents
-  const agents = requestedAgents?.length ? requestedAgents : AI_VAULT_AGENTS
+  const agents = requestedAgents?.length
+    ? SHIPPED_AI_VAULT_AGENTS.filter((agent) => requestedAgents.includes(agent))
+    : SHIPPED_AI_VAULT_AGENTS
   const compatibleAgents = compatibleSearchAgents(
     agents,
     transport === 'ipc'
-      ? { supportedAgents: [...AI_VAULT_AGENTS] }
+      ? { supportedAgents: [...SHIPPED_AI_VAULT_AGENTS] }
       : {
           // An explicit tag also proves the requesting parser understands that agent.
           supportedAgents:
@@ -103,9 +105,9 @@ export async function sessionSearchServiceStatus(
   return redactStatusForTransport(
     AiVaultSearchStatusSchema.parse({
       ...(service ? await service.status() : unavailableSessionSearchStatus()),
-      supportedAgents: [...AI_VAULT_AGENTS],
-      supportsQoderHistory: true,
-      supportsJcodeHistory: true
+      supportedAgents: [...SHIPPED_AI_VAULT_AGENTS],
+      supportsQoderHistory: SHIPPED_AI_VAULT_AGENTS.includes('qoder'),
+      supportsJcodeHistory: SHIPPED_AI_VAULT_AGENTS.includes('jcode')
     }),
     transport
   )

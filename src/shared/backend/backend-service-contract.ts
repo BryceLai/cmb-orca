@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../agent-launch/catalog/shipped-agent-roster'
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import type { RuntimeRpcResponse } from '../remote-runtime/rpc/runtime-rpc-envelope'
@@ -43,6 +44,10 @@ export const UsageProviderSchema = lazyZodSchema(() =>
   z.enum(['claudeUsage', 'codexUsage', 'openCodeUsage', 'museUsage'])
 )
 export type UsageProviderKey = z.infer<typeof UsageProviderSchema>
+
+export const AGENT_USAGE_ANALYTICS_AVAILABLE = (
+  ['claude', 'codex', 'opencode', 'muse'] as const
+).some(isShippedTuiAgent)
 export const UsageActionSchema = lazyZodSchema(() =>
   z.enum([
     'getScanState',

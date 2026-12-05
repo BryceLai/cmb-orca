@@ -52,7 +52,7 @@ export async function runTerminalPhase(ctx: TerminalPhaseContext): Promise<void>
   }
   const startEl = term.querySelector<HTMLDivElement>('[data-term-line-start]')
   if (startEl) {
-    startEl.innerHTML = '<span class="ravs-term-muted">● Claude Code session started</span>'
+    startEl.innerHTML = '<span class="ravs-term-muted">● Pi session started</span>'
   }
   await wait(520)
   if (isCancelled()) {

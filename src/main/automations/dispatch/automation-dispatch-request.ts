@@ -34,7 +34,7 @@ import {
   ORCAD_FENCED_AUTOMATION
 } from '../ownership/orcad-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 
 export { AutomationDispatchCancelledError }
 
@@ -209,7 +209,7 @@ export async function requestAutomationDispatch(
           )
         }
         // Saved automations can name a removed agent (Gemini CLI); refuse before either surface looks it up.
-        if (!isTuiAgent(automation.agentId)) {
+        if (!isShippedTuiAgent(automation.agentId)) {
           throw new Error(UNSUPPORTED_AUTOMATION_AGENT_MESSAGE)
         }
         const latestTarget = resolveCurrentTarget()

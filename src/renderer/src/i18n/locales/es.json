@@ -9002,7 +9002,7 @@
           "c12b253997": "Copiar prompt de ejemplo",
           "d151e25078": "\"",
           "b525ff2b12": "\"",
-          "4daa95f25a": "Pega cualquiera de estos en Claude Code, Codex u otro agente en un proyecto donde esté instalado el skill Orca CLI.",
+          "4daa95f25a": "Pega cualquiera de estos ejemplos en un agente de un proyecto donde esté instalada la habilidad de Orca CLI.",
           "0820b3f84f": "Pruébalo: prompts de ejemplo",
           "1f608e7d60": "No se pudo copiar el prompt.",
           "2b077b5544": "Prompt copiado."
@@ -16357,7 +16357,7 @@
             "1c0cb4fabb": "Autor de IA",
             "bd14e9c42a": "No configurado",
             "1f9468c5c9": "{{value0}} no compatible",
-            "unsupportedAgent": "{{agent}} no es compatible. Elige Claude, Codex o Personalizado."
+            "unsupportedAgent": "{{agent}} no es compatible. Elige Personalizado para introducir un comando."
           },
           "BrowserAnimatedVisual": {
             "46df009982": "Comienza tu prueba gratuita",
@@ -16366,8 +16366,8 @@
             "9e0f530390": "Precios",
             "0ce7c24b4d": "Trabajando…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "Enviar a Claude",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "Enviar a Pi",
             "3d2352f94b": "Describe el cambio...",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16442,8 +16442,8 @@
             "209713d3c7": "Opcional"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "Enviar notas a",
             "ea4e45b71b": "Agregar nota",
             "271ea0cbf3": "Cancelar",
@@ -16511,8 +16511,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "revisar casos extremos de autenticación",
-            "431ca9842a": "Sesión de Claude Code iniciada",
-            "000106adfe": "claude",
+            "431ca9842a": "Sesión de Pi iniciada",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8s)",
             "944199e54a": "› se actualiza el total del carrito",
             "623881d72e": "checkout.spec.ts",
@@ -16524,7 +16524,7 @@
             "16877e038d": "se divide",
             "a2b114dad0": "se divide a la derecha ·",
             "0bc9ad0cd1": "Mismo panel:",
-            "fc84f17fe7": "Sesión del Codex iniciada"
+            "fc84f17fe7": "Sesión del CodeBuddy iniciada"
           },
           "agent": {
             "capability": {
@@ -16571,14 +16571,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16658,7 +16650,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Sesión de Claude Code iniciada"
+            "22e62f3bab": "Sesión de Pi iniciada"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "Puedes cambiar el atajo en cualquier momento en <link>Ajustes → Atajos</link>."
@@ -26680,7 +26672,7 @@
     "catalogNotLoaded": "Los modelos de {{agent}} no se han cargado.",
     "retryModels": "Reintentar",
     "catalogEmpty": "{{agent}} no tiene modelos disponibles.",
-    "search": "Buscar, p. ej., Opus 5.5…",
+    "search": "Buscar agentes y modelos…",
     "searchAgents": "Buscar agentes…",
     "configure": "Configurar {{agent}}",
     "arguments": "Argumentos",

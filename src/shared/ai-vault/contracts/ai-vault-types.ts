@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import type { AiVaultScanIssueText } from '../scanning/ai-vault-scan-issue-copy'
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 import type { AgentSessionAccountHome } from '../../agent-session/lifecycle/accounts/agent-session-account-home'
@@ -49,6 +50,8 @@ export function isAiVaultScanCancelledError(error: unknown): boolean {
 
 export type AiVaultAgent = (typeof AI_VAULT_AGENTS)[number]
 
+export const SHIPPED_AI_VAULT_AGENTS = AI_VAULT_AGENTS.filter(isShippedTuiAgent)
+
 export function isAiVaultAgent(value: unknown): value is AiVaultAgent {
   return AI_VAULT_AGENTS.some((agent) => agent === value)
 }
@@ -56,7 +59,9 @@ export function isAiVaultAgent(value: unknown): value is AiVaultAgent {
 /** The agents Session History may list `agent`'s sessions under. */
 export function aiVaultHistoryAgents(agent: AiVaultAgent): AiVaultAgent[] {
   // One OpenCode store holds both versions' sessions, and the scanner labels current ones `opencode2`.
-  return agent === 'opencode' || agent === 'opencode2' ? ['opencode', 'opencode2'] : [agent]
+  return (
+    agent === 'opencode' || agent === 'opencode2' ? (['opencode', 'opencode2'] as const) : [agent]
+  ).filter(isShippedTuiAgent)
 }
 
 export type AiVaultScope = 'workspace' | 'project' | 'all'

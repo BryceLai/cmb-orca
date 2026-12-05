@@ -6,7 +6,10 @@ import { OpenCodeUsageStore } from '../opencode-usage/store'
 import { MuseUsageStore } from '../muse-usage/store'
 import type { UsageStoreHost } from '../usage/usage-store-host'
 import { stopUsageScanWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
-import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
+import {
+  AGENT_USAGE_ANALYTICS_AVAILABLE,
+  type UsageProviderKey
+} from '../../shared/backend/backend-service-contract'
 
 const rangeSchema = lazyZodSchema(() =>
   z.object({
@@ -87,18 +90,22 @@ function registerUsageQueries<Scope extends string, Range extends string, Kind e
 }
 
 export function createUsageService(host: UsageStoreHost) {
-  const stores = {
-    claudeUsage: new ClaudeUsageStore(host),
-    codexUsage: new CodexUsageStore(host),
-    openCodeUsage: new OpenCodeUsageStore(host),
-    museUsage: new MuseUsageStore(host)
-  }
-  const all = Object.values(stores)
+  const stores = AGENT_USAGE_ANALYTICS_AVAILABLE
+    ? {
+        claudeUsage: new ClaudeUsageStore(host),
+        codexUsage: new CodexUsageStore(host),
+        openCodeUsage: new OpenCodeUsageStore(host),
+        museUsage: new MuseUsageStore(host)
+      }
+    : null
+  const all = stores ? Object.values(stores) : []
   const handlers = new Map<string, Handler>()
-  registerUsageQueries(handlers, 'claudeUsage', stores.claudeUsage)
-  registerUsageQueries(handlers, 'codexUsage', stores.codexUsage)
-  registerUsageQueries(handlers, 'openCodeUsage', stores.openCodeUsage)
-  registerUsageQueries(handlers, 'museUsage', stores.museUsage)
+  if (stores) {
+    registerUsageQueries(handlers, 'claudeUsage', stores.claudeUsage)
+    registerUsageQueries(handlers, 'codexUsage', stores.codexUsage)
+    registerUsageQueries(handlers, 'openCodeUsage', stores.openCodeUsage)
+    registerUsageQueries(handlers, 'museUsage', stores.museUsage)
+  }
   let accepting = true
   const active = new Set<Promise<unknown>>()
   const stop = async (): Promise<void> => {
@@ -122,10 +129,10 @@ export function createUsageService(host: UsageStoreHost) {
     if (!accepting) {
       throw new Error('Usage service is stopping. Try again after Orca reconnects.')
     }
-    if (privileged && method === 'claudeUsage:getAutomationRunUsage') {
+    if (stores && privileged && method === 'claudeUsage:getAutomationRunUsage') {
       return stores.claudeUsage.getAutomationRunUsage(automationSchema.parse(params))
     }
-    if (privileged && method === 'codexUsage:getAutomationRunUsage') {
+    if (stores && privileged && method === 'codexUsage:getAutomationRunUsage') {
       return stores.codexUsage.getAutomationRunUsage(automationSchema.parse(params))
     }
     const handler = handlers.get(method)

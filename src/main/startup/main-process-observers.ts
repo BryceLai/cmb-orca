@@ -1,10 +1,13 @@
 import { app, powerMonitor } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { UsageWorktreeHistory } from '../usage/worktree-attribution/usage-worktree-history'
-import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
 import { BackendSupervisor } from '../backend-desktop/backend-supervisor'
 import { provideHostUsageAnalytics } from '../usage/host-usage-analytics'
-import { BACKEND_PUBLIC_USAGE_METHOD } from '../../shared/backend/backend-service-contract'
+import {
+  AGENT_USAGE_ANALYTICS_AVAILABLE,
+  BACKEND_PUBLIC_USAGE_METHOD,
+  type AutomationUsageClient
+} from '../../shared/backend/backend-service-contract'
 import { AgentAwakeService } from '../power/agent-awake-service'
 import { bindAgentAwakeToHookStatus } from '../power/agent-awake-hook-status-binding'
 import { normalizeComputerAwakeMode } from '../../shared/app-lifecycle/computer-awake-mode'
@@ -210,15 +213,17 @@ export function initializeMainProcessObservers(store: Store): void {
 
 /** The usage utility process stays a main-owned child; core supplies its worktree history. */
 export function startUsageBackend(usageWorktrees: UsageWorktreeHistory): {
-  claudeUsage: AutomationUsageClient
-  codexUsage: AutomationUsageClient
+  claudeUsage?: AutomationUsageClient
+  codexUsage?: AutomationUsageClient
 } {
   const backend = new BackendSupervisor(usageWorktrees)
   state.backend = backend
   // Paired clients get a renderer's usage privileges, never the automation-only methods.
   provideHostUsageAnalytics((call) => backend.callControl(BACKEND_PUBLIC_USAGE_METHOD, call))
-  return {
-    claudeUsage: backend.automationClient('claudeUsage'),
-    codexUsage: backend.automationClient('codexUsage')
-  }
+  return AGENT_USAGE_ANALYTICS_AVAILABLE
+    ? {
+        claudeUsage: backend.automationClient('claudeUsage'),
+        codexUsage: backend.automationClient('codexUsage')
+      }
+    : {}
 }

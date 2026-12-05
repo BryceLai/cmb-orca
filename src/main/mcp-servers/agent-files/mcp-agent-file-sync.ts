@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../../shared/agent-launch/catalog/shipped-agent-roster'
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
 // user allows it per agent, Orca keeps one `orca mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
@@ -62,7 +63,7 @@ export type McpAgentFileSyncDeps = {
 
 export async function syncMcpAgentFiles(deps: McpAgentFileSyncDeps): Promise<void> {
   const { servers, agentFiles } = await readMcpHostList(deps.folder)
-  for (const agent of MCP_FILE_AGENTS) {
+  for (const agent of MCP_FILE_AGENTS.filter(isShippedTuiAgent)) {
     if (agentFiles[agent] && deps.launcher === null) {
       deps.log(`[mcp-servers] Orca's CLI wasn't found, so ${agent}'s MCP file is left as it is`)
       continue

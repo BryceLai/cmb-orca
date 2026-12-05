@@ -85,7 +85,7 @@ export function AiCommitPrSettingsFields({
           <p className="col-start-2 text-2xs leading-snug text-muted-foreground">
             {t(
               'auto.components.feature.wall.AiCommitPrSettingsCard.unsupportedAgent',
-              '{{agent}} is not supported. Choose Claude, Codex, or Custom.',
+              '{{agent}} is not supported. Choose Custom to enter a command.',
               { agent: unsupportedAgentLabel }
             )}
           </p>

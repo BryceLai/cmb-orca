@@ -19,9 +19,6 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
     'src/main/plugins/panels/plugin-source-transpile-worker-entry.ts'
   ),
   'computer-sidecar': resolve('src/main/computer/computer-sidecar.ts'),
-  'claude-conversation-fork-worker-entry': resolve(
-    'src/main/claude/transcripts/claude-conversation-fork-worker-entry.ts'
-  ),
   'stt-worker': resolve('src/main/speech/stt-worker.ts'),
   'warp-theme-parser-worker': resolve('src/main/warp-themes/warp-theme-parser-worker.ts'),
   'session-search-worker-entry': resolve(
@@ -60,30 +57,11 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   'worker-thread-child-process-entry': resolve(
     'src/main/worker-thread-child-process/worker-thread-child-process-entry.ts'
   ),
-  // Usage scans synchronously walk histories/SQLite; keep them off the main loop.
-  'usage-scan-worker-entry': resolve('src/main/usage/scan-worker/usage-scan-worker-entry.ts'),
-  'codex-history-disk-usage-worker-entry': resolve(
-    'src/main/codex/history/disk-usage/codex-history-disk-usage-worker-entry.ts'
-  ),
-  'codex-account-copies-worker-entry': resolve(
-    'src/main/codex/history/shared-store/codex-account-copies-worker-entry.ts'
-  ),
-  'codex-rollout-history-references-worker-entry': resolve(
-    'src/main/codex/history/cleanup/codex-rollout-history-references-worker-entry.ts'
-  ),
-  // Launch trust grants edit large Codex configs and the ownership ledger; keep them off main.
-  'codex-project-trust-worker-entry': resolve(
-    'src/main/codex/trust/project-trust/codex-project-trust-worker-entry.ts'
-  ),
   'workspace-space-scan-worker-entry': resolve(
     'src/main/workspaces/space-analysis/workspace-space-scan-worker-entry.ts'
   ),
   // A long PDF's text extraction would freeze the window on the main thread.
   'google-pdf-text-worker-entry': resolve('src/main/google/google-pdf-text-worker-entry.ts'),
-  // Why: a first account setup can merge a large history tree with sync fs calls.
-  'claude-profile-setup-worker-entry': resolve(
-    'src/main/claude-accounts/profiles/setup/claude-profile-setup-worker-entry.ts'
-  ),
   'profile-state-backup-worker-entry': resolve(
     'src/main/persistence/profile-state/backup/profile-state-backup-worker-entry.ts'
   ),

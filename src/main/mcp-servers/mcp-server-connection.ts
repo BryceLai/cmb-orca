@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 // What `orca mcp connect` bridges an agent to, decided on the host for the session that started it.
 // Only this host's own agents ask (the bridge always runs beside them), and never a Look around or a
 // bot that hasn't opted in to the host list: those sessions get no host servers at launch either.
@@ -109,6 +110,9 @@ export async function mcpServerConnection(
   } = {}
 ): Promise<McpServerConnection> {
   const { workspace, relayOwner } = callerTarget(runtime, caller)
+  if (!isShippedTuiAgent(caller.agent)) {
+    return { on: false }
+  }
   const relay = deps.relay ?? botToolRelay
   const hostGen = relay.hostRevocationGeneration?.(relayOwner)
   const folder = deps.folder ?? mcpHostListFolder()

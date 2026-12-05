@@ -153,10 +153,10 @@ export type PreloadApi = {
   docPreview: DocPreviewApi['docPreview']
   stats: StatsApi
   memory: MemoryApi
-  claudeUsage: ClaudeUsageApi
-  codexUsage: CodexUsageApi
-  openCodeUsage: OpenCodeUsageApi
-  museUsage: MuseUsageApi
+  claudeUsage?: ClaudeUsageApi
+  codexUsage?: CodexUsageApi
+  openCodeUsage?: OpenCodeUsageApi
+  museUsage?: MuseUsageApi
   aiVault: AiVaultApi
   nativeChat: NativeChatApi
   fs: FilesystemApi['fs']

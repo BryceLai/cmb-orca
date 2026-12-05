@@ -17,7 +17,7 @@ export type RuntimeUsageCaller = (
 export function createRuntimeUsageProviderApi<Key extends UsageProviderKey>(
   call: RuntimeUsageCaller,
   prefix: Key
-): PreloadApi[Key] {
+): NonNullable<PreloadApi[Key]> {
   return createUsageProviderApi(
     {
       invoke: (method, params) =>

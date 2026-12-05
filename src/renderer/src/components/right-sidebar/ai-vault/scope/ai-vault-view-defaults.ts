@@ -1,5 +1,5 @@
 import {
-  AI_VAULT_AGENTS,
+  SHIPPED_AI_VAULT_AGENTS,
   type AiVaultAgent,
   type AiVaultGroup,
   type AiVaultSearchSort,
@@ -24,7 +24,7 @@ export function countAiVaultViewAdjustments(options: {
   sessionLimit: AiVaultSessionLimit
 }): number {
   // Agent swaps preserve length but still deviate from the all-enabled default.
-  const allAgentsEnabled = AI_VAULT_AGENTS.every((agent) => options.agents.includes(agent))
+  const allAgentsEnabled = SHIPPED_AI_VAULT_AGENTS.every((agent) => options.agents.includes(agent))
   return (
     (allAgentsEnabled ? 0 : 1) +
     (options.group === DEFAULT_AI_VAULT_GROUP ? 0 : 1) +

@@ -1,5 +1,5 @@
 import {
-  AI_VAULT_AGENTS,
+  SHIPPED_AI_VAULT_AGENTS,
   AI_VAULT_SEARCH_SORTS,
   type AiVaultAgent,
   type AiVaultGroup,
@@ -47,7 +47,7 @@ export function createDefaultAiVaultViewOptions(): AiVaultViewOptions {
 
 export function enabledAiVaultAgents(disabledAgents: readonly AiVaultAgent[]): AiVaultAgent[] {
   const disabled = new Set<AiVaultAgent>(disabledAgents)
-  return AI_VAULT_AGENTS.filter((agent) => !disabled.has(agent))
+  return SHIPPED_AI_VAULT_AGENTS.filter((agent) => !disabled.has(agent))
 }
 
 function isAiVaultSort(value: unknown): value is AiVaultSort {
@@ -64,7 +64,7 @@ function isAiVaultGroup(value: unknown): value is AiVaultGroup {
 
 export function normalizeAiVaultViewOptions(value: unknown): AiVaultViewOptions {
   const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
-  const catalog = new Set<string>(AI_VAULT_AGENTS)
+  const catalog = new Set<string>(SHIPPED_AI_VAULT_AGENTS)
   // Empty selection intentionally supports Clear all before enabling one agent.
   const disabledAgents = Array.isArray(record.disabledAgents)
     ? [...new Set(record.disabledAgents)].filter(

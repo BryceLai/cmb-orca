@@ -8723,7 +8723,7 @@
           "c12b253997": "复制示例提示",
           "d151e25078": "”",
           "b525ff2b12": "“",
-          "4daa95f25a": "将其中任何内容粘贴到安装了 Orca CLI 技能的项目中的 Claude Code、Codex 或其他代理中",
+          "4daa95f25a": "在已安装 Orca CLI 技能的项目中，将任一示例粘贴到 Agent。",
           "0820b3f84f": "尝试一下 - 示例提示",
           "1f608e7d60": "复制提示失败",
           "2b077b5544": "已复制提示"
@@ -15994,7 +15994,7 @@
             "1c0cb4fabb": "AI 作者",
             "bd14e9c42a": "未配置",
             "1f9468c5c9": "{{value0}} 不支持",
-            "unsupportedAgent": "不支持 {{agent}}。请选择 Claude、Codex 或自定义"
+            "unsupportedAgent": "不支持 {{agent}}。请选择「自定义」并输入命令。"
           },
           "BrowserAnimatedVisual": {
             "46df009982": "开始免费试用",
@@ -16003,8 +16003,8 @@
             "9e0f530390": "定价",
             "0ce7c24b4d": "处理中…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "发送给 Claude",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "发送给 Pi",
             "3d2352f94b": "描述一下变化……",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16079,8 +16079,8 @@
             "209713d3c7": "可选"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "发送注释至",
             "ea4e45b71b": "添加备注",
             "271ea0cbf3": "取消",
@@ -16148,8 +16148,8 @@
             "17cfdc3344": "格雷普",
             "9923847785": "读",
             "c0eb94125e": "审查授权边缘情况",
-            "431ca9842a": "Claude Code 会话已开始",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi 会话已开始",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8秒)",
             "944199e54a": "› 购物车总更新",
             "623881d72e": "checkout.spec.ts",
@@ -16161,7 +16161,7 @@
             "16877e038d": "向下拆分",
             "a2b114dad0": "向右拆分 ·",
             "0bc9ad0cd1": "同一窗格：",
-            "fc84f17fe7": "Codex 会话已开始"
+            "fc84f17fe7": "CodeBuddy 会话已开始"
           },
           "agent": {
             "capability": {
@@ -16208,14 +16208,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16295,7 +16287,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 会话已开始"
+            "22e62f3bab": "Pi 会话已开始"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "可随时在 <link>设置 → 快捷键</link> 中修改快捷键"
@@ -25880,7 +25872,7 @@
     "catalogNotLoaded": "{{agent}} 模型尚未加载",
     "retryModels": "重试",
     "catalogEmpty": "{{agent}} 没有可用模型",
-    "search": "搜索，例如 Opus 5.5…",
+    "search": "搜索 Agent 和模型…",
     "configure": "配置 {{agent}}",
     "arguments": "参数",
     "argumentsHint": "仅适用于 CLI 启动",

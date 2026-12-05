@@ -24,7 +24,7 @@ import { BotsTipPointer } from './BotsTipPointer'
 import { BotsTipWindowTabs } from './BotsTipWindowTabs'
 
 // A model's product name, never translated.
-const MODEL_NAME = 'Opus 5.5'
+const MODEL_NAME = 'Pi'
 
 type DemoItem = { uid: string; number: number; title: string }
 
@@ -76,7 +76,7 @@ function WorkerRow({
   lead,
   name
 }: {
-  agent: 'claude' | 'codex'
+  agent: 'pi' | 'codebuddy'
   badge: 'run' | 'done'
   lead: string
   name: string
@@ -201,7 +201,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.csvWorker)}>
                     <WorkerRow
-                      agent="claude"
+                      agent="pi"
                       badge={itemsWorkerBadge(time, 'csv')}
                       lead={started}
                       name="csv-export"
@@ -212,7 +212,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.safariWorker)}>
                     <WorkerRow
-                      agent="codex"
+                      agent="codebuddy"
                       badge={itemsWorkerBadge(time, 'safari')}
                       lead={started}
                       name="safari-login"
@@ -223,7 +223,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.docsWorker)}>
                     <WorkerRow
-                      agent="claude"
+                      agent="pi"
                       badge={itemsWorkerBadge(time, 'docs')}
                       lead={started}
                       name="update-docs"
@@ -247,7 +247,7 @@ export const BotsTipItemsVisual = memo(function BotsTipItemsVisual({
                   </Grow>
                   <Grow shown={cueOn(time, p.followUp)}>
                     <WorkerRow
-                      agent="codex"
+                      agent="codebuddy"
                       badge={itemsWorkerBadge(time, 'follow-up')}
                       lead={t(
                         'components.native-chat.agentMessage.row.followedUp',

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import {
-  AI_VAULT_AGENTS,
+  SHIPPED_AI_VAULT_AGENTS,
   type AiVaultAgent,
   type AiVaultGroup,
   type AiVaultSearchSort,
@@ -63,7 +63,7 @@ function withAgentEnabled(
 }
 
 function withAllAgentsEnabled(disabledAgents: AiVaultAgent[], enabled: boolean): AiVaultAgent[] {
-  const next = enabled ? [] : [...AI_VAULT_AGENTS]
+  const next = enabled ? [] : [...SHIPPED_AI_VAULT_AGENTS]
   const unchanged =
     next.length === disabledAgents.length && next.every((agent) => disabledAgents.includes(agent))
   return unchanged ? disabledAgents : next
@@ -130,7 +130,7 @@ export function usePersistedAiVaultViewOptions(localAgents?: readonly AiVaultAge
     []
   )
   const [localDisabledAgents, setLocalDisabledAgents] = useState(() =>
-    localAgents ? AI_VAULT_AGENTS.filter((agent) => !localAgents.includes(agent)) : null
+    localAgents ? SHIPPED_AI_VAULT_AGENTS.filter((agent) => !localAgents.includes(agent)) : null
   )
   const local = localDisabledAgents !== null
   const updateAgents = useCallback(

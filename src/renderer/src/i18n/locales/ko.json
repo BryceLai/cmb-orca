@@ -8804,7 +8804,7 @@
           "c12b253997": "예시 프롬프트 복사",
           "d151e25078": "\"",
           "b525ff2b12": "\"",
-          "4daa95f25a": "Orca CLI 스킬이 설치된 프로젝트의 Claude Code, Codex 또는 다른 에이전트에 이들 중 하나를 붙여넣으세요.",
+          "4daa95f25a": "Orca CLI 스킬이 설치된 프로젝트에서 예시를 에이전트에 붙여넣으세요.",
           "0820b3f84f": "시도해 보세요 - 예시 프롬프트",
           "1f608e7d60": "프롬프트를 복사하지 못했습니다.",
           "2b077b5544": "프롬프트를 복사했습니다."
@@ -16103,7 +16103,7 @@
             "1c0cb4fabb": "AI 작성자",
             "bd14e9c42a": "구성되지 않음",
             "1f9468c5c9": "{{value0}} 지원되지 않음",
-            "unsupportedAgent": "{{agent}}은(는) 지원되지 않습니다. Claude, Codex 또는 사용자 지정을 선택하세요."
+            "unsupportedAgent": "{{agent}}은(는) 지원되지 않습니다. 명령을 입력하려면 사용자 지정을 선택하세요."
           },
           "BrowserAnimatedVisual": {
             "46df009982": "무료 평가판을 시작하세요",
@@ -16112,8 +16112,8 @@
             "9e0f530390": "가격",
             "0ce7c24b4d": "작업 중…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "Claude에게 보내기",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "Pi에게 보내기",
             "3d2352f94b": "변경사항을 설명하세요…",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16188,8 +16188,8 @@
             "209713d3c7": "선택 사항"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "메모 보내기",
             "ea4e45b71b": "메모 추가",
             "271ea0cbf3": "취소",
@@ -16257,8 +16257,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "인증 예외 사례 리뷰",
-            "431ca9842a": "Claude Code 세션이 시작되었습니다.",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi 세션이 시작되었습니다.",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8초)",
             "944199e54a": "› 장바구니 합계 업데이트",
             "623881d72e": "checkout.spec.ts",
@@ -16270,7 +16270,7 @@
             "16877e038d": "아래로 분할",
             "a2b114dad0": "오른쪽으로 분할 ·",
             "0bc9ad0cd1": "동일한 창:",
-            "fc84f17fe7": "Codex 세션이 시작되었습니다"
+            "fc84f17fe7": "CodeBuddy 세션이 시작되었습니다"
           },
           "agent": {
             "capability": {
@@ -16317,14 +16317,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -16404,7 +16396,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code 세션이 시작되었습니다."
+            "22e62f3bab": "Pi 세션이 시작되었습니다."
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "<link>설정 → 단축키</link>에서 언제든 단축키를 변경할 수 있습니다."
@@ -26199,7 +26191,7 @@
     "catalogNotLoaded": "{{agent}} 모델이 아직 불러와지지 않았습니다.",
     "retryModels": "다시 시도",
     "catalogEmpty": "{{agent}}에 사용 가능한 모델이 없습니다.",
-    "search": "검색, 예: Opus 5.5…",
+    "search": "에이전트 및 모델 검색…",
     "searchAgents": "에이전트 검색…",
     "configure": "{{agent}} 설정",
     "arguments": "인수",

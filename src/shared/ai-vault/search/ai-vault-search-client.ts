@@ -14,7 +14,7 @@ import {
   type SessionSearchTransport
 } from './ai-vault-search-transport'
 import { compatibleSearchAgents } from './ai-vault-search-agent-compatibility'
-import { AI_VAULT_AGENTS } from '../contracts/ai-vault-types'
+import { SHIPPED_AI_VAULT_AGENTS } from '../contracts/ai-vault-types'
 
 export function unavailableSessionSearchStatus(): AiVaultSearchStatus {
   return {
@@ -62,7 +62,7 @@ export function createSessionSearchClient(
         }
         raw = await call('aiVault.searchSessions', {
           ...hostRequest,
-          supportedAgents: [...AI_VAULT_AGENTS],
+          supportedAgents: [...SHIPPED_AI_VAULT_AGENTS],
           supportsQoderHistory: true,
           supportsJcodeHistory: true
         })

@@ -1,3 +1,4 @@
+import { isShippedTuiAgent } from '../agent-launch/catalog/shipped-agent-roster'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_TOOL_NAME_PATTERN, BotToolInputSchema } from '../bot-tools'
@@ -103,7 +104,9 @@ export const McpServerMove = lazyZodSchema(() =>
 // The agents whose own MCP file Orca keeps its servers in, with the user's consent.
 export const McpServerAgentFilesAllow = lazyZodSchema(() =>
   z.object({
-    agent: z.enum(MCP_FILE_AGENTS),
+    agent: z
+      .enum(MCP_FILE_AGENTS)
+      .refine(isShippedTuiAgent, 'This agent is unavailable in this build.'),
     allowed: z.boolean()
   })
 )

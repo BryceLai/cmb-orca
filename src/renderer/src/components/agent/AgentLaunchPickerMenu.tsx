@@ -197,7 +197,7 @@ export function AgentLaunchPickerMenu({
             placeholder={
               setupDisabled
                 ? t('agentPicker.searchAgents', 'Search agents…')
-                : t('agentPicker.search', 'Search, e.g. Opus 5.5…')
+                : t('agentPicker.search', 'Search agents and models…')
             }
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {

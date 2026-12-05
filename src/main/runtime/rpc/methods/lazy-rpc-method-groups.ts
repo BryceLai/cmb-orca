@@ -1,3 +1,4 @@
+import { AGENT_USAGE_ANALYTICS_AVAILABLE } from '../../../../shared/backend/backend-service-contract'
 import { ORCAD_TERMINAL_CENSUS_METHOD } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 import { AUTO_NAME_RPC_METHODS } from '../../../../shared/worktree/branch-auto-rename-attempt'
 import { AGENT_SESSION_AGENTS_METHOD } from '../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
@@ -125,10 +126,14 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     ['stats.'],
     async () => (await import('./host-management/stats')).STATS_METHODS
   ),
-  prefixRpcMethodGroup(
-    ['usage.'],
-    async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
-  ),
+  ...(AGENT_USAGE_ANALYTICS_AVAILABLE
+    ? [
+        prefixRpcMethodGroup(
+          ['usage.'],
+          async () => (await import('./host-management/usage-analytics')).USAGE_ANALYTICS_METHODS
+        )
+      ]
+    : []),
   prefixRpcMethodGroup(
     ['pairedServerAsks.'],
     async () =>

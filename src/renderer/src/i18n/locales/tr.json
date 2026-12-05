@@ -9619,7 +9619,7 @@
           "c12b253997": "Örnek istemi kopyala",
           "d151e25078": "\"",
           "b525ff2b12": "\"",
-          "4daa95f25a": "Orca CLI becerisinin yüklü olduğu bir projede bunlardan birini Claude Code, Codex veya başka bir ajana yapıştırın.",
+          "4daa95f25a": "Bu örneklerden birini Orca CLI becerisinin yüklü olduğu bir projede bir ajana yapıştırın.",
           "0820b3f84f": "Deneyin - örnek istemler",
           "1f608e7d60": "İstem kopyalanamadı.",
           "2b077b5544": "İstem kopyalandı."
@@ -16863,7 +16863,7 @@
             "1c0cb4fabb": "AI yazarı",
             "bd14e9c42a": "Yapılandırılmadı",
             "1f9468c5c9": "{{value0}} desteklenmiyor",
-            "unsupportedAgent": "{{agent}} desteklenmiyor. Claude, Codex veya Özel seçeneklerinden birini seçin."
+            "unsupportedAgent": "{{agent}} desteklenmiyor. Komut girmek için Özel seçeneğini seçin."
           },
           "BrowserAnimatedVisual": {
             "46df009982": "Ücretsiz denemenizi başlatın",
@@ -16872,8 +16872,8 @@
             "9e0f530390": "Fiyatlandırma",
             "0ce7c24b4d": "Çalışıyor…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "Claude'a gönder",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "Pi'a gönder",
             "3d2352f94b": "Değişikliği açıklayın…",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16948,8 +16948,8 @@
             "209713d3c7": "Opsiyonel"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "Notları gönder:",
             "ea4e45b71b": "Not ekle",
             "271ea0cbf3": "İptal",
@@ -17017,8 +17017,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "auth uç durumlarını gözden geçir",
-            "431ca9842a": "Claude Code oturumu başlatıldı",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi oturumu başlatıldı",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0.8sn)",
             "944199e54a": "› sepet toplamı güncellemeleri",
             "623881d72e": "checkout.spec.ts",
@@ -17030,7 +17030,7 @@
             "16877e038d": "aşağı böler",
             "a2b114dad0": "sağa böler ·",
             "0bc9ad0cd1": "Aynı bölme:",
-            "fc84f17fe7": "Codex oturumu başlatıldı"
+            "fc84f17fe7": "CodeBuddy oturumu başlatıldı"
           },
           "agent": {
             "capability": {
@@ -17077,14 +17077,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -17164,7 +17156,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code oturumu başlatıldı"
+            "22e62f3bab": "Pi oturumu başlatıldı"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "Kısayolu istediğiniz zaman <link>Ayarlar → Kısayollar</link> bölümünden değiştirebilirsiniz."
@@ -30179,7 +30171,7 @@
     "argumentsTerminalHint": "Yalnızca terminal (CLI) başlatmaları için geçerlidir",
     "searchAgentModels": "{{agent}} modellerini ara…",
     "moreModelsWithCount": "Daha fazla model ({{total}})",
-    "search": "Ara, ör. Opus 5.5…",
+    "search": "Ajanları ve modelleri ara…",
     "configure": "{{agent}} yapılandır",
     "arguments": "Argümanlar",
     "argumentsHint": "Yalnızca CLI başlatmaları için geçerlidir.",

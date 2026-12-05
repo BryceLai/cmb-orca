@@ -93,8 +93,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     id: 'tile-04',
     kind: 'media',
     title: 'Supported CLI agents',
-    caption:
-      'Claude Code, Codex, Cursor CLI, Antigravity, Copilot, OpenCode, and Pi are preconfigured.',
+    caption: 'Pi, Qwen Code, Kimi, DSH, and CodeBuddy are preconfigured.',
     gifPath: 'tile-04.webp',
     posterPath: 'tile-04.poster.jpg',
     recordedAtPath: 'tile-04.recorded-at.json',

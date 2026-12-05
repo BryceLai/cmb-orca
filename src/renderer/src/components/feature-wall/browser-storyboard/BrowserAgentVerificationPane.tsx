@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from 'react'
-import { ClaudeIcon } from '@/components/status-bar/accounts/provider-icons'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -93,8 +93,8 @@ export function BrowserAgentVerificationPane(props: {
       )}
     >
       <div className="flex h-5 shrink-0 items-center gap-1.5 border-b border-border bg-muted/40 px-2 text-[9.5px] font-medium text-foreground">
-        <ClaudeIcon size={11} />
-        <span>{t('auto.components.feature.wall.BrowserAnimatedVisual.6e4616d039', 'Claude')}</span>
+        <AgentIcon agent="pi" size={11} />
+        <span>{t('auto.components.feature.wall.BrowserAnimatedVisual.6e4616d039', 'Pi')}</span>
       </div>
       <div className="flex flex-1 flex-col gap-1 px-2 py-2 leading-snug">
         {terminalEntries(t).map(({ id, entry, minPhase }) => (

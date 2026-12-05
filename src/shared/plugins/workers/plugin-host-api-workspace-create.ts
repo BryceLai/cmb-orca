@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import { isShippedTuiAgent } from '../../agent-launch/catalog/shipped-agent-roster'
 import { RESUMABLE_TUI_AGENTS } from '../../agent-session/lifecycle/agent-session-resume'
 import { pluginAgentSessionIdSchema } from './plugin-host-api-panel-methods'
 import { pluginResumeKey } from './plugin-agent-resume-key'
@@ -64,7 +65,7 @@ const agentResumeParams = lazyZodSchema(() =>
     workspaceId: pluginWorkspaceIdSchema,
     /** The agent that ran the session; agents that resume from a transcript file are refused. */
     agent: z
-      .enum(RESUMABLE_TUI_AGENTS)
+      .enum(RESUMABLE_TUI_AGENTS.filter(isShippedTuiAgent))
       .refine((agent) => pluginResumeKey(agent) !== null, 'this agent cannot resume by session id'),
     /** The session, as `agents.list`, `agent.status.changed` and `agent.listSessions` give its
      *  `sessionId`. */

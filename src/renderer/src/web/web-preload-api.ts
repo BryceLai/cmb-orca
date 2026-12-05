@@ -1,3 +1,4 @@
+import { AGENT_USAGE_ANALYTICS_AVAILABLE } from '../../../shared/backend/backend-service-contract'
 import type { PreloadApi } from '../../../preload/api-types'
 import type { StatsSummary } from '../../../shared/diagnostics/process-stats-types'
 import { createWebE2EApi } from './preload-api/app/web-e2e-api'
@@ -116,10 +117,14 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
       onResourceWindowVisibility: () => () => {}
     },
     aiVault: createWebAiVaultApi(),
-    claudeUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'claudeUsage'),
-    codexUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'codexUsage'),
-    openCodeUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'openCodeUsage'),
-    museUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'museUsage'),
+    ...(AGENT_USAGE_ANALYTICS_AVAILABLE
+      ? {
+          claudeUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'claudeUsage'),
+          codexUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'codexUsage'),
+          openCodeUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'openCodeUsage'),
+          museUsage: createRuntimeUsageProviderApi(callRuntimeResult, 'museUsage')
+        }
+      : {}),
     preflight: createPreflightApi(),
     notifications: createNotificationsApi(),
     cli: createCliApi(),

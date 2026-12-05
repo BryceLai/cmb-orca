@@ -9616,7 +9616,7 @@
           "c12b253997": "Beispiel-Prompt kopieren",
           "d151e25078": "„",
           "b525ff2b12": "“",
-          "4daa95f25a": "Einen dieser Prompts in Claude Code, Codex oder einen anderen Agenten in einem Projekt einfügen, in dem der Orca-CLI-Skill installiert ist.",
+          "4daa95f25a": "Füge ein Beispiel in einem Projekt mit installiertem Orca-CLI-Skill in einen Agenten ein.",
           "0820b3f84f": "Ausprobieren – Beispiel-Prompts",
           "1f608e7d60": "Der Prompt konnte nicht kopiert werden.",
           "2b077b5544": "Der Prompt wurde kopiert."
@@ -16863,7 +16863,7 @@
             "1c0cb4fabb": "KI-Autor",
             "bd14e9c42a": "Nicht konfiguriert",
             "1f9468c5c9": "{{value0}} nicht unterstützt",
-            "unsupportedAgent": "{{agent}} wird nicht unterstützt. Claude, Codex oder „Benutzerdefiniert“ auswählen."
+            "unsupportedAgent": "{{agent}} wird nicht unterstützt. Wähle „Benutzerdefiniert“, um einen Befehl einzugeben."
           },
           "BrowserAnimatedVisual": {
             "46df009982": "Kostenlose Testphase starten",
@@ -16872,8 +16872,8 @@
             "9e0f530390": "Preise",
             "0ce7c24b4d": "In Bearbeitung…",
             "f2034c4930": ">",
-            "6e4616d039": "Claude",
-            "0f8481e1a7": "An Claude senden",
+            "6e4616d039": "Pi",
+            "0f8481e1a7": "An Pi senden",
             "3d2352f94b": "Änderung beschreiben…",
             "d8856b604a": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta",
             "7da6eed7bf": "localhost:3000",
@@ -16948,8 +16948,8 @@
             "209713d3c7": "Optional"
           },
           "ReviewNotesAnimatedVisual": {
-            "5dbd27c4c2": "Codex",
-            "09094f25e2": "Claude Code",
+            "5dbd27c4c2": "CodeBuddy",
+            "09094f25e2": "Pi",
             "294aaff104": "Notizen senden an",
             "ea4e45b71b": "Notiz hinzufügen",
             "271ea0cbf3": "Abbrechen",
@@ -17017,8 +17017,8 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "Grenzfälle der Authentifizierung prüfen",
-            "431ca9842a": "Claude Code-Sitzung gestartet",
-            "000106adfe": "claude",
+            "431ca9842a": "Pi-Sitzung gestartet",
+            "000106adfe": "pi",
             "7d9f1d5f7d": "(0,8 s)",
             "944199e54a": "› Warenkorbsumme wird aktualisiert",
             "623881d72e": "checkout.spec.ts",
@@ -17030,7 +17030,7 @@
             "16877e038d": "teilt nach unten",
             "a2b114dad0": "teilt nach rechts ·",
             "0bc9ad0cd1": "Im selben Bereich:",
-            "fc84f17fe7": "Codex-Sitzung gestartet"
+            "fc84f17fe7": "CodeBuddy-Sitzung gestartet"
           },
           "agent": {
             "capability": {
@@ -17077,14 +17077,6 @@
             }
           },
           "review": {
-            "animated": {
-              "visual": {
-                "shared": {
-                  "e7894927a2": "Codex",
-                  "9deecb021c": "Claude"
-                }
-              }
-            },
             "notes": {
               "diff": {
                 "rows": {
@@ -17164,7 +17156,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code-Sitzung gestartet"
+            "22e62f3bab": "Pi-Sitzung gestartet"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "Das Tastenkürzel lässt sich jederzeit unter <link>Einstellungen → Tastenkürzel</link> ändern."
@@ -29787,7 +29779,7 @@
     "argumentsTerminalHint": "Gilt nur für Terminalstarts (CLI)",
     "searchAgentModels": "{{agent}}-Modelle suchen…",
     "moreModelsWithCount": "Weitere Modelle ({{total}})",
-    "search": "Suchen, z. B. Opus 5.5…",
+    "search": "Agents und Modelle suchen…",
     "searchAgents": "Agenten suchen…",
     "configure": "{{agent}} konfigurieren",
     "arguments": "Argumente",

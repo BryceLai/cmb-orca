@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { ClaudeIcon, OpenAIIcon } from '../../status-bar/accounts/provider-icons'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type {
   WORKBENCH_RUN_QUEUE,
   WorkbenchTerminalLine
@@ -13,7 +13,7 @@ export function WorkbenchSourceTerminalContent(props: {
   reducedMotion: boolean
 }): JSX.Element {
   return props.isTwoAgentsChecklist ? (
-    <ClaudeChecklistPane reducedMotion={props.reducedMotion} />
+    <PiChecklistPane reducedMotion={props.reducedMotion} />
   ) : (
     <PlaywrightPane running={props.running} reducedMotion={props.reducedMotion} />
   )
@@ -23,7 +23,7 @@ export function WorkbenchAgentTerminalPane(props: {
   splitOpen: boolean
   reducedMotion: boolean
   lines: readonly WorkbenchTerminalLine[]
-  isCodex: boolean
+  isCodeBuddy: boolean
   promptAccentClass: string
   showInputLine: boolean
   promptGlyph: '$' | '>'
@@ -41,12 +41,12 @@ export function WorkbenchAgentTerminalPane(props: {
     >
       <RightPaneScrollback
         lines={props.lines}
-        isCodex={props.isCodex}
+        isCodeBuddy={props.isCodeBuddy}
         promptAccentClass={props.promptAccentClass}
       />
       {props.showInputLine ? (
         <TermLine wrap>
-          <Prompt claude={props.promptGlyph === '>'}>{props.promptGlyph}</Prompt>
+          <Prompt pi={props.promptGlyph === '>'}>{props.promptGlyph}</Prompt>
           <span className="text-foreground">{props.typedText}</span>
           {props.showCaret ? (
             <span className="ml-px inline-block h-[11px] w-[5px] -translate-y-px animate-pulse bg-foreground align-[-1px]" />
@@ -116,24 +116,21 @@ function PlaywrightPane(props: {
   )
 }
 
-function ClaudeChecklistPane(props: { reducedMotion: boolean }): JSX.Element {
+function PiChecklistPane(props: { reducedMotion: boolean }): JSX.Element {
   const t = useTranslate()
   return (
     <>
       <TermLine>
         <Prompt>$</Prompt>
         <span className="text-foreground">
-          {t('auto.components.feature.wall.WorkbenchAnimatedVisual.000106adfe', 'claude')}
+          {t('auto.components.feature.wall.WorkbenchAnimatedVisual.000106adfe', 'pi')}
         </span>
       </TermLine>
       <TermLine muted>
         <span className="mr-1.5 inline-flex align-[-2px]">
-          <ClaudeIcon size={12} />
+          <AgentIcon agent="pi" size={12} />
         </span>
-        {t(
-          'auto.components.feature.wall.WorkbenchAnimatedVisual.431ca9842a',
-          'Claude Code session started'
-        )}
+        {t('auto.components.feature.wall.WorkbenchAnimatedVisual.431ca9842a', 'Pi session started')}
       </TermLine>
       <TermLine wrap>
         <span className="mr-1.5 text-amber-600">
@@ -183,7 +180,7 @@ function AgentAction(props: { action: 'Read' | 'Grep' }): JSX.Element {
 
 function RightPaneScrollback(props: {
   lines: readonly WorkbenchTerminalLine[]
-  isCodex?: boolean
+  isCodeBuddy?: boolean
   promptAccentClass?: string
 }): JSX.Element {
   const t = useTranslate()
@@ -202,21 +199,21 @@ function RightPaneScrollback(props: {
         if (line.kind === 'session-started') {
           return (
             <TermLine key={key} muted>
-              {props.isCodex ? (
+              {props.isCodeBuddy ? (
                 <span aria-hidden className="mr-1.5 inline-flex text-foreground align-[-2px]">
-                  <OpenAIIcon />
+                  <AgentIcon agent="codebuddy" size={12} />
                 </span>
               ) : (
                 <span className="mr-1.5 text-foreground">●</span>
               )}
-              {props.isCodex
+              {props.isCodeBuddy
                 ? t(
                     'auto.components.feature.wall.WorkbenchAnimatedVisual.fc84f17fe7',
-                    'Codex session started'
+                    'CodeBuddy session started'
                   )
                 : t(
                     'auto.components.feature.wall.WorkbenchAnimatedVisual.431ca9842a',
-                    'Claude Code session started'
+                    'Pi session started'
                   )}
             </TermLine>
           )
@@ -253,9 +250,9 @@ function RightPaneScrollback(props: {
         return (
           <TermLine key={key}>
             {line.withGlyph ? (
-              props.isCodex ? (
+              props.isCodeBuddy ? (
                 <span aria-hidden className="mr-1.5 inline-flex text-foreground align-[-2px]">
-                  <OpenAIIcon />
+                  <AgentIcon agent="codebuddy" size={12} />
                 </span>
               ) : (
                 <span className="mr-1.5 text-amber-600">●</span>
@@ -299,9 +296,9 @@ function TermLine(props: { children: ReactNode; muted?: boolean; wrap?: boolean 
   )
 }
 
-function Prompt(props: { children: ReactNode; claude?: boolean }): JSX.Element {
+function Prompt(props: { children: ReactNode; pi?: boolean }): JSX.Element {
   return (
-    <span className={cn('mr-1.5', props.claude ? 'text-amber-600' : 'text-emerald-600')}>
+    <span className={cn('mr-1.5', props.pi ? 'text-status-warning-text' : 'text-status-success')}>
       {props.children}
     </span>
   )

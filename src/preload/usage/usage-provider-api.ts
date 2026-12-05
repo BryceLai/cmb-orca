@@ -5,7 +5,7 @@ import type {
 import type { PreloadApi } from '../api-types'
 
 type UsageProviderApiKey = 'claudeUsage' | 'codexUsage' | 'openCodeUsage' | 'museUsage'
-type UsageProviderApi = PreloadApi[UsageProviderApiKey]
+type UsageProviderApi = NonNullable<PreloadApi[UsageProviderApiKey]>
 type UsageRangeArgs = { scope: string; range: string }
 
 export function createUsageProviderApi<Key extends UsageProviderApiKey>(
@@ -14,7 +14,7 @@ export function createUsageProviderApi<Key extends UsageProviderApiKey>(
     onConnectionChanged?: (listener: BackendConnectionListener) => () => void
   },
   prefix: Key
-): PreloadApi[Key]
+): NonNullable<PreloadApi[Key]>
 export function createUsageProviderApi(
   ipc: {
     invoke(channel: string, args?: unknown, purpose?: BackendConnectionPurpose): Promise<unknown>

@@ -6,8 +6,8 @@ description: >-
   (monitor, task DAGs, ask/reply, decision gates), or asks to split,
   parallelize or fan out code changes across agents, worktrees or branches;
   use Orca workers for those. Also use when the work needs a different agent
-  (such as Codex from Claude) or its own Orca workspace: "Have Codex (or
-  Claude) review this and report back" means an Orca worker of that agent.
+  or its own Orca workspace. When the user asks for a named agent, use that
+  agent for the worker.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
   IDs: ask, worker_done). Unless the user asks for Orca workers or a named
   agent, searches, reads and research in your workspace stay with your own
@@ -23,8 +23,7 @@ If your prompt has a preamble with Task and Dispatch IDs, you are a worker:
 follow the preamble. To ask your coordinator, run `ask`, then end your turn;
 Orca wakes you with the answer. To hand work off with nothing back, use `orca-cli`.
 When you report your effort, take it from the dispatch's `--effort` or your process
-argv, not from a numeric `reasoning_effort`: that number is not on a 0–100 scale
-(claude-opus-5-5: low=5, medium=10, high=15, xhigh=40).
+argv. Effort levels depend on the selected model.
 
 ## Recipe
 
@@ -89,7 +88,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
 - To talk to a worker, use
   `ORCA orchestration send --to dispatch:<dispatch_id> --subject "<topic>" --body "<message>"`
   in any state: a working worker gets it when its current turn ends; add
-  `--interrupt` to stop a busy supported chat worker's (Claude/Codex) current
+  `--interrupt` to stop a busy chat worker's current
   turn so the message arrives as its next turn after any prompts already queued
   (an idle worker or a provider-refused interrupt gets normal mail; unsupported
   agents and terminal workers refuse `--interrupt`); a finished or closed one

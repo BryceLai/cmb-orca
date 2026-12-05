@@ -6,6 +6,7 @@ import slackLogo from '@/assets/connector-brands/slack.svg'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { isShippedTuiAgent } from '../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { BOT_AGENTS } from '../../../../shared/bot-types'
 import { finalSentenceStop } from '../../../../shared/text/sentence-joining'
 import { FeatureTipRotatingSlot } from './FeatureTipRotatingSlot'
@@ -145,7 +146,7 @@ export const TeammatePageCopy = memo(function TeammatePageCopy({
         <p className="bt-agents-row">
           <span>{t('featureTips.botsTeammate.agents', 'Works with the agents you use')}</span>
           <span className="bt-agents-marks">
-            {BOT_AGENTS.map((agent) => (
+            {BOT_AGENTS.filter(isShippedTuiAgent).map((agent) => (
               <span key={agent}>
                 <AgentIcon agent={agent} size={14} />
               </span>

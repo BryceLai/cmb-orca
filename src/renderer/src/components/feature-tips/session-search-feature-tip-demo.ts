@@ -2,7 +2,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
 export type SessionSearchDemoRow = {
-  agent: 'claude' | 'codex'
+  agent: 'pi' | 'codebuddy'
   title: string
   role: string
   /** Hit snippets use the index's [[match]] markers so the demo highlights like real results. */
@@ -25,7 +25,7 @@ function userRole(t: Translate = translate): string {
 export function getSessionSearchDemoRecentRows(t: Translate = translate): SessionSearchDemoRow[] {
   return [
     {
-      agent: 'claude',
+      agent: 'pi',
       title: t('featureTips.sessionSearch.recent1Title', 'Tidy the settings sidebar'),
       role: assistantRole(t),
       text: t(
@@ -36,7 +36,7 @@ export function getSessionSearchDemoRecentRows(t: Translate = translate): Sessio
       age: t('featureTips.sessionSearch.ageMinutes', '12m')
     },
     {
-      agent: 'codex',
+      agent: 'codebuddy',
       title: t('featureTips.sessionSearch.recent2Title', 'Bump the lockfile'),
       role: userRole(t),
       text: t(
@@ -47,7 +47,7 @@ export function getSessionSearchDemoRecentRows(t: Translate = translate): Sessio
       age: t('featureTips.sessionSearch.ageHours', '2h')
     },
     {
-      agent: 'claude',
+      agent: 'pi',
       title: t('featureTips.sessionSearch.recent3Title', 'Release notes draft'),
       role: assistantRole(t),
       text: t(
@@ -66,7 +66,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
       query: t('featureTips.sessionSearch.demoQuery', 'login timeout'),
       hits: [
         {
-          agent: 'claude',
+          agent: 'pi',
           title: t('featureTips.sessionSearch.demoHit1Title', 'Fix flaky auth redirect'),
           role: assistantRole(t),
           text: t(
@@ -77,7 +77,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
           age: t('featureTips.sessionSearch.demoHit1Age', '3d')
         },
         {
-          agent: 'codex',
+          agent: 'codebuddy',
           title: t('featureTips.sessionSearch.demoHit2Title', 'Session refresh after sleep'),
           role: userRole(t),
           text: t(
@@ -88,7 +88,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
           age: t('featureTips.sessionSearch.demoHit2Age', '1w')
         },
         {
-          agent: 'claude',
+          agent: 'pi',
           title: t('featureTips.sessionSearch.demoHit3Title', 'Auth e2e hardening'),
           role: assistantRole(t),
           text: t(
@@ -104,7 +104,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
       query: t('featureTips.sessionSearch.demoQuery2', 'migration rollback'),
       hits: [
         {
-          agent: 'codex',
+          agent: 'codebuddy',
           title: t('featureTips.sessionSearch.demoHit4Title', 'Orders table migration'),
           role: assistantRole(t),
           text: t(
@@ -115,7 +115,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
           age: t('featureTips.sessionSearch.demoHit4Age', '5d')
         },
         {
-          agent: 'claude',
+          agent: 'pi',
           title: t('featureTips.sessionSearch.demoHit5Title', 'Staging deploy failed'),
           role: userRole(t),
           text: t(
@@ -126,7 +126,7 @@ export function getSessionSearchDemoScenes(t: Translate = translate): SessionSea
           age: t('featureTips.sessionSearch.demoHit5Age', '3w')
         },
         {
-          agent: 'claude',
+          agent: 'pi',
           title: t('featureTips.sessionSearch.demoHit6Title', 'Schema review notes'),
           role: assistantRole(t),
           text: t(

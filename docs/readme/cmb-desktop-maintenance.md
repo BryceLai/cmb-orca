@@ -148,6 +148,14 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 
 上述命令适用于构建验证包。正式内网发布按企业规则签署解压目录中的指定可执行文件和组件，再压缩并计算最终 ZIP 的 SHA-256。目标机仍需验证从 ZIP 解压启动、终端、内网 Git 和所选 Agent。启用强制签名或应用白名单的内网机器使用企业认可的签名与分发渠道。
 
+#### 2026-12-06 内网版 Windows x64 构建验证
+
+- 构建源为 `cmb/main` 的 `3f1692f1b6af00ab6f495e7d8480930fad1cb163`。使用 GitHub Actions `windows-2022` x64，Node 24.22.3、pnpm 12.18.0、Electron 45.4.1 和 electron-builder 26.15.3。联网预热覆盖锁文件依赖、Rust 原生编译、Node 头文件与 `win-x64/node.lib`、Electron ZIP 和打包器缓存。[构建日志](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606)
+- 离线轮从同一提交的新工作树开始。Windows 防火墙默认阻断出站，仅放行 CI 控制进程和 DNS。Node 到 npm 公网的连接探针在阻断前成功、阻断后失败。`pnpm install --offline --frozen-lockfile` 复用 1,210 个包，下载 0 个。随后完成 `pnpm build:release`、`pnpm ensure:electron-runtime` 和 electron-builder 目录打包，包内 ConPTY 和终端 daemon 入口检查通过。该轮预热资产齐全。[离线构建步骤](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606/job/146111875885)
+- `cmb-orca-win-x64-offline.zip` 为 268,900,846 字节，SHA-256 为 `cd89695df61d5c08b773b0b5c7ff4294e0f570595a9369c9596bf3ef3667a7d9`。构建使用的 `electron-v45.4.1-win32-x64.zip` 通过 npm 包内摘要校验，SHA-256 为 `2ba6223afa9121f42831fefe92c434334907540165294fc56697449d12e7cfe9`。[ZIP 与构建校验记录](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606/artifacts/15991393630)
+- 在 Windows x64 校验最终 ZIP 的 SHA-256 后解压，确认 `Orca.exe`、随包 CLI 和 Agent hook 的 PE 架构均为 AMD64，并从解压目录启动桌面。设置页、Agent 命令检测和运行时清单只识别 Pi、Qwen Code、Kimi、DeepSeek Harness（DSH）。随包 CLI 拒绝 41 个退役 Agent 的启动命令，四个保留 Agent 均可作为 Skills 安装试运行的目标。聊天和终端预览均用 Pi 演示。[解压验收截图与 Agent 清单](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606/artifacts/15991692710)
+- 入口验收使用模拟的 Agent CLI。正式制品仍需完成企业签名，并在目标内网终端验证启动、终端、Git 和真实 Agent / 模型联调。
+
 #### v1.4.290 裁剪前的构建记录
 
 - 构建源为 `cmb/main` 的 `2bc6d3065cd41bc7c422a0c324db30f8accbeb00`，运行于 GitHub Actions 的 `windows-2022` x64。首轮使用 Node 24.22.3、pnpm 12.18.0、Python 3.12.10、Visual Studio 2022 17.14 和 Rust 1.100.1。预热日志显示 Node 头文件和 `win-x64/node.lib` 写入了 node-gyp 缓存。[构建记录](https://github.com/BryceLai/cmb-orca/actions/runs/47379379968)

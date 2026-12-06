@@ -34,9 +34,8 @@ export function VoiceOfflineModelImport({
         readIpcErrorMessage(error) ??
           t('components.settings.voice.offlineImport.failed', 'Could not import the model ZIP.')
       )
-    } finally {
-      setImportPending(false)
     }
+    setImportPending(false)
   }
 
   return (

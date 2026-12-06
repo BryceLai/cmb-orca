@@ -209,7 +209,7 @@ export function agentPickerEntriesFromRows(
       rows: own,
       surfaces: [
         ...(chat ? ['chat' as const] : []),
-        ...(detected.includes(agent) ? ['terminal' as const] : [])
+        ...(agent !== 'devagent' && detected.includes(agent) ? ['terminal' as const] : [])
       ],
       defaultSurface: chatDefault ? 'chat' : 'terminal',
       ...seed(agent),

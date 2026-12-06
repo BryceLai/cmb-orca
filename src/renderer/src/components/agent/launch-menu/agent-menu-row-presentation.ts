@@ -18,6 +18,11 @@ export function chatUnavailableLabel(
       )
     case 'not-installed':
       return t('auto.components.tab.bar.QuickLaunchButton.chatNotInstalled', 'Not installed')
+    case 'devagent-not-installed':
+      return t(
+        'agentLaunch.devagentInstallRequired',
+        'Install DevAgent through your company, then refresh or set its command path in Agent settings'
+      )
     case 'ssh':
       return t('auto.components.tab.bar.QuickLaunchButton.chatNotOverSsh', 'No chat over SSH')
     case 'wsl':

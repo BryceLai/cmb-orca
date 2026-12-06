@@ -251,13 +251,16 @@ export class AcpStructuredOptions {
   }
 
   offersEffort = (value: string): boolean =>
+    !this.dialect.readOnlyModel &&
     acpEffortAvailability(this.dialect, this.configOptions, this.models, value).offers
 
   refusesEffort = (value: string): boolean =>
     acpEffortAvailability(this.dialect, this.configOptions, this.models, value).refuses
 
   write = (key: string, value: string): AcpOptionWrite | null =>
-    resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
+    this.dialect.readOnlyModel && (key === 'model' || key === 'effort')
+      ? null
+      : resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
 
   /** Unrunnable Plan is refused, unrunnable Build skipped; only Orca's confirmed write proves the mode. */
   needsInteractionMode(value: string): boolean {

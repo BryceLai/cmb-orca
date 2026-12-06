@@ -104,6 +104,7 @@ export function AgentStep({
     (!chatMode || !chatAgents.includes(selectedAgent) || chatDetected !== null)
       ? agentCatalog.find((a) => a.id === selectedAgent)
       : undefined
+  const installUrl = selectedEntry?.homepageUrl
   const selectedTerminalOnly =
     chatMode && anyChatDetected && selectedAgent !== null && availableDetected.has(selectedAgent)
       ? agentCatalog.find((a) => a.id === selectedAgent && !opensAsChat(a.id))
@@ -180,16 +181,18 @@ export function AgentStep({
               components={{ agent: <span className="font-medium text-foreground" /> }}
             />
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="shrink-0"
-            onClick={(event) => openAppHttpLink(selectedEntry.homepageUrl, { event })}
-          >
-            {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
-            <ExternalLink className="size-3" />
-          </Button>
+          {installUrl && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="shrink-0"
+              onClick={(event) => openAppHttpLink(installUrl, { event })}
+            >
+              {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
+              <ExternalLink className="size-3" />
+            </Button>
+          )}
         </div>
       )}
       <section

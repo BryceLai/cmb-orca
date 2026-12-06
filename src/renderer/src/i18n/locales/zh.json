@@ -1,5 +1,7 @@
 {
   "agentLaunch": {
+    "devagentName": "DevAgent",
+    "devagentInstallRequired": "通过企业渠道安装 DevAgent，然后刷新检测，或在智能体设置中指定命令路径",
     "connectSsh": "连接到此工作区的 SSH 主机，然后重试",
     "sshUnavailable": "此 SSH 主机无法启动终端会话。请在工作区中打开终端，并在那里启动智能体",
     "reconnectServer": "重新连接到此工作区的 Orca 服务器，然后重试",

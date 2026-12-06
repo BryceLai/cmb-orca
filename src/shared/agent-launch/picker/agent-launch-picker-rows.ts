@@ -36,7 +36,10 @@ export function orderAgentLaunchPickerAgents(
   disabled?: Iterable<unknown> | null
 ): TuiAgent[] {
   const enabled = filterEnabledTuiAgents(detected, disabled)
-  const ordered = TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => enabled.includes(agent))
+  const ordered: TuiAgent[] = TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => enabled.includes(agent))
+  if (enabled.includes('devagent')) {
+    ordered.push('devagent')
+  }
   return defaultAgent && defaultAgent !== 'blank' && ordered.includes(defaultAgent)
     ? [defaultAgent, ...ordered.filter((agent) => agent !== defaultAgent)]
     : ordered
@@ -45,6 +48,7 @@ export function orderAgentLaunchPickerAgents(
 export type ChatUnavailableReason =
   | 'check-failed'
   | 'not-installed'
+  | 'devagent-not-installed'
   | 'ssh'
   | 'wsl'
   | 'subfolder'
@@ -87,8 +91,9 @@ export function buildNewTabAgentMenuRows(args: {
   const { settings } = args
   const defaultAgent = settings?.defaultTuiAgent
   const installed = filterEnabledTuiAgents(args.detectedOnHost ?? [], settings?.disabledTuiAgents)
+  const terminalAgents = installed.filter((agent) => agent !== 'devagent')
   if (args.hostChatAnswer('claude') === 'no-chats') {
-    return orderAgentLaunchPickerAgents(defaultAgent, installed).map((agent) => ({
+    return orderAgentLaunchPickerAgents(defaultAgent, terminalAgents).map((agent) => ({
       kind: 'terminal',
       agent
     }))
@@ -108,7 +113,7 @@ export function buildNewTabAgentMenuRows(args: {
     ['missing', 'installable'].includes(args.chatProgram(agent))
   const chatToo = new Set<TuiAgent>()
   for (const agent of chatAgents) {
-    const displayed = nativeChatPreferenceFor(settings, agent)
+    const displayed = agent === 'devagent' || nativeChatPreferenceFor(settings, agent)
     if (!displayed && (!installed.includes(agent) || !canOpen(agent))) {
       continue
     }
@@ -127,7 +132,9 @@ export function buildNewTabAgentMenuRows(args: {
         agent,
         answer === 'yes'
           ? program === 'missing'
-            ? 'not-installed'
+            ? agent === 'devagent'
+              ? 'devagent-not-installed'
+              : 'not-installed'
             : 'check-failed'
           : args.detectedOnHost === null
             ? 'check-failed'
@@ -163,7 +170,7 @@ export function buildNewTabAgentMenuRows(args: {
     })),
     ...orderAgentLaunchPickerAgents(
       defaultAgent,
-      installed.filter((agent) => !runnable.includes(agent))
+      terminalAgents.filter((agent) => !runnable.includes(agent))
     ).map((agent) => ({
       kind: 'cli' as const,
       agent,

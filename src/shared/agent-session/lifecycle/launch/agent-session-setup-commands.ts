@@ -48,8 +48,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   // `kimi login` is already a device-code login.
   {
     agent: 'kimi',
-    loginCommand: ['kimi', 'login'],
-    installCommand: 'curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash'
+    loginCommand: ['kimi', 'login']
   },
   {
     agent: 'cursor',
@@ -124,8 +123,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   // `dsh web` opens the local Models & credentials UI; users can also set DEEPSEEK_API_KEY.
   {
     agent: 'dsh',
-    loginCommand: ['dsh', 'web'],
-    installCommand: 'npm install -g @deepseek-ai/dsh'
+    loginCommand: ['dsh', 'web']
   },
   // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
   {

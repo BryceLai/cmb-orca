@@ -5,6 +5,7 @@ import { captureInsertionTarget } from './dictation-insertion-target'
 import { dictationPillAnchorFor, type DictationPillAnchor } from './dictation-pill-anchor'
 import { checkSpeechModelUpdate, isSpeechModelKnownReady } from './speech-model-update-check'
 import type { SpeechModelUpdateTarget } from './speech-model-update-target'
+import { showDictationNoModelToast } from './dictation-toasts'
 
 type CheckedVoice = Pick<VoiceSettings, 'enabled' | 'sttModel'>
 
@@ -69,6 +70,10 @@ export function useDictationSpeechModelSetup(
       // Settings may have turned voice off or switched models while the check ran.
       const current = useAppStore.getState().settings?.voice
       if (!current?.enabled || current.sttModel !== requested.sttModel) {
+        return false
+      }
+      if (window.api.speech.importOfflineModels && !isSpeechModelKnownReady(requested)) {
+        showDictationNoModelToast()
         return false
       }
       if (target) {

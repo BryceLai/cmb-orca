@@ -25,6 +25,7 @@ type AvailabilityCopyId = Extract<
   | 'agentNotSignedIn'
   | 'thenSendAgain'
   | 'cliMissing'
+  | 'dshOfflineInstall'
   | 'qwenCodeOfflineInstall'
   | 'cliMissingInWslDistro'
   | 'cliTooOld'
@@ -149,6 +150,7 @@ export const AVAILABILITY_PIECES: Record<
     ),
   cliMissing: (values) =>
     translate('components.native-chat.failureWords.cliMissing', COPY.cliMissing, values),
+  dshOfflineInstall: () => translate('agentPicker.dshOfflineInstall', COPY.dshOfflineInstall),
   qwenCodeOfflineInstall: () => qwenCodeOfflineInstallText(translate),
   cliMissingInWslDistro: (values) =>
     translate(

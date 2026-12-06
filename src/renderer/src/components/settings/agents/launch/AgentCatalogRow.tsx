@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../../../shared/agent-launch/installation/kimi-offline-install'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -44,7 +45,7 @@ const OPENS_AS_PLACEHOLDER: AgentOpensAs = { value: 'chat', cliMissing: false, o
 export type AgentCatalogRowProps = {
   agentId: TuiAgent
   label: string
-  homepageUrl: string
+  homepageUrl?: string
   offlineInstallHint?: string
   defaultCmd: string
   defaultArgs: string
@@ -116,11 +117,12 @@ export function AgentCatalogRow({
 }: AgentCatalogRowViewProps): React.JSX.Element {
   const t = useTranslate()
   const installHint =
-    offlineInstallHint ??
-    (agentId === 'qwen-code' && !isDetected ? qwenCodeOfflineInstallText(t) : undefined)
+    !isDetected &&
+    (offlineInstallHint ?? (agentId === 'qwen-code' ? qwenCodeOfflineInstallText(t) : undefined))
   const envSummary = environmentNames?.join(' ') ?? stringifyAgentDefaultEnvDraft(envOverride)
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
+  const kimiMissing = agentId === 'kimi' && !isDetected
   const panelId = useId()
   return (
     <div
@@ -232,7 +234,7 @@ export function AgentCatalogRow({
               }
             )}
           />
-          {!installHint && (
+          {homepageUrl && !installHint && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -248,19 +250,25 @@ export function AgentCatalogRow({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuItem asChild>
-                  <a
-                    href={homepageUrl}
-                    target="_blank"
-                    onClick={openAppHttpLinkFromAnchor}
-                    rel="noopener noreferrer"
-                  >
-                    {isDetected
-                      ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
-                      : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
-                    <ExternalLink className="ml-auto size-3" />
-                  </a>
-                </DropdownMenuItem>
+                {kimiMissing ? (
+                  <DropdownMenuItem onSelect={() => setCmdOpen(true)}>
+                    {t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem asChild>
+                    <a
+                      href={homepageUrl}
+                      target="_blank"
+                      onClick={openAppHttpLinkFromAnchor}
+                      rel="noopener noreferrer"
+                    >
+                      {isDetected
+                        ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
+                        : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
+                      <ExternalLink className="ml-auto size-3" />
+                    </a>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -277,6 +285,11 @@ export function AgentCatalogRow({
       )}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 pl-10">
+          {kimiMissing && (
+            <p className="text-settings-detail text-muted-foreground">
+              {KIMI_OFFLINE_INSTALL_GUIDANCE}
+            </p>
+          )}
           {chatRuntime}
           {!launchChoiceEditor && permissionChoice && (
             <div ref={permissionRef}>

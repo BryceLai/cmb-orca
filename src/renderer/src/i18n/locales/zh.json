@@ -22087,6 +22087,15 @@
         "promptSuggestionsSearchGhost": "幽灵文本"
       },
       "voice": {
+        "offlineImport": {
+          "label": "本地听写资源",
+          "description": "请选择从内网制品渠道领取的本地听写 ZIP。",
+          "pending": "正在导入…",
+          "button": "导入本地模型",
+          "failed": "无法导入本地听写 ZIP。",
+          "retry": "导入失败。请重新领取完整的本地听写 ZIP。",
+          "required": "请在「设置 → 语音」导入本地模型，再开始听写。"
+        },
         "dictationLanguage": {
           "unsupported": "{{model}} 不支持{{language}}，因此会自动检测语言",
           "auto": "自动检测",
@@ -25891,6 +25900,7 @@
     "promptPlaceholderFilesOnly": "添加提示词（可选）：@ 选择文件",
     "agentNotInstalled": "此电脑上未安装 {{agent}}",
     "agentNotInstalledOnHost": "此主机上未安装 {{agent}}",
+    "dshOfflineInstall": "从内网软件分发渠道领取 DeepSeek Harness Windows x64 离线安装包。安装后重新打开 Orca。",
     "installAgent": "安装 {{agent}}",
     "chatTag": "（聊天）",
     "agents": "智能体",
@@ -30184,11 +30194,9 @@
     "auggieProduct": "Auggie",
     "kiloProduct": "Kilo CLI",
     "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
     "devinProduct": "Devin CLI",
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
-    "dshProduct": "DeepSeek Harness",
     "commandCopied": "命令已复制",
     "commandNotCopied": "无法复制命令",
     "copyCommand": "复制",

@@ -21,8 +21,7 @@ export const AGENT_CLI_UPDATE_AGENTS = [
   'mimo-code',
   'devin',
   'codebuddy',
-  'antigravity',
-  'dsh'
+  'antigravity'
 ] as const
 export type AgentCliUpdateAgent = (typeof AGENT_CLI_UPDATE_AGENTS)[number]
 
@@ -30,7 +29,7 @@ export type AgentCliUpdateAgent = (typeof AGENT_CLI_UPDATE_AGENTS)[number]
 export const LEGACY_AGENT_CLI_UPDATE_AGENTS: readonly AgentCliUpdateAgent[] = ['claude', 'codex']
 
 export function isAgentCliUpdateAgent(agent: string): agent is AgentCliUpdateAgent {
-  return AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
+  return agent !== 'kimi' && AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
 }
 
 /** A model on Orca's list that the installed CLI is too old to offer. */

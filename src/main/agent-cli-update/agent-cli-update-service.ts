@@ -10,6 +10,7 @@ import {
   type AgentCliUpdateCheckResult,
   type AgentCliUpdateRunResult
 } from '../../shared/agent-launch/installation/agent-cli-update'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../shared/agent-launch/installation/kimi-offline-install'
 import { compareAppVersions } from '../../shared/app-lifecycle/identity/app-version'
 import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
@@ -112,7 +113,8 @@ function planCommand(cli: OwnAgentCli, plan: AgentCliUpdatePlan): string {
 }
 
 function latestRelease(agent: AgentCliUpdateAgent, installed: string): Promise<string | null> {
-  return latestAgentCliRelease(agentCliUpdateDefinition(agent).latest(installed))
+  const source = agentCliUpdateDefinition(agent).latest(installed)
+  return source ? latestAgentCliRelease(source) : Promise.resolve(null)
 }
 
 async function readReleaseState(
@@ -330,6 +332,9 @@ export function runAgentCliUpdate(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliUpdateRunResult> {
+  if (agent === 'kimi') {
+    return Promise.resolve({ ok: false, output: KIMI_OFFLINE_INSTALL_GUIDANCE })
+  }
   let run = runs.get(agent)
   if (!run) {
     run = runUpdate(agent, settings).finally(() => {

@@ -21,8 +21,9 @@ export function installedAgentRefusal(
   }
 }
 
-// Match desktop catalog order: this determines fallback priority without a selected default.
+// Prefer DevAgent, then follow desktop catalog order when no default is selected.
 const TUI_AGENT_PREFERENCE_ORDER = [
+  'devagent',
   'claude',
   'claude-agent-teams',
   'openclaude',

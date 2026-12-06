@@ -14,11 +14,11 @@
 
 后续接入内网厂商额度查询时，在 Electron 主进程里对接厂商的只读接口，将结果转换成 [QuotaSnapshot](../../src/shared/agent-usage/rate-limits/rate-limit-types.ts)。它支持额度窗口、重置时间、按模型分组的额度、余额和查询状态。接入时由内网适配提供读取入口。旧厂商的 `rateLimits:*` IPC、账号管理 RPC 和 `orca account` 命令已移除。旧用户数据仍可用于本地 Agent 启动和历史会话读取。
 
-## 内置 Agent
+## 支持的 Agent
 
-内网桌面版提供 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）和 DeepSeek Harness（`dsh`）。设置、终端启动、原生聊天和 CLI 共同使用 [内置名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
+内网桌面版支持 Pi（`pi`）、Qwen Code（`qwen-code`）、Kimi（`kimi`）和 DeepSeek Harness（`dsh`）。设置、终端启动、原生聊天和 CLI 共同使用 [支持名单](../../src/shared/agent-launch/catalog/shipped-agent-roster.ts)。旧版默认 Agent 退出名单后会回到自动选择，已有会话文件和终端配置继续保留。
 
-内网版按内置名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi 和 DeepSeek Harness 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
+内网版按支持名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi 和 DeepSeek Harness 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
 
 ## 分支与配置
 
@@ -108,6 +108,8 @@ git merge --no-ff "$expected_commit"
 
 交付物是完整的 `win-unpacked` 目录压缩包。解压到有写入权限的本地目录后，从该目录运行 `Orca.exe`。需要保留 `resources` 和相邻 DLL 等文件。应用数据仍使用 Windows 用户配置目录，迁移应用数据要单独处理。上面的 `pnpm build:win` 走常规 NSIS 安装器；免安装 ZIP 走 electron-builder 的目录目标。
 
+首版运行时资源的交付范围见 [CMB Windows 桌面版按需交付离线资源](../adr/0001-cmb-desktop-offline-resources.md)。该决策约定了随包资源、独立制品和公网访问验收条件，下面的验证记录按各自所列提交与场景为准。
+
 构建机使用 Windows x64 和 x64 Node。准备 PowerShell 7.4+、Git、Python 3、Visual Studio C++ Build Tools（MSVC 和 Windows SDK）、Rust/Cargo 的 `x86_64-pc-windows-msvc` 工具链，以及 Windows 自带的 `tar.exe`。工具链、依赖缓存及打包器的下载资产应按同一 Windows 版本和架构准备。
 
 | 缓存或预装项                                                                                  | 用途                                                                                                                     |
@@ -147,6 +149,13 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 ```
 
 上述命令适用于构建验证包。正式内网发布按企业规则签署解压目录中的指定可执行文件和组件，再压缩并计算最终 ZIP 的 SHA-256。目标机仍需验证从 ZIP 解压启动、终端、内网 Git 和所选 Agent。启用强制签名或应用白名单的内网机器使用企业认可的签名与分发渠道。
+
+#### 首版运行时资源交付与验收
+
+- **Agent 安装资源。** 四个 Agent 各提供一个 Windows x64 离线安装包。用户安装所需的 Agent，安装包将命令目录加入当前用户的 `PATH`。DeepSeek Harness 同时提供聊天用的 `dsh` 和终端用的 `dsh-tui`。验收时在干净用户环境中按需安装，重开 Orca 并确认它能发现相应命令。
+- **本地听写资源。** 首版提供一个含 SenseVoice 和 Silero VAD 的 ZIP。用户在「设置 → 语音 → 导入本地模型」选择 ZIP。Orca 校验两个文件的 SHA-256 后将模型显示为可用，再由用户开启听写。验收时导入并完成一次本地听写，同时检查损坏的资源包会被拒绝。
+- **Android 投屏。** 桌面免安装 ZIP 随附 `scrcpy` 服务端。验收时在已装 Android SDK 和 `adb`、没有 Orca 投屏缓存的 Windows x64 开发机上打开 Android 设备画面。
+- **公网访问。** 在干净的 Windows 用户环境中检查 Orca 启动、首次使用和后台任务的网络请求。验收范围为 Orca 自身发起的请求。即使防火墙拦住了请求，Orca 尝试访问公网也算验收失败。
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

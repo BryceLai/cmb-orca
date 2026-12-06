@@ -1,6 +1,5 @@
 // Centralize runtime consent precedence. Environment/CI overrides never mutate persisted preference, so removing them restores user intent.
 
-import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../shared/orca-profiles/background-public-requests-enabled'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
 import type { Store } from '../persistence/loading-store/store'
@@ -52,7 +51,6 @@ function isEnvVarTruthy(name: string): boolean {
 
 function resolveEnvOverride(): ConsentState | null {
   if (
-    !BACKGROUND_PUBLIC_REQUESTS_ENABLED ||
     getActiveManagedPolicy()?.disableTelemetry === true ||
     getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
   ) {

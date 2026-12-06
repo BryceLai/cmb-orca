@@ -4,6 +4,7 @@ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { Button } from '../../../ui/button'
 import { Switch } from '../../../ui/switch'
 import {
@@ -114,6 +115,9 @@ export function AgentCatalogRow({
   onExpandedChange: setCmdOpen
 }: AgentCatalogRowViewProps): React.JSX.Element {
   const t = useTranslate()
+  const installHint =
+    offlineInstallHint ??
+    (agentId === 'qwen-code' && !isDetected ? qwenCodeOfflineInstallText(t) : undefined)
   const envSummary = environmentNames?.join(' ') ?? stringifyAgentDefaultEnvDraft(envOverride)
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
@@ -228,7 +232,7 @@ export function AgentCatalogRow({
               }
             )}
           />
-          {!offlineInstallHint && (
+          {!installHint && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -268,10 +272,8 @@ export function AgentCatalogRow({
           />
         </div>
       </div>
-      {offlineInstallHint && (
-        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">
-          {offlineInstallHint}
-        </p>
+      {installHint && (
+        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">{installHint}</p>
       )}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 pl-10">

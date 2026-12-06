@@ -2919,6 +2919,7 @@
         "providerStartFailed": "{{agent}} stopped before it finished starting.",
         "providerUnavailable": "{{agent}} couldn't respond because the service is busy. Pick another model, or wait a little and send again.",
         "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
+        "qwenCodeOfflineInstall": "Get the Qwen Code Windows x64 offline package from the CMB internal distribution channel. Extract it, run Install-QwenCode.ps1, then reopen Orca.",
         "runCommandAgain": "Run /{{command}} again.",
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",

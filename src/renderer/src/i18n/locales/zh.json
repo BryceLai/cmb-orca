@@ -19697,6 +19697,7 @@
         "emptyMessage": "此消息为空，因此未发送",
         "commandUnavailable": "此命令在 {{agent}} 聊天中不可用，因此未发送",
         "queueFull": "等待智能体处理的消息过多，因此此消息未发送",
+        "qwenCodeOfflineInstall": "请从 CMB 内网制品渠道领取 Qwen Code Windows x64 离线安装包。解压后运行 Install-QwenCode.ps1，再重新打开 Orca。",
         "writeFailed": "Orca 无法将此消息交给智能体，因此消息未发送",
         "cancelled": "此消息在智能体开始处理前已撤回",
         "chatClosed": "此消息发送前聊天已关闭",

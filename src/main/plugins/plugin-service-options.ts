@@ -12,6 +12,7 @@ import type { PluginEditorTypographySource } from './appearance/plugin-editor-ty
 export type PluginServiceOptions = {
   userDataPath: string
   hostVersion: string
+  networkSourcesEnabled?: boolean
   isPluginSystemEnabled: () => boolean
   getDisabledPlugins: () => string[]
   getRequiredPlugins?: () => readonly string[] | undefined

@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_DISABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import {
   installCatalogReleaseWithApproval,
   readPreviewAccessGrowth
@@ -99,7 +100,7 @@ export function registerPluginMarketplaceHandlers(
   const refreshStaleCatalogs = createStaleMarketplaceRefresh(services.marketplace)
   // Startup defers the official seed; a marketplace view must not wait for that timer.
   const ensureOfficialSeed = async (waitForRefresh: boolean): Promise<void> => {
-    if (getSettings().pluginSystemEnabled !== true) {
+    if (!services.marketplace.networkEnabled || getSettings().pluginSystemEnabled !== true) {
       return
     }
     void services.marketplace.seedOfficialSource().catch(() => undefined)
@@ -166,6 +167,9 @@ export function registerPluginMarketplaceHandlers(
   })
   ipc.handle('plugins:previewMarketplaceUpdate', async (_event, args: unknown) => {
     const { pluginKey } = installedPluginSchema.parse(args)
+    if (!services.marketplace.networkEnabled) {
+      throw new Error(CMB_PLUGIN_NETWORK_DISABLED)
+    }
     // Why refresh: the review is the user checking for updates, so a stale cached catalog would
     // offer the installed version back ("2.3.1 → 2.3.1, already installed").
     await refreshInstalledPluginCatalog(services, pluginKey)

@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { PLUGIN_IMAGE_SCHEME } from '../../../shared/plugins/images/plugin-image-url'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
@@ -57,7 +58,11 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   }
   const pluginSystemStartupStartedAt = performance.now()
   const pluginsDataDir = getPluginsDataDir(app.getPath('userData'))
-  core.pluginKillListService = new PluginKillListService({ pluginsDataDir })
+  core.pluginKillListService = new PluginKillListService({
+    pluginsDataDir,
+    networkEnabled: CMB_PLUGIN_NETWORK_ENABLED
+  })
+  const refreshSafetyList = CMB_PLUGIN_NETWORK_ENABLED && app.isPackaged
   await core.pluginKillListService.initialize()
   const getPluginBlock = (key: string) =>
     core.pluginKillListService?.find(key) ?? findTeamPluginBlock(key)
@@ -65,6 +70,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
     pluginsDataDir,
     // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
     isFetchAllowed: () =>
+      CMB_PLUGIN_NETWORK_ENABLED &&
       store.getSettings().pluginSystemEnabled === true &&
       (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
   })
@@ -88,6 +94,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.ensurePluginMarketplaceServices = ensureMarketplaceServices
   const requestOfficialMarketplaceSeed = (): void => {
     if (
+      !CMB_PLUGIN_NETWORK_ENABLED ||
       store.getSettings().pluginSystemEnabled !== true ||
       core.ensurePluginMarketplaceServices !== ensureMarketplaceServices
     ) {
@@ -117,6 +124,7 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.pluginService = new PluginService({
     userDataPath: app.getPath('userData'),
     hostVersion: pluginHostVersion(app.getVersion()),
+    networkSourcesEnabled: CMB_PLUGIN_NETWORK_ENABLED,
     // Feature flag: with the setting off, discovery returns nothing and no
     // plugin code path runs at all.
     isPluginSystemEnabled: () =>
@@ -157,7 +165,8 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   core.pluginAutoUpdater = pluginAutoUpdater
   core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
   // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-  const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
+  const autoUpdateScheduled =
+    CMB_PLUGIN_NETWORK_ENABLED && (app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1')
   const syncPluginAutoUpdate = (runNow: boolean): void => {
     if (!autoUpdateScheduled) {
       return
@@ -198,14 +207,14 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
       requestBundledPluginBootstrap()
       requestOfficialMarketplaceSeed()
     }
-    if (app.isPackaged && updates.pluginSystemEnabled === true) {
+    if (refreshSafetyList && updates.pluginSystemEnabled === true) {
       void core.pluginKillListService
         ?.refresh()
         .catch((error) =>
           console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
         )
     }
-    if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
+    if (refreshSafetyList && updates.pluginSystemEnabled !== undefined) {
       core.pluginKillListService?.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
     }
     if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
@@ -231,10 +240,12 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
         installedPlugins: core.pluginService?.getDiscovered().length ?? 0
       })
       // Why delayed: catalog fetches and git checkouts must not compete with startup.
-      setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
+      if (autoUpdateScheduled) {
+        setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
+      }
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
+  if (refreshSafetyList && store.getSettings().pluginSystemEnabled === true) {
     void core.pluginKillListService
       .refresh()
       .catch((error) =>
@@ -244,11 +255,13 @@ export async function initializeMainProcessPlugins(core: DesktopCore, store: Sto
   }
   bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
-  setTimeout(() => {
-    if (net.isOnline()) {
-      requestOfficialMarketplaceSeed()
-    }
-  }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
+  if (CMB_PLUGIN_NETWORK_ENABLED) {
+    setTimeout(() => {
+      if (net.isOnline()) {
+        requestOfficialMarketplaceSeed()
+      }
+    }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
+  }
   // Filter hook/worktree events server-side by each plugin subscription.
   const forwardAgentStatus = createPluginAgentStatusForwarder(pluginDelegate, pluginService)
   agentHookServer.subscribeEnrichedStatus((enriched) => {

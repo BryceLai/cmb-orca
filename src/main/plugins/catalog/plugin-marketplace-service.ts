@@ -6,6 +6,12 @@ import {
   type PluginMarketplaceEntry,
   type PluginMarketplaceGitSource
 } from '../../../shared/plugins/catalog/plugin-marketplace'
+import { CMB_PLUGIN_NETWORK_DISABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
+import type {
+  MarketplaceBlockLookup,
+  MarketplaceFetcher,
+  PluginMarketplaceServiceOptions
+} from './plugin-marketplace-service-options'
 import type { PluginMarketplaceFetchResult } from './plugin-marketplace-fetch'
 import {
   marketplaceSourceId,
@@ -13,10 +19,6 @@ import {
   type PluginMarketplaceCachedSnapshot,
   type PluginMarketplaceRegisteredSource
 } from './plugin-marketplace-store'
-import type {
-  PluginBlockNotice,
-  PluginKillListEntry
-} from '../../../shared/plugins/catalog/plugin-kill-list'
 import type { PluginImageCache } from '../media/plugin-image-cache'
 import {
   cacheValidatedMarketplace,
@@ -26,7 +28,6 @@ import {
 } from './plugin-marketplace-provenance'
 import { CommunityMarketplaceSeed } from './plugin-community-marketplace-seed'
 import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '../../../shared/plugins/catalog/plugin-install-link'
-import type { OrcaCloudCapabilities } from '../../../shared/orca-profiles/orca-cloud-capabilities'
 import { PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
 import { pluginMarketplaceErrorMessage } from './plugin-marketplace-error-message'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
@@ -41,16 +42,11 @@ export type {
   PluginMarketplaceSourceState
 } from './plugin-marketplace-projection'
 
-type MarketplaceFetcher = (
-  source: PluginMarketplaceRegisteredSource
-) => Promise<PluginMarketplaceFetchResult>
-
 export class PluginMarketplaceService {
+  readonly networkEnabled: boolean
   private readonly store: PluginMarketplaceStore
   private readonly fetcher: MarketplaceFetcher
-  private readonly getKillListEntry: (
-    pluginKey: string
-  ) => (PluginKillListEntry & PluginBlockNotice) | null
+  private readonly getKillListEntry: MarketplaceBlockLookup
   private readonly hostVersion: string | null
   private readonly imageCache: PluginImageCache | null
   private readonly refreshChains = new Map<string, Promise<PluginMarketplaceSourceState>>()
@@ -60,16 +56,8 @@ export class PluginMarketplaceService {
   private readonly communitySeed: CommunityMarketplaceSeed
   private readonly teamPolicy: PluginMarketplaceTeamPolicy
 
-  constructor(options: {
-    pluginsDataDir: string
-    fetcher?: MarketplaceFetcher
-    store?: PluginMarketplaceStore
-    getKillListEntry?: (pluginKey: string) => (PluginKillListEntry & PluginBlockNotice) | null
-    /** Picks which of an entry's releases to offer; without it the newest is offered. */
-    hostVersion?: string
-    imageCache?: PluginImageCache
-    getTeamCapabilities?: () => OrcaCloudCapabilities | undefined
-  }) {
+  constructor(options: PluginMarketplaceServiceOptions) {
+    this.networkEnabled = options.networkEnabled !== false
     this.hostVersion = options.hostVersion ?? null
     this.imageCache = options.imageCache ?? null
     this.store = options.store ?? new PluginMarketplaceStore(options.pluginsDataDir)
@@ -86,9 +74,13 @@ export class PluginMarketplaceService {
     )
   }
 
+  private listAvailableSources(): Promise<PluginMarketplaceRegisteredSource[]> {
+    return this.networkEnabled ? this.teamPolicy.list(this.store) : Promise.resolve([])
+  }
+
   async listSources(): Promise<PluginMarketplaceSourceState[]> {
     await this.waitForOfficialSeed()
-    const sources = await this.teamPolicy.list(this.store)
+    const sources = await this.listAvailableSources()
     return Promise.all(
       sources.map(async (source) => {
         let error = this.sourceErrors.get(source.id)
@@ -102,6 +94,9 @@ export class PluginMarketplaceService {
   }
 
   async addSource(source: PluginMarketplaceGitSource): Promise<PluginMarketplaceSourceState> {
+    if (!this.networkEnabled) {
+      throw new Error(CMB_PLUGIN_NETWORK_DISABLED)
+    }
     const parsedSource = pluginMarketplaceGitSourceSchema.parse(source)
     if (!this.teamPolicy.allows(parsedSource)) {
       throw new Error('This plugin catalog is turned off by your team.')
@@ -136,7 +131,7 @@ export class PluginMarketplaceService {
   }
 
   allowsSource(source: PluginMarketplaceGitSource): boolean {
-    return this.teamPolicy.allows(source)
+    return this.networkEnabled && this.teamPolicy.allows(source)
   }
 
   async removeSource(sourceId: string): Promise<boolean> {
@@ -161,6 +156,9 @@ export class PluginMarketplaceService {
   }
 
   seedOfficialSource(): Promise<PluginMarketplaceSourceState> {
+    if (!this.networkEnabled) {
+      return Promise.reject(new Error(CMB_PLUGIN_NETWORK_DISABLED))
+    }
     if (!this.teamPolicy.allows(OFFICIAL_MARKETPLACE_GIT_SOURCE)) {
       return Promise.reject(new Error('The official plugin catalog is turned off by your team.'))
     }
@@ -180,12 +178,15 @@ export class PluginMarketplaceService {
 
   /** Adds the community catalog once by default; see CommunityMarketplaceSeed. */
   seedCommunitySource(now?: number): Promise<void> {
-    return this.teamPolicy.allows(COMMUNITY_MARKETPLACE_GIT_SOURCE)
+    return this.allowsSource(COMMUNITY_MARKETPLACE_GIT_SOURCE)
       ? this.communitySeed.run(now)
       : Promise.resolve()
   }
 
   async refreshSource(sourceId: string): Promise<PluginMarketplaceSourceState> {
+    if (!this.networkEnabled) {
+      throw new Error(CMB_PLUGIN_NETWORK_DISABLED)
+    }
     const previous = this.refreshChains.get(sourceId) ?? Promise.resolve(null)
     const refresh = previous.catch(() => null).then(() => this.performRefresh(sourceId))
     this.refreshChains.set(sourceId, refresh)
@@ -203,7 +204,7 @@ export class PluginMarketplaceService {
 
   async refreshAll(): Promise<PluginMarketplaceSourceState[]> {
     await this.waitForOfficialSeed()
-    const sources = await this.teamPolicy.list(this.store)
+    const sources = await this.listAvailableSources()
     return Promise.all(sources.map((source) => this.refreshSource(source.id)))
   }
 
@@ -218,10 +219,7 @@ export class PluginMarketplaceService {
 
   /** Listings from the cached catalogs in catalog order, without waiting on any fetch. */
   async listCachedPlugins(pluginKeys?: ReadonlySet<string>): Promise<PluginMarketplaceListing[]> {
-    const states = await readMarketplaceSnapshots(
-      await this.teamPolicy.list(this.store),
-      this.store
-    )
+    const states = await readMarketplaceSnapshots(await this.listAvailableSources(), this.store)
     return states.flatMap(({ source, snapshot }) =>
       snapshot.marketplace.plugins
         // Why: hide packs whose contribution kind this build no longer
@@ -239,7 +237,7 @@ export class PluginMarketplaceService {
     marketplaceSourceId: string,
     pluginKey: string
   ): Promise<PluginMarketplaceListing | null> {
-    const source = (await this.teamPolicy.list(this.store)).find(
+    const source = (await this.listAvailableSources()).find(
       (candidate) => candidate.id === marketplaceSourceId
     )
     if (!source) {
@@ -254,7 +252,7 @@ export class PluginMarketplaceService {
   }
 
   private async performRefresh(sourceId: string): Promise<PluginMarketplaceSourceState> {
-    const source = (await this.teamPolicy.list(this.store)).find(
+    const source = (await this.listAvailableSources()).find(
       (candidate) => candidate.id === sourceId
     )
     if (!source) {

@@ -1639,6 +1639,7 @@
     "settings.bots.tools.sourcePlaceholder",
     "settings.browser.extensions.description",
     "settings.browser.extensions.empty",
+    "settings.browser.extensions.emptyLocal",
     "settings.browser.extensions.enabledToggleLabel",
     "settings.browser.extensions.failure.alreadyAdded",
     "settings.browser.extensions.failure.invalidWebStoreInput",

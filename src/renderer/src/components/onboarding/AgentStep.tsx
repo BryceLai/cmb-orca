@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -170,26 +171,32 @@ export function AgentStep({
       {selectedEntry && (
         <div className="flex shrink-0 items-center justify-between gap-3 rounded-lg border border-status-warning-border px-4 py-2.5 text-xs text-muted-foreground">
           <span>
-            <Trans
-              i18n={i18n}
-              defaults={t(
-                'auto.components.onboarding.AgentStep.agentNotOnPath',
-                "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
-                { agent: selectedEntry.label }
-              )}
-              components={{ agent: <span className="font-medium text-foreground" /> }}
-            />
+            {selectedEntry.id === 'qwen-code' ? (
+              qwenCodeOfflineInstallText(t)
+            ) : (
+              <Trans
+                i18n={i18n}
+                defaults={t(
+                  'auto.components.onboarding.AgentStep.agentNotOnPath',
+                  "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
+                  { agent: selectedEntry.label }
+                )}
+                components={{ agent: <span className="font-medium text-foreground" /> }}
+              />
+            )}
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="shrink-0"
-            onClick={(event) => openAppHttpLink(selectedEntry.homepageUrl, { event })}
-          >
-            {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
-            <ExternalLink className="size-3" />
-          </Button>
+          {selectedEntry.id !== 'qwen-code' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="shrink-0"
+              onClick={(event) => openAppHttpLink(selectedEntry.homepageUrl, { event })}
+            >
+              {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
+              <ExternalLink className="size-3" />
+            </Button>
+          )}
         </div>
       )}
       <section

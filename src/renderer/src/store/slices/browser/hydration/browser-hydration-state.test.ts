@@ -49,3 +49,37 @@ describe('restoring a session a server saved for its paired desktops', () => {
     expect(restored.browserTabsByWorktree[WT]?.map((tab) => tab.id)).toEqual(['own'])
   })
 })
+
+it('restores intranet tabs without reopening saved Chrome Web Store pages', () => {
+  const session: WorkspaceSessionState = {
+    activeRepoId: null,
+    activeWorktreeId: WT,
+    activeTabId: null,
+    tabsByWorktree: {},
+    terminalLayoutsByTabId: {},
+    browserTabsByWorktree: {
+      [WT]: [
+        { ...savedTab('store'), url: 'https://chromewebstore.google.com/detail/example' },
+        { ...savedTab('old-store'), url: 'https://chrome.google.com/webstore/detail/example' },
+        { ...savedTab('intranet'), url: 'http://portal.intranet/' }
+      ]
+    }
+  }
+  const restored = projectHydratedBrowserSession(
+    {
+      activeWorktreeId: WT,
+      activeTabType: 'browser',
+      activeTabTypeByWorktree: {},
+      openFiles: [],
+      tabsByWorktree: {}
+    },
+    session,
+    new Set([WT])
+  )
+
+  expect(restored.browserTabsByWorktree[WT]?.map((tab) => tab.url)).toEqual([
+    'data:text/html,',
+    'data:text/html,',
+    'http://portal.intranet/'
+  ])
+})

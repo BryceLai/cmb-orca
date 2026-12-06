@@ -359,6 +359,7 @@
         "profileDescription": "在此处启用的扩展程序会在使用 {{profile}} 配置文件的标签页中运行",
         "loadUnpacked": "加载已解压的扩展程序…",
         "empty": "未安装任何扩展程序。请从上方的 Chrome 应用商店添加",
+        "emptyLocal": "尚未安装扩展程序。可以从本地文件夹加载已解压的扩展程序。",
         "title": "扩展程序",
         "description": "所选本地浏览器配置文件的 Chrome 扩展程序",
         "keywordExtension": "扩展程序",

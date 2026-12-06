@@ -1,3 +1,4 @@
+import { BROWSER_EXTENSION_WEB_STORE_ENABLED } from '../../../../../shared/browser/extensions/browser-extension-webstore'
 import { issueBrowserGuestNavigation } from '../host-guest/metadata/browser-guest-metadata-cache'
 import { useLocalBrowserPageSiteDisplaySource } from './toolbar/browser-page-site-display-source'
 import { applyBrowserViewportPreset } from './viewport/browser-viewport-preset-apply'
@@ -143,7 +144,10 @@ export function BrowserPageToolbar({
   )
   const extensionDiscoveryTarget = useAppStore(
     (state) =>
-      isActive && state.activeTabType === 'browser' && state.activeBrowserTabId === workspaceId
+      BROWSER_EXTENSION_WEB_STORE_ENABLED &&
+      isActive &&
+      state.activeTabType === 'browser' &&
+      state.activeBrowserTabId === workspaceId
   )
   useBrowserExtensionsTour(extensionDiscoveryTarget, extensionToolbar !== null)
 

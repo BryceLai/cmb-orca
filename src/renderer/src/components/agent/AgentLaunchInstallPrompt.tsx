@@ -1,6 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
@@ -12,6 +13,12 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
   const t = useTranslate()
   const homepageUrl = getAgentCatalog().find((agent) => agent.id === entry.agent)?.homepageUrl
   const local = (parseExecutionHostId(entry.rows[0]?.executionHostId)?.kind ?? 'local') === 'local'
+  const offlineHint =
+    entry.agent === 'qwen-code'
+      ? qwenCodeOfflineInstallText(t)
+      : local
+        ? cmbAgentInstallHint(entry.agent, t)
+        : undefined
   return (
     <div className="grid gap-2 px-2.5 py-3 text-xs text-muted-foreground">
       <span>
@@ -23,8 +30,8 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
               agent: entry.label
             })}
       </span>
-      {entry.agent === 'qwen-code' ? (
-        <span>{qwenCodeOfflineInstallText(t)}</span>
+      {offlineHint ? (
+        <span>{offlineHint}</span>
       ) : homepageUrl ? (
         <div>
           <Button asChild variant="outline" size="xs">

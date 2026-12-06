@@ -45,6 +45,7 @@ export type AgentCatalogRowProps = {
   agentId: TuiAgent
   label: string
   homepageUrl: string
+  offlineInstallHint?: string
   defaultCmd: string
   defaultArgs: string
   defaultEnv: Record<string, string>
@@ -86,6 +87,7 @@ export function AgentCatalogRow({
   agentId,
   label,
   homepageUrl,
+  offlineInstallHint,
   defaultCmd,
   defaultArgs,
   defaultEnv,
@@ -113,7 +115,9 @@ export function AgentCatalogRow({
   onExpandedChange: setCmdOpen
 }: AgentCatalogRowViewProps): React.JSX.Element {
   const t = useTranslate()
-  const qwenCodeMissing = agentId === 'qwen-code' && !isDetected
+  const installHint =
+    offlineInstallHint ??
+    (agentId === 'qwen-code' && !isDetected ? qwenCodeOfflineInstallText(t) : undefined)
   const envSummary = environmentNames?.join(' ') ?? stringifyAgentDefaultEnvDraft(envOverride)
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
@@ -228,7 +232,7 @@ export function AgentCatalogRow({
               }
             )}
           />
-          {!qwenCodeMissing && (
+          {!installHint && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -268,10 +272,8 @@ export function AgentCatalogRow({
           />
         </div>
       </div>
-      {qwenCodeMissing && (
-        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">
-          {qwenCodeOfflineInstallText(t)}
-        </p>
+      {installHint && (
+        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">{installHint}</p>
       )}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 pl-10">

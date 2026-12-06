@@ -188,7 +188,8 @@ export function resolveAgentLaunchCommand(args: {
         : {})
     },
     appliedSessionOptions: resolvedOptions.appliedValues,
-    ...(args.suppressStartupUpdatePrompt && STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent]
+    ...((args.agent === 'pi' || args.suppressStartupUpdatePrompt) &&
+    STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent]
       ? { startupEnv: STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] }
       : {})
   }

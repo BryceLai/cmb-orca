@@ -110,7 +110,7 @@ git merge --no-ff "$expected_commit"
 
 交付物是完整的 `win-unpacked` 目录压缩包。解压到有写入权限的本地目录后，从该目录运行 `Orca.exe`。需要保留 `resources` 和相邻 DLL 等文件。应用数据仍使用 Windows 用户配置目录，迁移应用数据要单独处理。上面的 `pnpm build:win` 走常规 NSIS 安装器；免安装 ZIP 走 electron-builder 的目录目标。
 
-首版运行时资源的交付范围见 [CMB Windows 桌面版按需交付离线资源](../adr/0001-cmb-desktop-offline-resources.md)。该决策约定了随包资源、独立制品和公网访问验收条件，下面的验证记录按各自所列提交与场景为准。
+首版运行时资源的交付范围见 [CMB Windows 桌面版按需交付离线资源](../adr/0001-cmb-desktop-offline-resources.md)，术语见 [CMB 内网桌面交付术语表](cmb-desktop-glossary.md)。下面的验证记录按各自所列提交与场景为准。
 
 构建机使用 Windows x64 和 x64 Node。准备 PowerShell 7.4+、Git、Python 3、Visual Studio C++ Build Tools（MSVC 和 Windows SDK）、Rust/Cargo 的 `x86_64-pc-windows-msvc` 工具链，以及 Windows 自带的 `tar.exe`。工具链、依赖缓存及打包器的下载资产应按同一 Windows 版本和架构准备。
 
@@ -217,9 +217,12 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 | 插件及扩展     | 验证随包或本地目录插件可用、本地浏览器扩展可导入。记录旧用户配置中的插件与扩展能否继续使用。                                                                                                                                |
 | 公网请求       | 在干净和升级环境覆盖启动、各功能首次使用和至少一分钟后台窗口。记录按进程归属的连接目标及防火墙拦截事件。先用已知会被拦截的探针确认审计有效。Orca 发起的任何公网连接尝试均判失败，Agent 进程自身请求及用户主动操作分别记录。 |
 
-#### 2026-12-07 独立资源校验
+#### 2026-12-07 Windows x64 交付验收
 
-已在 macOS 校验 Pi 1.8.0、Qwen Code 0.29.5、Kimi 2.9.0、DeepSeek Harness（TUI 0.20.2、ACP 0.2.2-rc.5）以及本地听写 v1 的 ZIP 摘要，并核对包内原厂文件和两个语音模型的摘要。用这五份 ZIP 和含官方 scrcpy 2.4 服务端及许可证的测试 ZIP 验证了交付目录和回执生成。集成版本的桌面 ZIP、对应构建回执和 Windows 运行凭据由本轮 Windows runner 验证补齐。[独立制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)
+- 桌面 ZIP 使用源码 `a28ffa91a69b5db0d28c6893a5031e31fabcc418` 构建。Windows x64 runner 在阻断公网出站的环境下从新检出目录重建，并从最终 ZIP 解包启动。核对 AMD64 入口及随包 scrcpy 2.4 服务端和许可证。ZIP 摘要见制品内的 `build-verification.json`。[构建和验收运行](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513)
+- Windows runner 在断公网时实际安装 Qwen Code 0.29.5 并验证用户 PATH。四种 Agent 的桌面入口使用模拟 CLI 验证。设置页实际安装了 Orca CLI 和 Computer Use 内置 Skills。后台观察 65 秒，Windows 防火墙审计记录 12 次探针拦截和 0 次 Orca 公网连接尝试。[截图和运行凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513/artifacts/16004867820)
+- macOS 验证了使用 SenseVoice 和 Silero VAD 资源 ZIP 导入后实际转写录音，拒绝损坏资源后保留已安装模型。本地验证还覆盖插件安装、浏览器扩展加载和 Git 回环地址 Fetch。五份独立资源的版本和摘要见[独立制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。
+- 本轮按当前可用环境验收。Android 真机画面、企业签名、目标内网 Git 和 Agent 模型联调留待迁移验收。
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

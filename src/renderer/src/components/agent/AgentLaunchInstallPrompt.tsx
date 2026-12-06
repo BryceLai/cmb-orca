@@ -12,7 +12,8 @@ import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/ag
 /** An agent the host lacks: says so and links to the install page Settings uses. */
 export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry }) {
   const t = useTranslate()
-  const homepageUrl = getAgentCatalog().find((agent) => agent.id === entry.agent)?.homepageUrl
+  const catalogEntry = getAgentCatalog().find((agent) => agent.id === entry.agent)
+  const { homepageUrl, offlineInstallHint } = catalogEntry ?? {}
   const local = (parseExecutionHostId(entry.rows[0]?.executionHostId)?.kind ?? 'local') === 'local'
   const offlineHint =
     entry.agent === 'qwen-code'
@@ -20,8 +21,8 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
       : entry.agent === 'kimi'
         ? KIMI_OFFLINE_INSTALL_GUIDANCE
         : local
-          ? cmbAgentInstallHint(entry.agent, t)
-          : undefined
+          ? (cmbAgentInstallHint(entry.agent, t) ?? offlineInstallHint)
+          : offlineInstallHint
   return (
     <div className="grid gap-2 px-2.5 py-3 text-xs text-muted-foreground">
       <span>

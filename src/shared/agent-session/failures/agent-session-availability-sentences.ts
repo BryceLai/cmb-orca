@@ -53,13 +53,15 @@ export function cliMissingSentence(
   context: AgentSessionFailureWordsContext,
   say: AgentSessionFailureSay
 ): string {
-  const isKimi = agentSessionSetupFor(context.provider ?? context.agentName)?.agent === 'kimi'
+  const setupAgent = agentSessionSetupFor(context.provider ?? context.agentName)?.agent
   return joinSentences([
-    isKimi
+    setupAgent === 'kimi'
       ? KIMI_OFFLINE_INSTALL_GUIDANCE
       : context.wslDistro
         ? say('cliMissingInWslDistro', { ...agent(say, context), distro: context.wslDistro })
-        : say('cliMissing', agent(say, context)),
+        : setupAgent === 'dsh'
+          ? say('dshOfflineInstall')
+          : say('cliMissing', agent(say, context)),
     ...(!context.wslDistro && agentSessionSetupFor(context.agentName)?.agent === 'qwen-code'
       ? [say('qwenCodeOfflineInstall')]
       : []),

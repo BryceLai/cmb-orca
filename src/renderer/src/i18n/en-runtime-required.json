@@ -9,7 +9,6 @@
     "copilotShortProduct": "Copilot CLI",
     "cursorProduct": "Cursor CLI",
     "devinProduct": "Devin CLI",
-    "dshProduct": "DeepSeek Harness",
     "gooseProduct": "Goose CLI",
     "grokProduct": "Grok Build",
     "hermesProduct": "Hermes Agent",
@@ -35,6 +34,9 @@
       "unsupportedLaunch": "OpenCode cannot apply this model choice to this launch. Start a fresh local terminal with supported launch arguments, or omit the model choice.",
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice."
     }
+  },
+  "agentPicker": {
+    "dshOfflineInstall": "Get the DeepSeek Harness Windows x64 offline installer from your internal software distribution channel. Run it and reopen Orca."
   },
   "aiVault": {
     "scanIssues": {

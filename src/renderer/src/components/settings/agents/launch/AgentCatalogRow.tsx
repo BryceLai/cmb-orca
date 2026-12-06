@@ -45,7 +45,7 @@ const OPENS_AS_PLACEHOLDER: AgentOpensAs = { value: 'chat', cliMissing: false, o
 export type AgentCatalogRowProps = {
   agentId: TuiAgent
   label: string
-  homepageUrl: string
+  homepageUrl?: string
   offlineInstallHint?: string
   defaultCmd: string
   defaultArgs: string
@@ -117,8 +117,8 @@ export function AgentCatalogRow({
 }: AgentCatalogRowViewProps): React.JSX.Element {
   const t = useTranslate()
   const installHint =
-    offlineInstallHint ??
-    (agentId === 'qwen-code' && !isDetected ? qwenCodeOfflineInstallText(t) : undefined)
+    !isDetected &&
+    (offlineInstallHint ?? (agentId === 'qwen-code' ? qwenCodeOfflineInstallText(t) : undefined))
   const envSummary = environmentNames?.join(' ') ?? stringifyAgentDefaultEnvDraft(envOverride)
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
@@ -234,7 +234,7 @@ export function AgentCatalogRow({
               }
             )}
           />
-          {!installHint && (
+          {homepageUrl && !installHint && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button

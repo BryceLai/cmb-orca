@@ -7,6 +7,7 @@ import {
 } from '../../shared/app-lifecycle/identity/app-version'
 import { parseCodexCliVersion } from '../../shared/agent-launch/startup/codex-cli-installation'
 import { agentSessionInstallCommand } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../shared/agent-launch/installation/kimi-offline-install'
 import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 
 /** Runs `args` on the found CLI, or names a command the user runs themselves. */
@@ -18,7 +19,7 @@ type AgentCliUpdateDefinition = {
   parseVersion?: typeof parseCliVersion
   /** Its launcher runs a newer copy from elsewhere, so an unchanged file doesn't mean an unchanged version. */
   updatesOutsideLauncher?: true
-  latest: (installed: string) => AgentCliReleaseSource
+  latest: (installed: string) => AgentCliReleaseSource | null
   plan: (installed: string, realPath: string) => AgentCliUpdatePlan
 }
 
@@ -32,8 +33,6 @@ const selfUpdate = (...args: string[]): (() => AgentCliUpdatePlan) => {
 const CODEX_UPDATE_COMMAND_SINCE = '0.126.0'
 // Earlier releases read `qwen update` as a prompt and run it.
 const QWEN_UPDATE_COMMAND_SINCE = '0.20.0'
-// Below 2.0.0 is the archived Python CLI, which Kimi Code replaces rather than updates.
-const KIMI_CODE_SINCE = '2.0.0'
 
 // Only the agent's own keg counts: a mise or Volta shim on PATH resolves into that manager's keg.
 function homebrewUpgradeCommand(keg: string, realPath: string): string | null {
@@ -103,17 +102,8 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
     plan: selfUpdate('update')
   },
   kimi: {
-    latest: () => npm('@moonshot-ai/kimi-code'),
-    plan: (installed, realPath) =>
-      packageManagerPlan(homebrewUpgradeCommand('kimi-code', realPath)) ??
-      (compareAppVersions(installed, KIMI_CODE_SINCE) >= 0
-        ? { runnable: true, args: ['update', '--yes'] }
-        : {
-            runnable: false,
-            command:
-              agentSessionInstallCommand('kimi', process.platform) ??
-              'https://moonshotai.github.io/kimi-code/'
-          })
+    latest: () => null,
+    plan: () => ({ runnable: false, command: KIMI_OFFLINE_INSTALL_GUIDANCE })
   },
   cursor: {
     // The build hash would read as a prerelease of the date it was built on.

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { getAppEnvironment, setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { initializeCmbOfflineWindowsDesktop } from '../host/cmb-offline-windows-desktop'
 import {
   canReadCloudSpeechCredentials,
   hasCloudSpeechCredentials,
@@ -29,6 +30,7 @@ it('blocks fixed OpenAI credentials and targets in a packaged CMB desktop', asyn
   vi.stubGlobal('fetch', fetch)
   setAppEnvironment({ ...environment, isPackaged: () => true, getAppPath: () => root })
   try {
+    await initializeCmbOfflineWindowsDesktop()
     const blocked = 'Fixed OpenAI dictation is unavailable in CMB offline mode'
     await expect(hasCloudSpeechCredentials('openai')).resolves.toBe(false)
     await expect(canReadCloudSpeechCredentials('openai')).resolves.toBe(false)
@@ -45,6 +47,7 @@ it('blocks fixed OpenAI credentials and targets in a packaged CMB desktop', asyn
   } finally {
     setAppEnvironment(environment)
     vi.unstubAllGlobals()
+    await initializeCmbOfflineWindowsDesktop()
     rmSync(root, { force: true, recursive: true })
   }
 })

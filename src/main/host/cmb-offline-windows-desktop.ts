@@ -1,17 +1,24 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 
+let packagedOfflineMetadata: boolean | undefined
+
+function isPackagedWindowsX64(): boolean {
+  return process.platform === 'win32' && process.arch === 'x64' && getAppEnvironment().isPackaged()
+}
+
 export function isCmbOfflineWindowsDesktop(): boolean {
-  if (process.platform !== 'win32' || process.arch !== 'x64') {
-    return false
-  }
-  const environment = getAppEnvironment()
-  if (!environment.isPackaged()) {
-    return false
+  return isPackagedWindowsX64() && packagedOfflineMetadata !== false
+}
+
+export async function initializeCmbOfflineWindowsDesktop(): Promise<void> {
+  packagedOfflineMetadata = undefined
+  if (!isPackagedWindowsX64()) {
+    return
   }
   const metadata: { cmbOfflineAndroid?: boolean } = JSON.parse(
-    readFileSync(join(environment.getAppPath(), 'package.json'), 'utf8')
+    await readFile(join(getAppEnvironment().getAppPath(), 'package.json'), 'utf8')
   )
-  return metadata.cmbOfflineAndroid === true
+  packagedOfflineMetadata = metadata.cmbOfflineAndroid === true
 }

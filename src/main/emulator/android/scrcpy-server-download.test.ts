@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { getAppEnvironment, setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { initializeCmbOfflineWindowsDesktop } from '../../host/cmb-offline-windows-desktop'
 import { ensureScrcpyServerJar } from './scrcpy-server-download'
 
 it('a packaged Windows build only requires verified bundled scrcpy with CMB offline metadata', async () => {
@@ -36,9 +37,11 @@ it('a packaged Windows build only requires verified bundled scrcpy with CMB offl
     const cachedPath = join(cachedDir, filename)
     writeFileSync(cachedPath, Buffer.alloc(69_007))
     writeFileSync(packageJson, '{}')
+    await initializeCmbOfflineWindowsDesktop()
     await expect(ensureScrcpyServerJar()).resolves.toBe(cachedPath)
 
     writeFileSync(packageJson, '{"cmbOfflineAndroid":true}')
+    await initializeCmbOfflineWindowsDesktop()
     const bundledPath = join(bundledDir, filename)
     writeFileSync(bundledPath, Buffer.alloc(69_007))
 
@@ -53,6 +56,7 @@ it('a packaged Windows build only requires verified bundled scrcpy with CMB offl
   } finally {
     setAppEnvironment(previousEnvironment)
     vi.unstubAllGlobals()
+    await initializeCmbOfflineWindowsDesktop()
     rmSync(root, { recursive: true, force: true })
   }
 })

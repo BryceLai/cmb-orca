@@ -2,13 +2,15 @@
 
 ## 内网安装
 
-1. 从 CMB 内网软件渠道领取 `CMB-Pi-1.8.0-windows-x64.zip` 和对应的 `.sha256` 校验文件。
-2. 用 `Get-FileHash -Algorithm SHA256 .\CMB-Pi-1.8.0-windows-x64.zip` 校验摘要，然后解压到本地目录。
-3. 在解压目录用 64 位 Windows PowerShell 运行 `.\Install-Pi.ps1`。安装在当前用户的 `%LOCALAPPDATA%\CMB\Pi` 下，并补齐当前用户的 `PATH`。全程使用包内文件，无需管理员权限、Node.js 或 npm。
+1. 从 CMB 内网软件渠道领取 `CMB-Pi-1.8.0-r2-windows-x64.zip` 和对应的 `.sha256` 校验文件。
+2. 用 `Get-FileHash -Algorithm SHA256 .\CMB-Pi-1.8.0-r2-windows-x64.zip` 校验摘要，然后解压到本地目录。
+3. 在解压目录用 64 位 Windows PowerShell 运行 `.\Install-Pi.ps1`。安装在当前用户的 `%LOCALAPPDATA%\CMB\Pi` 下，并将当前用户 `PATH` 中旧版 CMB Pi 和随附 Bash 的路径换成新版，保留其他路径的顺序。全程使用包内文件，无需管理员权限、Node.js 或 npm。
 4. 完全退出 Orca，再从资源管理器重新打开。用新开的 PowerShell 运行 `(Get-Command pi).Source` 和 `pi --version`（应为 `1.8.0`）。若旧终端仍继承原来的 PATH，关闭它再打开。若新进程仍拿到旧 PATH，注销 Windows 后重新登录。若系统已装其他 Pi，先确认解析到本次安装的 `pi.exe`。
 5. 在 Orca 的「设置 → Agent」确认检测到 Pi，再分别从聊天和终端启动。内网模型沿用 Pi 的本地模型配置。
 
 卸载时先退出 Orca，从当前用户 PATH 删除这个版本的 `pi` 和 `git\bin` 两项，再删除对应的版本目录。Pi 的模型配置和会话保存在独立的用户目录中。
+
+`r2` 是安装包修订号，Pi 本身仍为 `1.8.0`。
 
 ## 准备内网制品
 

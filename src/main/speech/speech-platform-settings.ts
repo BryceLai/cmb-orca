@@ -18,7 +18,7 @@ export function reconcileUnsupportedSpeechSettings(
   if (selectedModelId === currentVoice.sttModel) {
     return false
   }
-  // Clear saved local models when this host has no speech-engine build.
+  // Clear unavailable selections so Voice can show the setup prompt.
   store.updateSettings(
     { voice: { ...currentVoice, sttModel: selectedModelId } },
     { notifyListeners: true }

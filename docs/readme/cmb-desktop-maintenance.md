@@ -123,12 +123,13 @@ git merge --no-ff "$expected_commit"
 
 在联网预热时将与当前 `electron` 包版本对应的官方 `electron-v<版本>-win32-x64.zip` 放入构建资产目录，并将 `CMB_BUILD_ASSETS` 指向该目录。保存运行时安装用的 Electron 下载缓存和显式交给打包器的 ZIP。预热和离线轮可用相同的 `ELECTRON_CACHE` 和 `ELECTRON_BUILDER_CACHE` 路径；在其他机器上恢复缓存时，用目标构建账户可访问的目录。随后从待交付提交执行以下步骤。离线验证用相同提交的新工作树，保留上表的共享缓存和工具链，在内网镜像或阻断构建进程公网访问后重跑。离线轮给安装命令加上 `--offline`，并设置 `$env:CARGO_NET_OFFLINE = 'true'` 和 `$env:npm_config_offline = 'true'`。如果缺缓存，记录失败的命令、找不到的资产及其版本，补齐后再次从新工作树验证。
 
-联网预热时也按 [scrcpy 固定版本与摘要](../../src/shared/emulator/scrcpy-server-release.json) 准备服务端资产。将 [scrcpy v2.4 Release](https://github.com/Genymobile/scrcpy/releases/tag/v2.4) 的服务端原件存为 `scrcpy-server-v2.4`，将[同一标签的许可证](https://raw.githubusercontent.com/Genymobile/scrcpy/v2.4/LICENSE)存为 `scrcpy-LICENSE.txt`，均放进 `CMB_BUILD_ASSETS`。升级时按清单中的版本替换两个下载地址和服务端文件名。打包会核对二者的 SHA-256，并在 `resources/scrcpy/` 中保留 JAR 和许可证。Android SDK、`adb` 和设备驱动沿用开发机安装。
+联网预热时也按 [scrcpy 固定版本与摘要](../../src/shared/emulator/scrcpy-server-release.json) 准备服务端资产。将 [scrcpy v2.4 Release](https://github.com/Genymobile/scrcpy/releases/tag/v2.4) 的服务端原件存为 `scrcpy-server-v2.4`，将[同一标签的许可证](https://raw.githubusercontent.com/Genymobile/scrcpy/v2.4/LICENSE)存为 `scrcpy-LICENSE.txt`，均放进 `CMB_BUILD_ASSETS`。升级时按清单中的版本替换两个下载地址和服务端文件名。打包会核对二者的 SHA-256，并在 `resources/scrcpy/` 中保留 JAR 和许可证。Android SDK、`adb` 和设备驱动沿用开发机安装。设置 `CMB_WINDOWS_OFFLINE=1` 明确选择 CMB Windows x64 打包。此模式要求 `CMB_BUILD_ASSETS` 提供固定摘要的 scrcpy 资产，并在包内 `package.json` 写入 `cmbOfflineAndroid: true`，供投屏、听写和交付校验识别。Windows runner 也须同时导出这两个变量。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $env:ORCA_BACKGROUND_LAUNCH = '1'
+$env:CMB_WINDOWS_OFFLINE = '1'
 $env:ORCA_TELEMETRY_DISABLED = '1'
 $env:CSC_IDENTITY_AUTO_DISCOVERY = 'false'
 $env:TrackFileAccess = 'false'
@@ -176,9 +177,11 @@ node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.F
 
 使用临时用户目录分别验证首次启动和升级场景。升级样本应启用旧版自动更新、Agent CLI 检查、Agent 状态规则刷新和遥测，并记录启动及至少一分钟的后台网络事件。观察 Orca 主进程、Chromium 网络进程及 Orca 启动的后台命令的目的地，记录被拦截的尝试。通过项目的已配置内网 Git 远端执行一次 Fetch，核对远端引用更新。Windows 上另用已有 WSL 发行版打开普通本机终端，执行一条命令并确认退出状态。
 
+CMB Windows x64 离线包关闭固定 OpenAI 听写。旧配置选中了固定 OpenAI 模型时，进入语音设置会提示导入本地模型。仍可显式配置内网 OpenAI 兼容听写服务。
+
 #### 组装 Windows x64 内网交付目录
 
-桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
+桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。Pi 制品 `1.8.0-r2` 修复升级后的用户 PATH，Pi 运行时仍为 `1.8.0`。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
 
 | 制品             | 制备和使用                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -197,7 +200,7 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
     --output D:/cmb-release/windows-x64
 ```
 
-可附加 `--build-evidence <构建记录URL>`。命令校验桌面 ZIP 的字节数、SHA-256 和包内 scrcpy，校验五份资源 ZIP 的 SHA-256，再产出可单独分发的六份 ZIP、各自的 `.sha256`、原始 `build-verification.json` 和汇总的 `release-receipt.json`。桌面 ZIP 在输出目录统一命名为 `cmb-orca-win-x64-portable.zip`，ZIP 字节保持原样。校验失败时不会写出交付目录。正式分发以实际 ZIP 为准。签名或重压缩后生成对应构建回执，并按新摘要记录最终包验证结果。
+可附加 `--build-evidence <构建记录URL>`。命令校验桌面 ZIP 的字节数、SHA-256、根目录 AMD64 `Orca.exe`、`resources/app.asar` 内的 CMB 离线标记及桌面版本，以及包内 scrcpy，校验五份资源 ZIP 的 SHA-256，再产出可单独分发的六份 ZIP、各自的 `.sha256`、原始 `build-verification.json` 和汇总的 `release-receipt.json`。桌面 ZIP 在输出目录统一命名为 `cmb-orca-win-x64-portable.zip`，ZIP 字节保持原样。校验失败时不会写出交付目录。正式分发以实际 ZIP 为准。签名或重压缩后生成对应构建回执，并按新摘要记录最终包验证结果。
 
 #### Windows x64 运行验收凭据
 

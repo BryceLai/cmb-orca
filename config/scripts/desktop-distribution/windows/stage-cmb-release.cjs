@@ -80,7 +80,7 @@ async function main() {
     if (desktop.sizeBytes !== build.sizeBytes) {
       throw new Error(`Size mismatch for ${desktopZip}`)
     }
-    verifyPortableZip(join(staging, desktop.file))
+    verifyPortableZip(join(staging, desktop.file), desktopVersion)
 
     const artifacts = [desktop]
     for (const artifact of resources) {

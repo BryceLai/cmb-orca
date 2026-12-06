@@ -1,13 +1,13 @@
 [
   {
     "id": "pi",
-    "file": "CMB-Pi-1.8.0-windows-x64.zip",
-    "version": "1.8.0",
+    "file": "CMB-Pi-1.8.0-r2-windows-x64.zip",
+    "version": "1.8.0-r2",
     "sources": [
       "https://github.com/earendil-works/pi/releases/tag/v1.8.0",
       "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2"
     ],
-    "sha256": "30168ed3f3301e48c881e7a99f94ef44e03f1f9e282abd55ee628737f7204516",
+    "sha256": "704c89829482689dd76bab61a6de8327a1bc6d8981b8294ea7cffc87512ecda6",
     "instructions": "Extract the ZIP, follow README.md and run Install-Pi.ps1. Fully exit and reopen Orca."
   },
   {

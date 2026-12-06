@@ -6,6 +6,7 @@ import { get } from 'node:https'
 import { pipeline } from 'node:stream/promises'
 import type { IncomingMessage } from 'node:http'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { isCmbOfflineWindowsDesktop } from '../../host/cmb-offline-windows-desktop'
 import { EmulatorError } from '../emulator-errors'
 import { emulatorFailureText } from '../../../shared/emulator/emulator-failure-copy'
 import { emulatorProbe, emulatorProbeError } from '../emulator-probe'
@@ -36,7 +37,7 @@ export function isScrcpyServerJarReady(): boolean {
 let inFlightDownload: Promise<string> | null = null
 
 export async function ensureScrcpyServerJar(): Promise<string> {
-  if (await requiresBundledScrcpy()) {
+  if (isCmbOfflineWindowsDesktop()) {
     return requireBundledScrcpyServerJar()
   }
   const path = scrcpyServerJarPath()
@@ -49,17 +50,6 @@ export async function ensureScrcpyServerJar(): Promise<string> {
     })
   }
   return inFlightDownload
-}
-
-async function requiresBundledScrcpy(): Promise<boolean> {
-  const environment = getAppEnvironment()
-  if (process.platform !== 'win32' || process.arch !== 'x64' || !environment.isPackaged()) {
-    return false
-  }
-  const metadata: { cmbOfflineAndroid?: boolean } = JSON.parse(
-    await readFile(join(environment.getAppPath(), 'package.json'), 'utf8')
-  )
-  return metadata.cmbOfflineAndroid === true
 }
 
 async function requireBundledScrcpyServerJar(): Promise<string> {

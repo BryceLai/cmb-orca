@@ -1,3 +1,4 @@
+import { isCmbOfflineWindowsDesktop } from '../host/cmb-offline-windows-desktop'
 import type { SpeechModelProvider } from '../../shared/speech/speech-types'
 import { getCatalogModel, replaceRetiredSpeechModelId } from './model-catalog'
 import {
@@ -27,10 +28,16 @@ export type CloudTranscriptionTarget = {
   label: string
 }
 
+export function requireFixedOpenAiSpeech(): void {
+  if (isCmbOfflineWindowsDesktop()) {
+    throw new Error('Fixed OpenAI dictation is unavailable in CMB offline mode')
+  }
+}
+
 export async function hasCloudSpeechCredentials(provider: SpeechModelProvider): Promise<boolean> {
   return provider === 'openai-compatible'
     ? await hasOpenAiCompatibleSpeechProvider()
-    : await hasOpenAiSpeechApiKey()
+    : !isCmbOfflineWindowsDesktop() && (await hasOpenAiSpeechApiKey())
 }
 
 /** Headless hosts can't raise keychain prompts, so their readiness verifies decryption. */
@@ -39,7 +46,7 @@ export async function canReadCloudSpeechCredentials(
 ): Promise<boolean> {
   return provider === 'openai-compatible'
     ? await canReadOpenAiCompatibleSpeechProvider()
-    : await canReadOpenAiSpeechApiKey()
+    : !isCmbOfflineWindowsDesktop() && (await canReadOpenAiSpeechApiKey())
 }
 
 /** Reads the key (and the compatible provider's URL) only when audio is ready to upload. */
@@ -54,6 +61,7 @@ export async function resolveCloudTranscriptionTarget(
     const url = openAiCompatibleTranscriptionUrl(provider.baseUrl)
     return { url, model: provider.model, apiKey: provider.apiKey, label: new URL(url).host }
   }
+  requireFixedOpenAiSpeech()
   // Settings load already moves retired ids; this catches a caller still holding one.
   const model = OPENAI_TRANSCRIPTION_MODEL_BY_ID[replaceRetiredSpeechModelId(modelId)]
   if (!model) {

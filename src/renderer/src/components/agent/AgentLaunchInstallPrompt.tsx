@@ -3,9 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
-import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
-import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../shared/agent-launch/installation/kimi-offline-install'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 
@@ -13,16 +11,12 @@ import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/ag
 export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry }) {
   const t = useTranslate()
   const catalogEntry = getAgentCatalog().find((agent) => agent.id === entry.agent)
-  const { homepageUrl, offlineInstallHint } = catalogEntry ?? {}
-  const local = (parseExecutionHostId(entry.rows[0]?.executionHostId)?.kind ?? 'local') === 'local'
-  const offlineHint =
-    entry.agent === 'qwen-code'
-      ? qwenCodeOfflineInstallText(t)
-      : entry.agent === 'kimi'
-        ? KIMI_OFFLINE_INSTALL_GUIDANCE
-        : local
-          ? (cmbAgentInstallHint(entry.agent, t) ?? offlineInstallHint)
-          : offlineInstallHint
+  const { homepageUrl } = catalogEntry ?? {}
+  const row = entry.rows[0]
+  const hostId = row?.executionHostId ?? entry.draftTarget?.executionHostId
+  const local = hostId === undefined || parseExecutionHostId(hostId)?.kind === 'local'
+  const wsl = row?.kind === 'chat-unavailable' && row.reason === 'wsl'
+  const offlineHint = cmbAgentInstallHint(entry.agent, t, local && !wsl)
   return (
     <div className="grid gap-2 px-2.5 py-3 text-xs text-muted-foreground">
       <span>

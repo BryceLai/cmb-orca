@@ -1,0 +1,315 @@
+name: CMB offline integration Windows x64
+
+on:
+  push:
+    branches: [codex/cmb-offline-windows-validation]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      ORCA_TELEMETRY_DISABLED: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      TrackFileAccess: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 2b2fbd0f0170079d3c08039c9756ccf54acc2875
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: ./.github/actions/setup-pnpm
+      - name: Prepare Windows toolchain
+        shell: pwsh
+        run: |
+          node --version
+          pnpm --version
+          python --version
+          cargo --version
+          rustc -vV
+          if ((node -p process.arch) -ne 'x64') { throw 'An x64 Node release is required' }
+          Add-Content $env:GITHUB_ENV "ELECTRON_CACHE=$env:RUNNER_TEMP\electron-cache"
+          Add-Content $env:GITHUB_ENV "ELECTRON_BUILDER_CACHE=$env:RUNNER_TEMP\electron-builder-cache"
+      - name: Prepare versioned Android projection asset
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $release = Get-Content src/shared/emulator/scrcpy-server-release.json -Raw | ConvertFrom-Json
+          $version = $release.version
+          if ($version -notmatch '^[0-9]+\.[0-9]+(\.[0-9]+)?$') { throw 'Invalid scrcpy version' }
+          $assets = Join-Path $env:RUNNER_TEMP 'cmb-build-assets'
+          New-Item -ItemType Directory $assets | Out-Null
+          $server = Join-Path $assets "scrcpy-server-v$version"
+          $license = Join-Path $assets 'scrcpy-LICENSE.txt'
+          Invoke-WebRequest "https://github.com/Genymobile/scrcpy/releases/download/v$version/scrcpy-server-v$version" -OutFile $server
+          Invoke-WebRequest "https://raw.githubusercontent.com/Genymobile/scrcpy/v$version/LICENSE" -OutFile $license
+          if ((Get-FileHash $server -Algorithm SHA256).Hash -ne $release.sha256) { throw 'scrcpy SHA-256 mismatch' }
+          if ((Get-FileHash $license -Algorithm SHA256).Hash -ne $release.licenseSha256) { throw 'scrcpy license SHA-256 mismatch' }
+          Add-Content $env:GITHUB_ENV "CMB_BUILD_ASSETS=$assets"
+      - name: Warm dependencies and package Windows x64
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git rev-parse HEAD
+          pnpm install --frozen-lockfile
+          $electronVersion = node -p "require('./package.json').devDependencies.electron"
+          $archive = "electron-v$electronVersion-win32-x64.zip"
+          $runtimeZip = Join-Path $env:RUNNER_TEMP $archive
+          $cached = Get-ChildItem $env:ELECTRON_CACHE -Recurse -File -Filter $archive | Select-Object -First 1
+          if ($cached) {
+            Copy-Item -LiteralPath $cached.FullName -Destination $runtimeZip
+          } else {
+            Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$electronVersion/$archive" -OutFile $runtimeZip
+          }
+          $expected = node -p "require('electron/checksums.json')['$archive']"
+          Get-FileHash $runtimeZip -Algorithm SHA256 | Format-List
+          if ((Get-FileHash $runtimeZip -Algorithm SHA256).Hash -ne $expected) { throw 'Electron ZIP SHA-256 mismatch' }
+          $env:CMB_ELECTRON_ZIP = $runtimeZip
+          Add-Content $env:GITHUB_ENV "CMB_ELECTRON_ZIP=$runtimeZip"
+          pnpm build:release
+          pnpm ensure:electron-runtime
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
+          if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
+      - name: Rebuild in a fresh checkout with outbound traffic restricted
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $offline = "$env:RUNNER_TEMP/orca-offline"
+          git worktree add --detach "$offline" HEAD
+          Set-Location "$offline"
+          $env:CARGO_NET_OFFLINE = 'true'
+          $env:npm_config_offline = 'true'
+          $ruleGroup = 'CMB isolated build'
+          $profiles = @(Get-NetFirewallProfile)
+          $existing = @(Get-NetFirewallRule -PolicyStore PersistentStore -Direction Outbound -Enabled True -Action Allow)
+          $runnerPaths = @(Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique)
+          if ($runnerPaths.Count -eq 0) { throw 'Could not locate CI runner processes' }
+          $probe = "const s=require('net').connect(443,'registry.npmjs.org');s.setTimeout(4000);s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1));s.on('timeout',()=>process.exit(1))"
+          node -e $probe
+          try {
+            foreach ($app in $runnerPaths) {
+              New-NetFirewallRule -DisplayName "CI control plane $app" -Group $ruleGroup -Direction Outbound -Action Allow -Program $app | Out-Null
+            }
+            New-NetFirewallRule -DisplayName 'CI DNS resolution' -Group $ruleGroup -Direction Outbound -Action Allow -Program "$env:SystemRoot\System32\svchost.exe" -Service Dnscache -Protocol UDP -RemotePort 53 | Out-Null
+            if ($existing.Count -gt 0) { $existing | Disable-NetFirewallRule }
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultOutboundAction Block
+            $PSNativeCommandUseErrorActionPreference = $false
+            node -e $probe
+            $networkBlocked = $LASTEXITCODE -eq 1
+            $PSNativeCommandUseErrorActionPreference = $true
+            if (-not $networkBlocked) { throw 'Outbound build probe was not blocked' }
+            Write-Host 'Outbound npm probe blocked for the build process'
+            if (-not (Test-Path -LiteralPath $env:CMB_ELECTRON_ZIP)) { throw 'Missing verified Electron ZIP' }
+            pnpm install --offline --frozen-lockfile
+            pnpm build:release
+            pnpm ensure:electron-runtime
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
+            if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
+            tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" -C dist/win-unpacked .
+            $zip = Get-Item "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip"
+            node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.FullName
+            $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $source = (git rev-parse HEAD)
+            [ordered]@{ source = $source; sizeBytes = $zip.Length; sha256 = $hash; electronZip = (Split-Path $env:CMB_ELECTRON_ZIP -Leaf); electronSha256 = (Get-FileHash $env:CMB_ELECTRON_ZIP -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/build-verification.json"
+            Get-Content "$env:RUNNER_TEMP/build-verification.json"
+          } finally {
+            foreach ($profile in $profiles) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
+            }
+            if ($existing.Count -gt 0) { $existing | Enable-NetFirewallRule }
+            Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
+          }
+      - name: Upload restricted-build portable ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: cmb-orca-windows-x64-offline
+          path: |
+            ${{ runner.temp }}/cmb-orca-win-x64-offline.zip
+            ${{ runner.temp }}/build-verification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Extract the delivered ZIP and verify the four Agent entry points
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $testDir = Join-Path $env:RUNNER_TEMP 'portable-extracted'
+          New-Item -ItemType Directory $testDir | Out-Null
+          $zip = "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip"
+          $receipt = Get-Content "$env:RUNNER_TEMP/build-verification.json" -Raw | ConvertFrom-Json
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $receipt.sha256) { throw 'Artifact checksum mismatch' }
+          tar.exe -xf $zip -C $testDir
+          $smoke = Join-Path $env:RUNNER_TEMP 'cmb-portable-smoke.mjs'
+          @'
+          import assert from 'node:assert/strict'
+          import { spawnSync } from 'node:child_process'
+          import { createRequire } from 'node:module'
+          import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+          import { tmpdir } from 'node:os'
+          import { join, resolve } from 'node:path'
+
+          const appDir = resolve(process.argv[2])
+          const evidenceDir = resolve(process.argv[3])
+          const require = createRequire(resolve('package.json'))
+          const { _electron: electron, expect } = require('@stablyai/playwright-test')
+          const { TUI_AGENT_CONFIG, getTuiAgentDetectCommands } = require(resolve('out/shared/agent-launch/catalog/tui-agent-config.js'))
+          const agents = { pi: 'Pi', 'qwen-code': 'Qwen Code', kimi: 'Kimi', dsh: 'DeepSeek Harness' }
+          const expected = Object.keys(agents).sort()
+          const retired = Object.keys(TUI_AGENT_CONFIG).filter((id) => !expected.includes(id))
+
+          for (const file of ['Orca.exe', 'resources/bin/orca.exe', 'resources/bin/orca-agent-hook.exe']) {
+            const data = readFileSync(join(appDir, file))
+            assert.equal(data.toString('ascii', 0, 2), 'MZ', file)
+            const pe = data.readUInt32LE(0x3c)
+            assert.equal(data.readUInt32LE(pe), 0x4550, file)
+            assert.equal(data.readUInt16LE(pe + 4), 0x8664, file)
+          }
+          const fixtureRoot = realpathSync.native(mkdtempSync(join(tmpdir(), 'cmb-orca-windows-smoke-')))
+          const profile = join(fixtureRoot, 'profile')
+          const home = join(fixtureRoot, 'home')
+          const bin = join(fixtureRoot, 'fixture-bin')
+          for (const dir of [profile, bin, join(home, 'AppData', 'Local'), join(home, 'AppData', 'Roaming')]) {
+            mkdirSync(dir, { recursive: true })
+          }
+          const commands = new Set(Object.values(TUI_AGENT_CONFIG).flatMap(
+            (config) => [...getTuiAgentDetectCommands(config), ...(config.detectRequiredCommands ?? [])]
+          ))
+          for (const command of commands) {
+            assert.match(command, /^[a-z\d_.-]+$/i)
+            writeFileSync(join(bin, command + '.cmd'), '@echo off\r\necho 999.0.0\r\n')
+          }
+          const pathKey = Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') ?? 'Path'
+          const env = {
+            ...process.env,
+            [pathKey]: bin + ';' + (process.env[pathKey] ?? ''),
+            HOME: home, USERPROFILE: home, APPDATA: join(home, 'AppData', 'Roaming'),
+            LOCALAPPDATA: join(home, 'AppData', 'Local'),
+            ORCA_USER_DATA_PATH: profile, ORCA_E2E_USER_DATA_DIR: profile, ORCA_E2E_HOME_DIR: home,
+            ORCA_BACKGROUND_LAUNCH: '1', ORCA_E2E_HEADLESS: '1', ORCA_TELEMETRY_DISABLED: '0'
+          }
+          delete env.ELECTRON_RUN_AS_NODE
+          writeFileSync(join(profile, 'orca-data.json'), JSON.stringify({
+            onboarding: { flowVersion: 4, closedAt: 1, outcome: 'completed', lastCompletedStep: 5 },
+            settings: { telemetry: { optedIn: false }, uiLanguage: 'en', checkAgentCliUpdates: false },
+            ui: { contextualToursAutoEligible: false, sidebarVisible: true, worktreeCardsIntroNoticeSeen: true }
+          }))
+          const cli = (...args) => spawnSync(join(appDir, 'resources', 'bin', 'orca.exe'), args, {
+            cwd: fixtureRoot, env, encoding: 'utf8', timeout: 20000, windowsHide: true
+          })
+          for (const agent of retired) {
+            const result = cli('agent', 'launch', '--agent', agent, '--json')
+            assert.ifError(result.error)
+            assert.notEqual(result.status, 0, agent)
+            assert.match(JSON.parse(result.stdout).error.message, /unavailable in this build/i, agent)
+          }
+          const plan = cli('skills', 'install', '--skill', 'orca-cli', '--agent', expected.join(','), '--dry-run', '--json')
+          assert.ifError(plan.error)
+          assert.equal(plan.status, 0, plan.stdout + plan.stderr)
+          assert.equal(JSON.parse(plan.stdout).executed, false)
+          const installedSkills = cli('skills', 'install', '--skill', 'orca-cli', '--skill', 'orca-computer-use', '--agent', expected.join(','), '--json')
+          assert.ifError(installedSkills.error)
+          assert.equal(installedSkills.status, 0, installedSkills.stdout + installedSkills.stderr)
+          assert.equal(JSON.parse(installedSkills.stdout).executed, true)
+          for (const name of ['orca-cli', 'orca-computer-use']) {
+            assert(readFileSync(join(home, '.agents', 'skills', name, 'SKILL.md'), 'utf8').includes('name: ' + name))
+          }
+
+          const desktop = await electron.launch({ executablePath: join(appDir, 'Orca.exe'), cwd: appDir, env, timeout: 60000 })
+          const child = desktop.process()
+          try {
+            const page = await desktop.firstWindow({ timeout: 60000 })
+            const cdp = await page.context().newCDPSession(page)
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1380, height: 1040, deviceScaleFactor: 1, mobile: false })
+            const inventory = await page.evaluate(async () => ({
+              detected: await window.api.preflight.detectAgents({ userInitiated: true }),
+              registered: await window.api.runtime.call({ method: 'agentSession.agents', params: {} })
+            }))
+            assert.deepEqual(inventory.detected.sort(), expected)
+            assert.equal(inventory.registered.ok, true, JSON.stringify(inventory.registered))
+            assert.deepEqual(inventory.registered.result.agents.map((entry) => entry.agent).sort(), expected)
+            const stay = page.getByRole('button', { name: 'Stay in terminal' })
+            if (await stay.isVisible()) await stay.click()
+            await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+            await page.getByRole('button', { name: 'Agents', exact: true }).first().click()
+            const list = page.locator('[data-agent-inventory-state="ready"]')
+            await expect(list.getByText('4 detected')).toBeVisible({ timeout: 30000 })
+            for (const name of Object.values(agents)) {
+              const row = list.getByRole('button', { name, exact: true })
+              await expect(row).toBeVisible()
+              if (await row.getAttribute('aria-expanded') === 'true') await row.click()
+            }
+            for (const name of ['Claude Code', 'Codex', 'OpenCode', 'MiMo Code', 'CodeBuddy']) {
+              await expect(list.getByRole('button', { name, exact: true })).toHaveCount(0)
+            }
+            if (await stay.isVisible()) await stay.click()
+            const previews = page.getByRole('radiogroup', { name: 'Open agents as', exact: true })
+            await expect(previews.getByText('Pi', { exact: true })).toHaveCount(3)
+            await expect(previews.getByText(/^Claude( Code)?$/)).toHaveCount(0)
+            const screenshot = async (filename) => {
+              const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' })
+              writeFileSync(join(evidenceDir, filename), Buffer.from(data, 'base64'))
+            }
+            await screenshot('cmb-windows-x64-previews.png')
+            await list.getByText('4 detected').evaluate((label) => label.scrollIntoView({ block: 'start' }))
+            await screenshot('cmb-windows-x64-agents.png')
+            await new Promise((resolve) => setTimeout(resolve, 65_000))
+            const windows = await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => ({ visible: w.isVisible(), focused: w.isFocused() })))
+            assert(windows.length && windows.every(w => !w.visible && !w.focused))
+            const report = { peMachine: 'AMD64', detected: expected, registered: expected, rejectedCliAgentIds: retired, skillInstallDryRun: expected, localSkillsInstalled: ['orca-cli', 'orca-computer-use'], settingsPreviewAgent: 'Pi', renderer: 'hidden Electron CDP' }
+            writeFileSync(join(evidenceDir, 'agent-verification.json'), JSON.stringify(report, null, 2))
+            console.log(JSON.stringify(report))
+          } finally {
+            const watchdog = setTimeout(() => child.kill('SIGKILL'), 8000)
+            try { await desktop.close() } finally { clearTimeout(watchdog) }
+          }
+          '@ | Set-Content -LiteralPath $smoke
+          Set-Location "$env:RUNNER_TEMP/orca-offline"
+          $auditBackup = Join-Path $env:RUNNER_TEMP 'cmb-portable-audit-policy.csv'
+          auditpol.exe /backup "/file:$auditBackup"
+          $ruleGroup = 'CMB runtime isolated verification'
+          try {
+            auditpol.exe /set '/subcategory:Filtering Platform Connection' /failure:enable
+            $nodePath = (Get-Command node.exe).Source
+            $orcaPath = Join-Path $testDir 'Orca.exe'
+            $probeStart = Get-Date
+            New-NetFirewallRule -DisplayName 'CMB runtime negative control' -Group $ruleGroup -Direction Outbound -Action Block -Program $nodePath -RemoteAddress Internet | Out-Null
+            $PSNativeCommandUseErrorActionPreference = $false
+            node -e "const s=require('net').connect(443,'registry.npmjs.org');s.setTimeout(5000);s.on('error',()=>process.exit(42));s.on('timeout',()=>process.exit(43));s.on('connect',()=>process.exit(44))"
+            $probeCode = $LASTEXITCODE
+            $PSNativeCommandUseErrorActionPreference = $true
+            Remove-NetFirewallRule -DisplayName 'CMB runtime negative control'
+            if ($probeCode -ne 42) { throw "Expected blocked negative control, exit code $probeCode" }
+            $probeEvents = @(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5157; StartTime=$probeStart} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match '\\node\.exe' })
+            if ($probeEvents.Count -eq 0) { throw 'Filtering-Platform audit missed the negative control' }
+
+            New-NetFirewallRule -DisplayName 'CMB runtime Internet deny' -Group $ruleGroup -Direction Outbound -Action Block -Program $orcaPath -RemoteAddress Internet | Out-Null
+            $start = Get-Date
+            node $smoke $testDir $env:RUNNER_TEMP
+            $ownedEvents = @(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5157; StartTime=$start} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match '\\portable-extracted\\orca\.exe' })
+            [ordered]@{ firewallProbeCount = $probeEvents.Count; blockedOrcaConnectionAttempts = $ownedEvents.Count; backgroundWindowSeconds = 65 } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/network-verification.json"
+            Get-Content "$env:RUNNER_TEMP/network-verification.json"
+            if ($ownedEvents.Count -gt 0) { throw "Detected $($ownedEvents.Count) Orca Internet connection attempts" }
+          } finally {
+            Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
+            auditpol.exe /restore "/file:$auditBackup"
+          }
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: cmb-windows-x64-verification
+          path: |
+            ${{ runner.temp }}/cmb-windows-x64-agents.png
+            ${{ runner.temp }}/cmb-windows-x64-previews.png
+            ${{ runner.temp }}/agent-verification.json
+            ${{ runner.temp }}/network-verification.json
+          if-no-files-found: error
+          retention-days: 14

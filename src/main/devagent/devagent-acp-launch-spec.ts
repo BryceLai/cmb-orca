@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, win32 } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
@@ -12,7 +12,9 @@ export const DEVAGENT_LAUNCH_SPEC: AcpLaunchSpec = {
   dialect: {
     sessionModelPolicy: devAgentModelPolicy,
     listedSelection: devAgentListedSelection,
-    withheldCommands: ['model']
+    withheldCommands: ['model'],
+    reopenRequiresSavedSession: true,
+    sessionCwd: (cwd, platform) => (platform === 'win32' ? win32.normalize(cwd) : cwd)
   },
   loginCommand: agentSessionSetupFor('devagent')?.loginCommand ?? [],
   account: directoryAccountBinding('DEVAGENT_HOME', (homePath) => join(homePath, '.devagent')),

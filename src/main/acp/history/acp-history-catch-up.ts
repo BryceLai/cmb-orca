@@ -13,6 +13,13 @@ import {
   HISTORY_CATCH_UP_MAX_IMPORT_BYTES,
   createHistoryCatchUpBatches
 } from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-history-catch-up-batches'
+import {
+  withStructuredHistoryInvocation,
+  type StructuredHistoryInvocationOwner
+} from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-history-invocation'
+import type { StructuredAgentSessionAcquireInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
+import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
+import type { AcpSessionStarted } from '../protocol/acp-session-setup'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { acpNativeFollowupItems } from './acp-history-native-followups'
 import {
@@ -36,6 +43,53 @@ export type AcpHistoryCatchUpInput = AcpHistoryScope & {
   signal?: AbortSignal
   timeoutMs?: number
   logger?: StructuredAgentSessionLogger
+}
+
+/** Replay may add turns only from the conversation the chat actually reopened. */
+export async function catchUpReopenedAcpHistory(
+  context: {
+    acquire: Pick<StructuredAgentSessionAcquireInput, 'events' | 'identity'>
+    launch: Pick<AcpStructuredLaunch, 'spec' | 'resume'>
+    child: StructuredHistoryInvocationOwner
+    signal: AbortSignal
+    deps: { logger?: StructuredAgentSessionLogger }
+  },
+  replay: {
+    frames: AcpLoadHistoryFrame[] | null
+    started: AcpSessionStarted
+    replaced: boolean
+    assertCurrent: () => void
+  }
+): Promise<void> {
+  const { spec, resume } = context.launch
+  const { frames, started, replaced, assertCurrent } = replay
+  const { events: sink, identity: chat } = context.acquire
+  const { historyCatchUp, agent, dialect } = spec
+  if (
+    !frames ||
+    !historyCatchUp ||
+    replaced ||
+    started.kind === 'new' ||
+    started.sessionId !== resume?.sessionId ||
+    !sink
+  ) {
+    return
+  }
+  await withStructuredHistoryInvocation(context.child, context.signal, (signal) =>
+    catchUpAcpHistory({
+      signal,
+      frames,
+      identity: historyCatchUp,
+      sink,
+      sessionId: chat.sessionId,
+      agent,
+      providerSessionId: started.sessionId,
+      dialect,
+      assertCurrent,
+      logger: context.deps.logger
+    })
+  )
+  assertCurrent()
 }
 
 /** Optional history work owns no sends; one checked runner settlement lands all changed bodies. */

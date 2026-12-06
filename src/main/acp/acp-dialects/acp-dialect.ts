@@ -308,6 +308,10 @@ export type AcpDialect = {
   staleModelOptionError?(error: AcpAgentError, value: string): boolean
   /** The agent refused to reopen this session from `cwd` because it keeps it in another folder. */
   sessionInOtherFolder?(error: AcpAgentError, sessionId: string, cwd: string): boolean
+  /** Working directory sent in ACP session-open requests on the execution host. */
+  sessionCwd?(cwd: string, platform: NodeJS.Platform): string
+  /** A saved conversation must reopen in place, or its start fails. */
+  reopenRequiresSavedSession?: true
   /** Reopen refusal (such as an already-active session) that must fail instead of starting a replacement chat. */
   reopenRefusedKeepSession?(error: AcpAgentError): boolean
   /** Reopening moves a session into the folder it is reopened from, so reopen it where it is listed. */

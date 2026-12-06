@@ -60,6 +60,7 @@ export async function reopenAcpSession<Opened>(input: {
   warn: Parameters<typeof acpReopenTakeover>[2]['warn']
   reopenIn: (cwd: string) => Promise<Opened>
   catchUpOnRestoreFailure?: boolean
+  agentName: string
 }): Promise<{ reopened: Opened } | { takeover: Awaited<ReturnType<typeof acpReopenTakeover>> }> {
   const { resume, dialect, cwd, connection, assertStarting, signal, reopenIn } = input
   const retry = { signal, assertCurrent: assertStarting }
@@ -81,6 +82,15 @@ export async function reopenAcpSession<Opened>(input: {
       }
     } catch (followFailed) {
       error = followFailed
+    }
+    if (dialect.reopenRequiresSavedSession) {
+      withAcpStartupDiagnostic(
+        error,
+        connection,
+        dialect,
+        `${input.agentName} could not reopen the saved session`
+      )
+      throw error
     }
     if (error instanceof AcpConversationBackendChanged) {
       assertStarting()

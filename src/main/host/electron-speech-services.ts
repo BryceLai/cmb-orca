@@ -1,4 +1,5 @@
 import { net } from 'electron'
+import { usesCmbOfflineSpeech } from '../../shared/orca-profiles/cmb-offline-speech'
 import { ModelManager } from '../speech/model-manager'
 import { SttService } from '../speech/stt-service'
 import { createSttGpuPolicy } from '../speech/stt-gpu-failure-marker'
@@ -42,7 +43,12 @@ export const openElectronSpeechDownloadRequest: OpenSpeechDownloadRequest = (url
 /** Importing these factories loads Electron net. */
 export const electronSpeechServiceFactories: SpeechServiceFactories = {
   createModelManager: (customModelsDir) =>
-    new ModelManager(customModelsDir, openElectronSpeechDownloadRequest),
+    new ModelManager(
+      customModelsDir,
+      openElectronSpeechDownloadRequest,
+      undefined,
+      usesCmbOfflineSpeech(process.platform, process.arch)
+    ),
   createSttService: (models, gpuEnabled) => {
     const gpu = createSttGpuPolicy(models.getModelsDir(), gpuEnabled)
     return new SttService(models, () => spawnSttWorkerWithCpuFallback(spawnSttUtilityProcess, gpu))

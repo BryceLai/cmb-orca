@@ -3,8 +3,15 @@ import { rm } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import type { SpeechModelState, SpeechModelStatus } from '../../shared/speech/speech-types'
 import { SPEECH_MODEL_CATALOG, getCatalogModel, isLocalSpeechModel } from './model-catalog'
-import type { SpeechModelDownload } from './model-download-catalog'
-import { downloadSileroVadInBackground, speechModelDownload } from './speech-vad-model'
+import { SILERO_VAD_MODEL } from './model-download-catalog'
+import {
+  downloadSileroVadInBackground,
+  installedSileroVadPath,
+  speechModelDownload
+} from './speech-vad-model'
+import { CMB_OFFLINE_SPEECH_MODEL_ID } from '../../shared/orca-profiles/cmb-offline-speech'
+import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { installOfflineSpeechModels } from './offline-speech-model-import'
 import { hasCloudSpeechCredentials } from './cloud-transcription-target'
 import { getSupportedSpeechModels } from './speech-platform-support'
 import {
@@ -17,7 +24,11 @@ import { hasSpeechModelFiles } from './speech-model-files'
 import type { OpenSpeechDownloadRequest } from './speech-model-download-response'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { removeModelDownloadStaging } from './speech-model-download-cleanup'
-import { previousSpeechModelDir, swapInSpeechModelDir } from './speech-model-dir-swap'
+import {
+  previousSpeechModelDir,
+  restorePreviousSpeechModelDir,
+  swapInSpeechModelDir
+} from './speech-model-dir-swap'
 
 type DownloadHandle = {
   abort: () => void
@@ -30,6 +41,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
   private modelsDir: string
   private migrationSourceDir: string | null
   private migrationReady: Promise<void>
+  private modelFileOperations = new Map<string, Promise<void>>()
   private activeDownloads = new Map<string, DownloadHandle>()
   private modelStates = new Map<string, SpeechModelState>()
   private progressCallbacks = new Set<ProgressCallback>()
@@ -37,7 +49,8 @@ export class ModelManager extends SpeechModelDownloadTransport {
   constructor(
     customModelsDir: string | undefined,
     openRequest: OpenSpeechDownloadRequest,
-    private readonly hasCloudCredentials = hasCloudSpeechCredentials
+    private readonly hasCloudCredentials = hasCloudSpeechCredentials,
+    readonly offlineModelsOnly = false
   ) {
     super(openRequest)
     const requestedModelsDir =
@@ -46,9 +59,11 @@ export class ModelManager extends SpeechModelDownloadTransport {
     this.modelsDir = prepared.modelsDir
     this.migrationSourceDir = prepared.migrationSourceDir
     // Gate reads on asynchronous migration so large copies do not block the UI.
-    this.migrationReady = migrateSpeechModelCacheIfNeeded(
-      prepared.migrationSourceDir,
-      prepared.modelsDir
+    const recovery = this.offlineModelsOnly
+      ? restorePreviousSpeechModelDir(this.getModelDir(CMB_OFFLINE_SPEECH_MODEL_ID))
+      : Promise.resolve()
+    this.migrationReady = recovery.then(() =>
+      migrateSpeechModelCacheIfNeeded(this.migrationSourceDir, this.modelsDir)
     )
   }
 
@@ -107,13 +122,23 @@ export class ModelManager extends SpeechModelDownloadTransport {
       return { id: modelId, status: ready ? 'ready' : 'not-downloaded' }
     }
 
+    if (this.offlineModelsOnly && modelId === SILERO_VAD_MODEL.id) {
+      return {
+        id: modelId,
+        status: (await installedSileroVadPath(this)) ? 'ready' : 'not-downloaded'
+      }
+    }
+
     const modelDir = this.getModelDir(modelId)
     if (existsSync(modelDir) && hasSpeechModelFiles(manifest.downloadFiles, modelDir)) {
+      if (this.offlineModelsOnly && !(await installedSileroVadPath(this))) {
+        return { id: modelId, status: 'not-downloaded' }
+      }
       const state: SpeechModelState = { id: modelId, status: 'ready' }
       this.modelStates.set(modelId, state)
       return state
     }
-    if (existsSync(modelDir) && hasSpeechModelFiles(manifest.legacyDownloadFiles, modelDir)) {
+    if (!this.offlineModelsOnly && hasSpeechModelFiles(manifest.legacyDownloadFiles, modelDir)) {
       return { id: modelId, status: 'not-downloaded', needsUpdate: true }
     }
 
@@ -138,7 +163,30 @@ export class ModelManager extends SpeechModelDownloadTransport {
     return modelDir
   }
 
+  importOfflineModels(zipPath: string): Promise<string> {
+    if (!this.offlineModelsOnly) {
+      return Promise.reject(new Error('Offline speech model import is unavailable'))
+    }
+    const modelId = CMB_OFFLINE_SPEECH_MODEL_ID
+    return runKeyedSerializedOperation(this.modelFileOperations, modelId, async () => {
+      await this.migrationReady
+      const model = getCatalogModel(modelId)
+      if (!model?.downloadFiles?.length) {
+        throw new Error('SenseVoice model metadata is missing')
+      }
+      await installOfflineSpeechModels(zipPath, this.getModelDir(modelId), [
+        ...model.downloadFiles,
+        ...SILERO_VAD_MODEL.downloadFiles
+      ])
+      this.updateState(SILERO_VAD_MODEL.id, 'ready')
+      return modelId
+    })
+  }
+
   async downloadModel(modelId: string): Promise<void> {
+    if (this.offlineModelsOnly) {
+      throw new Error('Import local models in Settings > Voice.')
+    }
     // Do not await migration: downloads cannot race it, and cancellation needs synchronous setup.
     if (this.activeDownloads.has(modelId)) {
       return
@@ -227,7 +275,13 @@ export class ModelManager extends SpeechModelDownloadTransport {
     }
   }
 
-  async deleteModel(modelId: string): Promise<void> {
+  deleteModel(modelId: string): Promise<void> {
+    return runKeyedSerializedOperation(this.modelFileOperations, modelId, () =>
+      this.removeModelFiles(modelId)
+    )
+  }
+
+  private async removeModelFiles(modelId: string): Promise<void> {
     await this.migrationReady
     if (!getCatalogModel(modelId)) {
       throw new Error(`Unknown model: ${modelId}`)
@@ -280,51 +334,6 @@ export class ModelManager extends SpeechModelDownloadTransport {
     const progressValue = reportedProgress ?? (status === 'extracting' ? 0.95 : -1)
     for (const callback of this.progressCallbacks) {
       callback(modelId, progressValue)
-    }
-  }
-
-  private async downloadModelFiles(
-    manifest: SpeechModelDownload,
-    stagingDir: string,
-    modelId: string,
-    isAborted: () => boolean,
-    signal: AbortSignal
-  ): Promise<void> {
-    if (!manifest.downloadFiles?.length || !manifest.sizeBytes) {
-      throw new Error(`Model download metadata missing: ${modelId}`)
-    }
-
-    let completedBytes = 0
-    for (const file of manifest.downloadFiles) {
-      if (
-        !file.name ||
-        file.name === '.' ||
-        file.name === '..' ||
-        file.name.includes('/') ||
-        file.name.includes('\\')
-      ) {
-        throw new Error(`Invalid model download filename: ${file.name}`)
-      }
-      const filePath = join(stagingDir, file.name)
-      await this.downloadFileWithRetry(
-        file.url,
-        filePath,
-        file.sizeBytes,
-        modelId,
-        isAborted,
-        signal,
-        completedBytes,
-        manifest.sizeBytes
-      )
-      if (isAborted()) {
-        return
-      }
-      await this.verifyFileSha256(filePath, file.sha256)
-      completedBytes += file.sizeBytes
-    }
-
-    if (!hasSpeechModelFiles(manifest.downloadFiles, stagingDir)) {
-      throw new Error('Model files missing after download')
     }
   }
 

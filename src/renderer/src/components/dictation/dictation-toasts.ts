@@ -52,10 +52,15 @@ export function dictationStartFailureKind(message: string): DictationFailureKind
 
 export function showDictationNoModelToast(): void {
   toast(
-    translate(
-      'auto.components.dictation.DictationController.noModel',
-      'No speech model selected. Download one in Settings > Voice.'
-    ),
+    window.api.speech.importOfflineModels
+      ? translate(
+          'components.settings.voice.offlineImport.required',
+          'Import local models in Settings > Voice to start dictating.'
+        )
+      : translate(
+          'auto.components.dictation.DictationController.noModel',
+          'No speech model selected. Download one in Settings > Voice.'
+        ),
     // Held keys and repeated presses replace this toast instead of stacking it.
     { id: 'dictation-no-model', action: openVoiceSettingsAction() }
   )
@@ -146,6 +151,8 @@ export function showDictationStartErrorToast(message: string): void {
       ),
       { action: openVoiceSettingsAction() }
     )
+  } else if (kind === 'model-not-ready' && window.api.speech.importOfflineModels) {
+    showDictationNoModelToast()
   } else if (kind === 'model-not-ready') {
     toast(
       translate(

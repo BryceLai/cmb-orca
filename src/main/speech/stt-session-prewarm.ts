@@ -1,6 +1,7 @@
 import { engineDictationLanguage } from '../../shared/speech/models/dictation-language'
 import { getCatalogModel, isLocalSpeechModel } from './model-catalog'
 import { spawnSttEngine } from './stt-session-start'
+import { installedSileroVadPath } from './speech-vad-model'
 import {
   sameSttRecognizerConfig,
   sttEngineUsers,
@@ -42,6 +43,7 @@ export async function prewarmSttModel(
     config !== null &&
     hasLocalSpeechRecognizer() &&
     (await state.modelManager.getModelState(modelId)).status === 'ready'
+  const vadModelPath = ready ? await installedSileroVadPath(state.modelManager) : undefined
   for (;;) {
     // Never disturb a dictation; whatever it loaded is what the user is using.
     if (superseded() || state.sessions.size > 0) {
@@ -59,7 +61,7 @@ export async function prewarmSttModel(
     if (!manifest || !config || !ready || state.prewarmFailedModelId === modelId) {
       return
     }
-    const engine = spawnSttEngine(state, config, manifest)
+    const engine = spawnSttEngine(state, config, manifest, vadModelPath)
     try {
       await engine.ready
     } catch (error) {

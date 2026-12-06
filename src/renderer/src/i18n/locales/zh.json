@@ -22087,6 +22087,15 @@
         "promptSuggestionsSearchGhost": "幽灵文本"
       },
       "voice": {
+        "offlineImport": {
+          "label": "本地听写资源",
+          "description": "请选择从内网制品渠道领取的本地听写 ZIP。",
+          "pending": "正在导入…",
+          "button": "导入本地模型",
+          "failed": "无法导入本地听写 ZIP。",
+          "retry": "导入失败。请重新领取完整的本地听写 ZIP。",
+          "required": "请在「设置 → 语音」导入本地模型，再开始听写。"
+        },
         "dictationLanguage": {
           "unsupported": "{{model}} 不支持{{language}}，因此会自动检测语言",
           "auto": "自动检测",

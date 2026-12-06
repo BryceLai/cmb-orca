@@ -9,6 +9,7 @@ export const SPEECH_IPC_CHANNELS = [
   'speech:cancelDictationCleanup',
   'speech:getCatalog',
   'speech:getModelStates',
+  'speech:importOfflineModels',
   'speech:getOpenAiApiKeyStatus',
   'speech:saveOpenAiApiKey',
   'speech:clearOpenAiApiKey',

@@ -22,6 +22,7 @@ import { VoiceDictationSettings } from './VoiceDictationSettings'
 import { startSpeechModelDownload } from './speech-model-download'
 import { VoiceModelUnloadSetting } from './VoiceModelUnloadSetting'
 import { VoiceSpeechModelSection } from './VoiceSpeechModelSection'
+import { VoiceOfflineModelImport } from './VoiceOfflineModelImport'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { VoiceSpeechGpuSetting } from './VoiceSpeechGpuSetting'
 import { useTranslate } from '@/i18n/use-translate'
@@ -55,6 +56,7 @@ export function VoicePane({
   // null until main answers, so the status and list never show a state the catalog would contradict.
   const [loadedCatalog, setCatalog] = useState<SpeechModelManifest[] | null>(null)
   const catalog = loadedCatalog ?? []
+  const importOfflineModels = window.api.speech.importOfflineModels
   const [permissionPending, setPermissionPending] = useState(false)
   const [openAiDialogOpen, setOpenAiDialogOpen] = useState(false)
   const [openAiApiKeyDraft, setOpenAiApiKeyDraft] = useState('')
@@ -268,6 +270,7 @@ export function VoicePane({
 
   // Recommend a model only while dictation has none to use or already on its way.
   const setUpModelId =
+    importOfflineModels ||
     selectedState?.status === 'ready' ||
     selectedState?.needsUpdate ||
     isSpeechModelDownloading(selectedState)
@@ -281,10 +284,23 @@ export function VoicePane({
         catalogLoaded={loadedCatalog !== null}
         selectedModel={selectedModel}
         selectedState={selectedState}
+        offlineModelsOnly={Boolean(importOfflineModels)}
         permissionPending={permissionPending}
         onToggleVoiceDictation={() => void toggleVoiceDictation()}
         onUpdateVoiceSettings={updateVoiceSettings}
       />
+
+      {importOfflineModels ? (
+        <VoiceOfflineModelImport
+          importOfflineModels={importOfflineModels}
+          onImported={async (modelId) => {
+            await refreshModelStates()
+            if (mountedRef.current) {
+              updateVoiceSettings({ sttModel: modelId })
+            }
+          }}
+        />
+      ) : null}
 
       {loadedCatalog ? (
         <VoiceSpeechModelSection
@@ -292,6 +308,7 @@ export function VoicePane({
           catalog={catalog}
           modelStates={modelStates}
           ratingLanguage={ratingLanguage}
+          offlineModelsOnly={Boolean(importOfflineModels)}
           setUpModelId={setUpModelId}
           setUpPending={permissionPending}
           onSetUp={setUpDictation}

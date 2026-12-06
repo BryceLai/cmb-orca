@@ -224,8 +224,9 @@ export function AgentLaunchSettingsCatalog({
     label: agent.label,
     homepageUrl: agent.homepageUrl,
     offlineInstallHint:
-      agent.offlineInstallHint ??
-      (local && !isDetected ? cmbAgentInstallHint(agent.id, t) : undefined),
+      !isDetected && detectionTarget.kind === 'local'
+        ? cmbAgentInstallHint(agent.id, t)
+        : undefined,
     defaultCmd: agent.cmd,
     defaultArgs: typed ? '' : getTuiAgentDefaultArgs(agent.id),
     defaultEnv: typed ? {} : getTuiAgentDefaultEnv(agent.id),

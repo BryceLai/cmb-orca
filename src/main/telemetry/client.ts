@@ -6,6 +6,7 @@ import type * as events from '../../shared/telemetry/telemetry-event-classificat
 import type { OptInVia } from '../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { Store } from '../persistence/loading-store/store'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../shared/orca-profiles/background-public-requests-enabled'
 import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
 import {
   noteTelemetryEventQueued,
@@ -36,10 +37,6 @@ import { setRolloutInstallId } from '../updater/rollout/rollout-flags'
 
 export { shouldOptOutSdkAtInit } from './posthog-transport'
 
-// Compile-time feature flag, independent of the build-identity gate — both must be satisfied to transmit.
-// NOTE: config/scripts/desktop-build/telemetry-contracts/verify-telemetry-constants.mjs greps `const TELEMETRY_ENABLED = false|false`; keep that shape or update its regex.
-const TELEMETRY_ENABLED = false
-
 // Require both CI-injected official build identity and write key; contributor builds fail closed. Vitest bypasses defines and uses globalThis fallbacks.
 const BUILD_IDENTITY: 'stable' | 'rc' | null =
   typeof ORCA_BUILD_IDENTITY !== 'undefined'
@@ -49,7 +46,8 @@ const WRITE_KEY: string | null =
   typeof ORCA_POSTHOG_WRITE_KEY !== 'undefined'
     ? ORCA_POSTHOG_WRITE_KEY
     : ((globalThis as { ORCA_POSTHOG_WRITE_KEY?: string | null }).ORCA_POSTHOG_WRITE_KEY ?? null)
-const IS_OFFICIAL_BUILD: boolean =
+const TELEMETRY_ENABLED: boolean =
+  BACKGROUND_PUBLIC_REQUESTS_ENABLED &&
   (BUILD_IDENTITY === 'stable' || BUILD_IDENTITY === 'rc') &&
   typeof WRITE_KEY === 'string' &&
   WRITE_KEY.length > 0
@@ -80,7 +78,7 @@ export function initTelemetry(store: Store, scheduleStart: postHogStart.StartSch
   postHogStart.resetStart()
   recordSharingAtLaunch(store)
 
-  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD || BUILD_IDENTITY === null || WRITE_KEY === null) {
+  if (!TELEMETRY_ENABLED || BUILD_IDENTITY === null || WRITE_KEY === null) {
     return
   }
 
@@ -148,7 +146,6 @@ export const telemetrySettings = (): GlobalSettings['telemetry'] | undefined =>
 /** Lets producers avoid preparing usage payloads when transmission is disabled. */
 export function isTelemetryEnabled(): boolean {
   return (
-    IS_OFFICIAL_BUILD &&
     TELEMETRY_ENABLED &&
     !shuttingDown &&
     (posthog ? !posthog.optedOut : postHogStart.isStartDeferred()) &&
@@ -164,7 +161,7 @@ export function onTelemetryAvailable(listener: () => void): () => void {
 }
 
 export function track<N extends events.EventName>(name: N, props: events.EventProps<N>): boolean {
-  if (!IS_OFFICIAL_BUILD || !TELEMETRY_ENABLED) {
+  if (!TELEMETRY_ENABLED) {
     return false
   }
 

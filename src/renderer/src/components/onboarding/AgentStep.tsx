@@ -3,8 +3,6 @@ import { ExternalLink } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
 import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
-import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../shared/agent-launch/installation/kimi-offline-install'
-import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -107,13 +105,7 @@ export function AgentStep({
     (!chatMode || !chatAgents.includes(selectedAgent) || chatDetected !== null)
       ? agentCatalog.find((a) => a.id === selectedAgent)
       : undefined
-  const offlineHint =
-    selectedEntry?.id === 'qwen-code'
-      ? qwenCodeOfflineInstallText(t)
-      : selectedEntry?.id === 'kimi'
-        ? KIMI_OFFLINE_INSTALL_GUIDANCE
-        : selectedEntry &&
-          (cmbAgentInstallHint(selectedEntry.id, t) ?? selectedEntry.offlineInstallHint)
+  const offlineHint = selectedEntry && cmbAgentInstallHint(selectedEntry.id, t)
   const installUrl = selectedEntry?.homepageUrl
   const selectedTerminalOnly =
     chatMode && anyChatDetected && selectedAgent !== null && availableDetected.has(selectedAgent)

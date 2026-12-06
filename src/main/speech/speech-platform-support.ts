@@ -1,4 +1,5 @@
 import type { SpeechModelManifest } from '../../shared/speech/speech-types'
+import { isCmbOfflineWindowsDesktop } from '../host/cmb-offline-windows-desktop'
 import transcribeCppPackages from '../../shared/speech/native-recognizer/transcribe-cpp-packages.json'
 
 export function supportsLocalSpeechRecognition(
@@ -13,11 +14,15 @@ export function getSupportedSpeechModels(
   platform: NodeJS.Platform = process.platform,
   architecture: string = process.arch
 ): SpeechModelManifest[] {
-  if (supportsLocalSpeechRecognition(platform, architecture)) {
+  const supportsLocal = supportsLocalSpeechRecognition(platform, architecture)
+  const allowsFixedOpenAi = !isCmbOfflineWindowsDesktop()
+  if (supportsLocal && allowsFixedOpenAi) {
     return models
   }
-  // Offer cloud models when the packaged speech engine has no native build for this host.
-  return models.filter((model) => model.provider !== 'local')
+  return models.filter(
+    ({ provider }) =>
+      (supportsLocal || provider !== 'local') && (allowsFixedOpenAi || provider !== 'openai')
+  )
 }
 
 export function getSupportedSpeechModelSelection(

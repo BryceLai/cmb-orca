@@ -296,6 +296,7 @@ const macUsageDescriptions = {
 // Developer ID team that signs every release-channel mac build.
 const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 const packagedVersion = devChannelBuildVersion || localBuildVersion
+const cmbWindowsOffline = process.env.CMB_WINDOWS_OFFLINE === '1'
 const cmbBuildAssets = process.env.CMB_BUILD_ASSETS
 
 /** @type {import('electron-builder').Configuration} */
@@ -307,7 +308,7 @@ module.exports = {
   toolsets: { appimage: '1.0.3' },
   extraMetadata: {
     ...(packagedVersion ? { version: packagedVersion } : {}),
-    ...(cmbBuildAssets ? { cmbOfflineAndroid: true } : {})
+    ...(cmbWindowsOffline ? { cmbOfflineAndroid: true } : {})
   },
   directories: {
     buildResources: 'resources/build'
@@ -466,6 +467,17 @@ module.exports = {
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
     ensureProviderExec = ensureBundledProviderExec
   ) => {
+    if (cmbWindowsOffline) {
+      if (
+        context.electronPlatformName !== 'win32' ||
+        normalizeElectronArchitecture(context.arch) !== 'x64'
+      ) {
+        throw new Error('CMB_WINDOWS_OFFLINE=1 requires a Windows x64 package')
+      }
+      if (!cmbBuildAssets) {
+        throw new Error('CMB_WINDOWS_OFFLINE=1 requires CMB_BUILD_ASSETS with pinned scrcpy assets')
+      }
+    }
     assertNotDarkBuild([join(__dirname, '..', 'out', 'main')])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
@@ -551,11 +563,7 @@ module.exports = {
     if (!existsSync(resourcesDir)) {
       throw new Error(`Missing packaged resources directory: ${resourcesDir}`)
     }
-    if (
-      context.electronPlatformName === 'win32' &&
-      normalizeElectronArchitecture(context.arch) === 'x64' &&
-      cmbBuildAssets
-    ) {
+    if (cmbWindowsOffline) {
       packageCmbScrcpyResources(resourcesDir, cmbBuildAssets)
     }
     // FpmTarget replaces this with deb/rpm while building those artifacts from the shared app tree.

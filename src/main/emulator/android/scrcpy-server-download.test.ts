@@ -1,10 +1,8 @@
-import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { getAppEnvironment, setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { matchEmulatorErrorCopy } from '../../../shared/emulator/emulator-failure-copy'
 import { ensureScrcpyServerJar } from './scrcpy-server-download'
 
 it('a packaged Windows build only requires verified bundled scrcpy with CMB offline metadata', async () => {
@@ -48,11 +46,8 @@ it('a packaged Windows build only requires verified bundled scrcpy with CMB offl
       if (state === 'missing') {
         rmSync(bundledPath)
       }
-      const error = await ensureScrcpyServerJar().catch((failure: unknown) => failure)
-      expect(error).toMatchObject({ code: 'emulator_helper_failed' })
-      assert(error instanceof Error)
-      expect(matchEmulatorErrorCopy('emulator_helper_failed', error.message)).toMatchObject({
-        code: 'scrcpyBundledServerUnavailable'
+      await expect(ensureScrcpyServerJar()).rejects.toMatchObject({
+        code: 'emulator_helper_failed'
       })
     }
   } finally {

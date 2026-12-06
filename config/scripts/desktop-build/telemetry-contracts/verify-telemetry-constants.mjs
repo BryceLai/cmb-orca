@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Verify injected identity/key in every packed app.asar before publishing draft; unpacked out/ alone cannot prove shipped telemetry (#1385).
-// Skip only when source TELEMETRY_ENABLED is false and DCE removes constants. Use Node asar API across platforms, avoiding network/.cmd shell shims.
+// Skip when the CMB build disables background requests and dead-code elimination removes the telemetry constants.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -13,7 +13,7 @@ import {
   WRITE_KEY_RE
 } from './telemetry-bundle-constant-patterns.mjs'
 
-// Resolve source relative to script, not caller cwd, so release/local invocations read same telemetry flag.
+// Resolve the build config relative to this script so release and local invocations read the same define.
 const repoRoot = resolve(import.meta.dirname, '../../..', '..')
 
 function findAsar(rootDir) {
@@ -46,20 +46,19 @@ if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
   process.exit(1)
 }
 
-// Read source flag: false DCE removes constants, so absence in output cannot distinguish disabled telemetry from failed injection.
-const clientSrcPath = join(repoRoot, 'src/main/telemetry/client.ts')
-const clientSrc = readFileSync(clientSrcPath, 'utf8')
-const enabledMatch = /^const\s+TELEMETRY_ENABLED\s*=\s*(true|false)/m.exec(clientSrc)
-if (!enabledMatch) {
-  console.error(`::error::could not parse TELEMETRY_ENABLED flag from ${clientSrcPath}`)
+const buildConfigPath = join(repoRoot, 'electron.vite.config.ts')
+const buildConfig = readFileSync(buildConfigPath, 'utf8')
+const disabledMatch = /^\s*CMB_DISABLE_BACKGROUND_PUBLIC_REQUESTS:\s*'(true|false)',?\s*$/m.exec(
+  buildConfig
+)
+if (!disabledMatch) {
+  console.error(
+    `::error::could not parse CMB_DISABLE_BACKGROUND_PUBLIC_REQUESTS from ${buildConfigPath}`
+  )
   process.exit(1)
 }
-if (enabledMatch[1] === 'false') {
-  console.log(
-    'TELEMETRY_ENABLED is false in source — transport is dead-code-eliminated, ' +
-      'so the BUILD_IDENTITY/WRITE_KEY constants are not expected in the binary. ' +
-      'Skipping asar grep. (Once the flag flips to true, this verify becomes enforcing.)'
-  )
+if (disabledMatch[1] === 'true') {
+  console.log('CMB background public requests are disabled. Skipping telemetry constants check.')
   process.exit(0)
 }
 

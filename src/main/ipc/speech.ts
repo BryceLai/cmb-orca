@@ -13,6 +13,7 @@ import { dictationTermsFor } from '../../shared/speech/dictation/dictation-dicti
 import { dictationTextSettingsFor } from '../../shared/speech/dictation/dictation-cleanup'
 import { deleteLocalSpeechModel } from '../speech/speech-model-deletion'
 import { getSpeechModelManager, getSpeechSttService } from '../speech/speech-runtime-service'
+import { isCmbOfflineWindowsDesktop } from '../host/cmb-offline-windows-desktop'
 import { reconcileUnsupportedSpeechSettings } from '../speech/speech-platform-settings'
 import {
   clearOpenAiSpeechApiKey,
@@ -80,10 +81,13 @@ export function registerSpeechHandlers(
   })
 
   registerSpeechModelCatalogHandlers(ipc, store)
-  ipc.handle('speech:getOpenAiApiKeyStatus', async () => ({
-    configured: await hasOpenAiSpeechApiKey(),
-    protection: await getOpenAiSpeechApiKeyProtection()
-  }))
+  ipc.handle('speech:getOpenAiApiKeyStatus', async () => {
+    const enabled = !isCmbOfflineWindowsDesktop()
+    return {
+      configured: enabled && (await hasOpenAiSpeechApiKey()),
+      protection: enabled ? await getOpenAiSpeechApiKeyProtection() : null
+    }
+  })
   ipc.handle('speech:saveOpenAiApiKey', async (_event, apiKey: string) => {
     await saveVerifiedOpenAiSpeechApiKey(apiKey)
     return { configured: true, protection: await getOpenAiSpeechApiKeyProtection() }

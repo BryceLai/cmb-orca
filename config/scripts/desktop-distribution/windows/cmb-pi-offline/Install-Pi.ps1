@@ -46,10 +46,29 @@ if (-not (Test-Path -LiteralPath (Join-Path $piDirectory 'pi.exe') -PathType Lea
 }
 
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$entries = @()
+if ($userPath) { $entries = $userPath -split ';' }
+$managedVersion = [regex]::Escape($root) + '\\[0-9][0-9A-Za-z.+-]*-git-[0-9][0-9A-Za-z.+-]*\\'
 foreach ($directory in @($piDirectory, $bashDirectory)) {
-    if ($userPath -split ';' -notcontains $directory) {
-        $userPath = (@($userPath, $directory) | Where-Object { $_ }) -join ';'
-    }
+    $relativeDirectory = $directory.Substring($install.Length + 1)
+    $managedPath = '^' + $managedVersion + [regex]::Escape($relativeDirectory) + '$'
+    $normalized = @($entries | ForEach-Object {
+        [Environment]::ExpandEnvironmentVariables($_.Trim().Trim('"')).Replace('/', '\').TrimEnd('\')
+    })
+    $hasCurrent = $normalized -contains $directory
+    $entries = @(for ($index = 0; $index -lt $entries.Count; $index++) {
+        $entry = $normalized[$index]
+        if ($entry -eq $directory -or $entry -notmatch $managedPath) {
+            $entries[$index]
+        } elseif (-not $hasCurrent) {
+            $directory
+            $hasCurrent = $true
+        }
+    })
+    if (-not $hasCurrent) { $entries += $directory }
 }
-[Environment]::SetEnvironmentVariable('Path', $userPath, 'User')
+$newPath = $entries -join ';'
+if ($newPath -cne $userPath) {
+    [Environment]::SetEnvironmentVariable('Path', $newPath, 'User')
+}
 Write-Output "Pi $($manifest.piVersion) installed. Fully quit and reopen Orca."

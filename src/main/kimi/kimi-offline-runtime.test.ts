@@ -47,7 +47,9 @@ it('keeps a previously installed Kimi usable without looking up a release or acc
       installedVersion: '2.5.0',
       available: false
     })
-    expect(() => installation.install()).toThrow()
+    expect(() => installation.install()).toThrow(
+      `Kimi Code is not available on ${process.platform} ${process.arch}.`
+    )
     expect(requests).toEqual([])
   } finally {
     setMainHttpClient(null)

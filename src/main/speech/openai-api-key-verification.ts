@@ -1,5 +1,5 @@
 import { saveOpenAiSpeechApiKey } from './openai-api-key-store'
-import { OPENAI_TRANSCRIPTION_URL } from './cloud-transcription-target'
+import { OPENAI_TRANSCRIPTION_URL, requireFixedOpenAiSpeech } from './cloud-transcription-target'
 import {
   resolveOpenAiCompatibleSpeechProviderInput,
   saveOpenAiCompatibleSpeechProvider
@@ -16,6 +16,7 @@ const KEY_CHECK_TIMEOUT_MS = 10_000
 
 /** Refuses keys OpenAI rejects for transcription; offline or other failures still save, as before. */
 export async function saveVerifiedOpenAiSpeechApiKey(apiKey: string): Promise<void> {
+  requireFixedOpenAiSpeech()
   const trimmed = apiKey.trim()
   if (trimmed) {
     await rejectUnauthorizedKey(OPENAI_TRANSCRIPTION_URL, trimmed, 'OpenAI')

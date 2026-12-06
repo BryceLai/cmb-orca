@@ -192,7 +192,6 @@ export function buildAcpOptionsMenu(
     | 'invalidOptionValue'
     | 'fastConfigId'
     | 'wireEffortValue'
-    | 'readOnlyModel'
   >,
   configOptions: readonly SessionConfigOption[],
   state: SessionModelState | null,
@@ -201,9 +200,13 @@ export function buildAcpOptionsMenu(
   const modelOption = acpSelectByCategory(configOptions, 'model')
   const effortOption = acpEffortOption(configOptions)
   const current = acpCurrentModelAndEffort(dialect, configOptions, state)
-  const models = dialect.readOnlyModel
-    ? []
-    : acpModelMenuModels({ dialect, modelOption, effortOption, state, currentModel: current.model })
+  const models = acpModelMenuModels({
+    dialect,
+    modelOption,
+    effortOption,
+    state,
+    currentModel: current.model
+  })
   const confirmed = [
     ...(current.model ? ['model'] : []),
     ...(current.effort !== undefined ? ['effort'] : [])

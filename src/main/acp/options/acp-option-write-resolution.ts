@@ -44,6 +44,9 @@ export function resolveAcpOptionWrite(
   if (key === 'model') {
     const option = acpSelectByCategory(configOptions, 'model')
     const rawModels = acpListedModels(option, models)
+    if (dialect.sessionModelPolicy && !rawModels.some((row) => row.id === value)) {
+      return null
+    }
     const rawCurrent = (option?.currentValue ?? models?.currentModelId) || undefined
     const resolved =
       dialect.modelVariantFamilies?.resolveModelId(value, undefined, rawModels, rawCurrent) ?? null

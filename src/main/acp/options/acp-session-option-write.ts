@@ -6,6 +6,7 @@ import {
 import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
 import type { SessionConfigOption } from '../generated/acp-protocol.generated'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
+import { acpSelectByCategory } from './acp-select-choices'
 import type { AcpOptionWrite, AcpStructuredOptions } from './acp-structured-options'
 
 export type AcpOptionWriteBound = {
@@ -72,7 +73,8 @@ export async function applyAcpSessionOption(
   const write = session.options.write(input.key, input.value)
   if (!write) {
     throw new AgentSessionOptionRejectedError(
-      `${session.spec.agent} offers no session option named ${input.key}`
+      (input.key === 'model' && session.options.dialect.sessionModelPolicy?.unavailableMessage) ||
+        `${session.spec.agent} offers no session option named ${input.key}`
     )
   }
   if (!session.options.adoptSatisfiedWrite(input.key, input.value, write)) {
@@ -89,6 +91,14 @@ export async function applyAcpSessionOption(
   return session.options.reported()
 }
 
+function allowsModelWrite(options: AcpStructuredOptions, write: AcpOptionWrite): boolean {
+  const value = write.method === 'model' ? write.modelId : write.value
+  const allowed = options.write('model', value)
+  return write.method === 'model'
+    ? allowed?.method === 'model' && allowed.modelId === value
+    : allowed?.method === 'config' && allowed.configId === write.configId && allowed.value === value
+}
+
 /** A native setter carries its own call deadline, so an unanswered one fails only its send. */
 export async function writeAcpSessionOption(
   connection: Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel'>,
@@ -102,18 +112,43 @@ export async function writeAcpSessionOption(
     bound.key,
     write.method === 'config' ? write.value : write.modelId
   )
-  return boundAcpOptionWrite(options, bound, () =>
-    write.method === 'config'
-      ? connection
-          .setConfigOption(write.configId, write.value, undefined, undefined, timeoutMs)
-          .then((result) => () => {
-            assertValidWrittenConfig(options, bound.key, write.configId, result.configOptions)
-            options.adoptConfigOptions(result.configOptions)
-          })
-      : connection
-          .setModel(write.modelId, undefined, timeoutMs)
-          .then(() => () => options.adoptModel(write.modelId))
-  )
+  const policy = options.dialect.sessionModelPolicy
+  return boundAcpOptionWrite(options, bound, async () => {
+    if (policy && !allowsModelWrite(options, write)) {
+      throw new AgentSessionOptionRejectedError(policy.unavailableMessage)
+    }
+    if (write.method === 'model') {
+      await connection.setModel(write.modelId, undefined, timeoutMs)
+      return () => {
+        if (!policy || allowsModelWrite(options, write)) {
+          options.adoptModel(write.modelId)
+        } else if (options.reported().model !== write.modelId) {
+          throw new AgentSessionOptionRejectedError(policy.unconfirmedMessage)
+        }
+      }
+    }
+    // Adopt restricted menus in wire order so a newer notification can revoke an option.
+    const result = await connection.setConfigOption(
+      write.configId,
+      write.value,
+      undefined,
+      policy ? (reply) => options.adoptConfigOptions(reply.configOptions) : undefined,
+      timeoutMs
+    )
+    return () => {
+      if (policy) {
+        if (
+          acpSelectByCategory(result.configOptions, 'model')?.currentValue !== write.value ||
+          options.reported().model !== write.value
+        ) {
+          throw new AgentSessionOptionRejectedError(policy.unconfirmedMessage)
+        }
+        return
+      }
+      assertValidWrittenConfig(options, bound.key, write.configId, result.configOptions)
+      options.adoptConfigOptions(result.configOptions)
+    }
+  })
 }
 
 /** Only the current, still-awaited write may establish reusable option proof. */

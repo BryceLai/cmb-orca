@@ -104,8 +104,7 @@ export class AcpStructuredOptions {
     },
     origin: 'new' | 'loaded' = 'loaded'
   ): void {
-    this.configOptions = response.configOptions ?? []
-    this.models = response.models ?? null
+    this.adoptOptionState(response.configOptions ?? [], response.models ?? null)
     this.resolvesConfig = origin === 'new'
     this.appliedInput.clear()
     this.unobservedCurrent.clear()
@@ -187,7 +186,7 @@ export class AcpStructuredOptions {
     if (!configOptions) {
       return
     }
-    this.configOptions = configOptions
+    this.adoptOptionState(configOptions, this.models)
     const settled = this.writing === 0 && this.unsettled.size === 0
     const obs = (k: string, o: SelectOption | null) => {
       if (o && this.dialect.invalidOptionValue?.(k, o.currentValue)) {
@@ -251,16 +250,22 @@ export class AcpStructuredOptions {
   }
 
   offersEffort = (value: string): boolean =>
-    !this.dialect.readOnlyModel &&
     acpEffortAvailability(this.dialect, this.configOptions, this.models, value).offers
 
   refusesEffort = (value: string): boolean =>
     acpEffortAvailability(this.dialect, this.configOptions, this.models, value).refuses
 
   write = (key: string, value: string): AcpOptionWrite | null =>
-    this.dialect.readOnlyModel && (key === 'model' || key === 'effort')
-      ? null
-      : resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
+    resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
+
+  private adoptOptionState(
+    configOptions: SessionConfigOption[],
+    models: SessionModelState | null
+  ): void {
+    const state = this.dialect.sessionModelPolicy?.filter(configOptions, models)
+    this.configOptions = state?.configOptions ?? configOptions
+    this.models = state ? state.models : models
+  }
 
   /** Unrunnable Plan is refused, unrunnable Build skipped; only Orca's confirmed write proves the mode. */
   needsInteractionMode(value: string): boolean {

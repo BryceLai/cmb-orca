@@ -23,6 +23,8 @@ import type {
   CompactionUpdate,
   InitializeResponse,
   ModelInfo,
+  SessionConfigOption,
+  SessionModelState,
   SessionNotification,
   SessionUpdate,
   ToolCallUpdate
@@ -261,8 +263,15 @@ export type AcpDialect = {
   modelVariantFamilies?: AcpModelVariantFamilies
   /** A saved model id the chat lists as another row and effort, e.g. a family's level id. */
   listedSelection?: StructuredAgentListedSelection
-  /** Model and effort stay under the CLI's control. */
-  readOnlyModel?: true
+  /** Restrict model controls to the filtered, live session catalog. */
+  sessionModelPolicy?: {
+    filter(
+      configOptions: SessionConfigOption[],
+      models: SessionModelState | null
+    ): { configOptions: SessionConfigOption[]; models: SessionModelState | null }
+    unavailableMessage: string
+    unconfirmedMessage: string
+  }
   /** Native thinking choices remain valid across models; the agent clamps unsupported levels. */
   clampsUnlistedEffort?: true
   /** Opt-in because advertising forms changes agent behaviour; requests use the generic handlers. */

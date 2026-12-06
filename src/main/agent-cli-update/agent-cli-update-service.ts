@@ -1,5 +1,6 @@
 // Finds and runs updates for the user's own agent CLIs on this host.
 
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../shared/orca-profiles/background-public-requests-enabled'
 import { homedir } from 'node:os'
 import {
   isAgentCliUpdateAgent,
@@ -164,7 +165,7 @@ export async function checkAgentCliUpdates(
   settings: AgentCliUpdateSettings,
   requested: readonly string[] = LEGACY_AGENT_CLI_UPDATE_AGENTS
 ): Promise<Required<AgentCliUpdateCheckResult>> {
-  if (settings.checkAgentCliUpdates === false) {
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED || settings.checkAgentCliUpdates === false) {
     return { updates: [], current: [] }
   }
   const agents = [...new Set(requested)].filter(

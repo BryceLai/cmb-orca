@@ -102,7 +102,8 @@ export function buildNewTabAgentMenuRows(args: {
   // Only uninstalled programs: an unreadable one stays a failed check, never an install prompt.
   const needsSetup = (agent: TuiAgent): boolean =>
     args.offerAgentSetup === true &&
-    agentSessionInstallCommand(agent, args.hostPlatform) !== null &&
+    ((agent === 'qwen-code' && args.hostPlatform === 'win32') ||
+      agentSessionInstallCommand(agent, args.hostPlatform) !== null) &&
     args.detectedOnHost !== null &&
     !installed.includes(agent) &&
     ['missing', 'installable'].includes(args.chatProgram(agent))

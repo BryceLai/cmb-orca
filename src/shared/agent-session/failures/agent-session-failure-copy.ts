@@ -73,6 +73,8 @@ export const AGENT_SESSION_FAILURE_COPY = {
   agentNotSignedIn: 'Sign in to {{agent}}.',
   cliMissing:
     "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
+  qwenCodeOfflineInstall:
+    'Get the Qwen Code Windows x64 offline package from the CMB internal distribution channel. Extract it, run Install-QwenCode.ps1, then reopen Orca.',
   cliMissingInWslDistro:
     "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
   signInFirst: 'Sign in first.',

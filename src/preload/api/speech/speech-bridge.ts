@@ -1,6 +1,7 @@
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import { ipcRenderer } from 'electron'
+import { usesCmbOfflineSpeech } from '../../../shared/orca-profiles/cmb-offline-speech'
 import type {
   DictationContext,
   OpenAiCompatibleSpeechProvider,
@@ -19,6 +20,10 @@ import type { PreloadApi } from '../../api-types'
 const audioPorts = new Map<string, MessagePort>()
 
 export const speechApi = {
+  ...(usesCmbOfflineSpeech(process.platform, process.arch) && {
+    importOfflineModels: (): Promise<string | null> =>
+      ipcRenderer.invoke('speech:importOfflineModels')
+  }),
   getCatalog: (): Promise<SpeechModelManifest[]> => ipcRenderer.invoke('speech:getCatalog'),
   getModelStates: (): Promise<SpeechModelState[]> => ipcRenderer.invoke('speech:getModelStates'),
   getOpenAiApiKeyStatus: (): Promise<{

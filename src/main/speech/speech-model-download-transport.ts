@@ -11,6 +11,9 @@ import {
 import { isRetryableDownloadError, type HttpStatusError } from '../network/transient-download-error'
 import { SpeechModelHttpDownload } from './speech-model-http-download'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
+import { join } from 'node:path'
+import type { SpeechModelDownload } from './model-download-catalog'
+import { speechModelFilePresent } from './speech-model-files'
 
 export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownload {
   protected getPartialDownloadBytes(filePath: string): number {
@@ -18,6 +21,54 @@ export abstract class SpeechModelDownloadTransport extends SpeechModelHttpDownlo
       return statSync(filePath).size
     } catch {
       return 0
+    }
+  }
+
+  protected async downloadModelFiles(
+    manifest: SpeechModelDownload,
+    stagingDir: string,
+    modelId: string,
+    isAborted: () => boolean,
+    signal: AbortSignal
+  ): Promise<void> {
+    if (!manifest.downloadFiles?.length || !manifest.sizeBytes) {
+      throw new Error(`Model download metadata missing: ${modelId}`)
+    }
+
+    let completedBytes = 0
+    for (const file of manifest.downloadFiles) {
+      if (
+        !file.name ||
+        file.name === '.' ||
+        file.name === '..' ||
+        file.name.includes('/') ||
+        file.name.includes('\\')
+      ) {
+        throw new Error(`Invalid model download filename: ${file.name}`)
+      }
+      const filePath = join(stagingDir, file.name)
+      await this.downloadFileWithRetry(
+        file.url,
+        filePath,
+        file.sizeBytes,
+        modelId,
+        isAborted,
+        signal,
+        completedBytes,
+        manifest.sizeBytes
+      )
+      if (isAborted()) {
+        return
+      }
+      await this.verifyFileSha256(filePath, file.sha256)
+      completedBytes += file.sizeBytes
+    }
+
+    const present = await Promise.all(
+      manifest.downloadFiles.map((file) => speechModelFilePresent(file, stagingDir))
+    )
+    if (!present.every(Boolean)) {
+      throw new Error('Model files missing after download')
     }
   }
 

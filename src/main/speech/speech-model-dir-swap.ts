@@ -11,6 +11,15 @@ export function previousSpeechModelDir(modelDir: string): string {
   return `${modelDir}.previous`
 }
 
+export async function restorePreviousSpeechModelDir(modelDir: string): Promise<void> {
+  const previousDir = previousSpeechModelDir(modelDir)
+  if (!(await exists(modelDir)) && (await exists(previousDir))) {
+    await renameFileWithWindowsRetryAsync(previousDir, modelDir).catch((error: unknown) => {
+      console.warn('[speech] Failed to recover previous offline model files:', error)
+    })
+  }
+}
+
 /** Moves the old download aside instead of deleting it, so a failed rename (e.g. a Windows file lock) keeps it. */
 export async function swapInSpeechModelDir(stagingDir: string, modelDir: string): Promise<void> {
   const previousDir = previousSpeechModelDir(modelDir)

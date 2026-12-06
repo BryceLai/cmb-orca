@@ -23598,6 +23598,15 @@
         "composerDetailsSearchFolder": "folder"
       },
       "voice": {
+        "offlineImport": {
+          "label": "Local dictation models",
+          "description": "Choose the local dictation ZIP from your internal software channel.",
+          "pending": "Importing…",
+          "button": "Import local models",
+          "failed": "Could not import the model ZIP.",
+          "retry": "Import failed. Get a fresh copy of the local dictation ZIP.",
+          "required": "Import local models in Settings > Voice to start dictating."
+        },
         "dictationLanguage": {
           "unsupported": "{{model}} doesn't support {{language}}, so it detects the language itself.",
           "auto": "Auto-detect",

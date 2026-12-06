@@ -1,8 +1,9 @@
-import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import { getCatalogModel } from './model-catalog'
 import { SILERO_VAD_MODEL, type SpeechModelDownload } from './model-download-catalog'
 import type { ModelManager } from './model-manager'
+import { CMB_OFFLINE_SPEECH_MODEL_ID } from '../../shared/orca-profiles/cmb-offline-speech'
+import { speechModelFilePresent } from './speech-model-files'
 
 /** A catalog model, or the VAD helper the model manager downloads the same way but never lists. */
 export function speechModelDownload(modelId: string): SpeechModelDownload | undefined {
@@ -10,47 +11,29 @@ export function speechModelDownload(modelId: string): SpeechModelDownload | unde
 }
 
 /** Fetch the VAD for later dictations; until it lands, offline text arrives at stop as before. */
-export function downloadSileroVadInBackground(models: Pick<ModelManager, 'downloadModel'>): void {
+export function downloadSileroVadInBackground(models: ModelManager): void {
+  if (models.offlineModelsOnly) {
+    return
+  }
   models.downloadModel(SILERO_VAD_MODEL.id).catch((error: unknown) => {
     console.warn('[speech] Silero VAD download failed:', error)
   })
 }
 
-// Settings never lists the VAD, so once its file is in place it stays; only a new models folder rechecks.
-let verifiedVadPath: string | undefined
-
-function placedSileroVadPath(models: Pick<ModelManager, 'getModelDir'>): string | undefined {
+export async function installedSileroVadPath(models: ModelManager): Promise<string | undefined> {
   const [file] = SILERO_VAD_MODEL.downloadFiles
-  const path = join(models.getModelDir(SILERO_VAD_MODEL.id), file.name)
-  if (path === verifiedVadPath) {
-    return path
-  }
-  try {
-    if (statSync(path).size === file.sizeBytes) {
-      verifiedVadPath = path
-      return path
+  if (models.offlineModelsOnly) {
+    const importedDir = models.getModelDir(CMB_OFFLINE_SPEECH_MODEL_ID)
+    if (await speechModelFilePresent(file, importedDir)) {
+      return join(importedDir, file.name)
     }
-  } catch {
-    // Not downloaded yet, e.g. the model came before VAD support.
   }
-  return undefined
+
+  const cachedDir = models.getModelDir(SILERO_VAD_MODEL.id)
+  return (await speechModelFilePresent(file, cachedDir)) ? join(cachedDir, file.name) : undefined
 }
 
 /** Whether a model-state change for `modelId` means the Silero VAD file is now in place. */
-export function sileroVadLanded(
-  models: Pick<ModelManager, 'getModelDir'>,
-  modelId: string
-): boolean {
-  return modelId === SILERO_VAD_MODEL.id && placedSileroVadPath(models) !== undefined
-}
-
-/** The downloaded Silero VAD file; when it's missing, starts fetching it and returns undefined. */
-export function sileroVadModelPath(
-  models: Pick<ModelManager, 'downloadModel' | 'getModelDir'>
-): string | undefined {
-  const path = placedSileroVadPath(models)
-  if (!path) {
-    downloadSileroVadInBackground(models)
-  }
-  return path
+export async function sileroVadLanded(models: ModelManager, modelId: string): Promise<boolean> {
+  return modelId === SILERO_VAD_MODEL.id && (await installedSileroVadPath(models)) !== undefined
 }

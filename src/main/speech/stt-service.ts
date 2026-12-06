@@ -48,9 +48,11 @@ export class SttService {
   constructor(modelManager: ModelManager, spawnWorker: SpawnSttWorkerProcess) {
     this.state = createSttSessionState(modelManager, spawnWorker)
     modelManager.setProgressCallback((modelId) => {
-      if (sileroVadLanded(modelManager, modelId)) {
-        void this.reloadForVad()
-      }
+      void sileroVadLanded(modelManager, modelId).then((landed) => {
+        if (landed) {
+          void this.reloadForVad()
+        }
+      })
     })
   }
 

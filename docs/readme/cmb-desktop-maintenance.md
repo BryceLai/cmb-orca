@@ -157,6 +157,16 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 - **Android 投屏。** 桌面免安装 ZIP 随附 `scrcpy` 服务端。验收时在已装 Android SDK 和 `adb`、没有 Orca 投屏缓存的 Windows x64 开发机上打开 Android 设备画面。
 - **公网访问。** 在干净的 Windows 用户环境中检查 Orca 启动、首次使用和后台任务的网络请求。验收范围为 Orca 自身发起的请求。即使防火墙拦住了请求，Orca 尝试访问公网也算验收失败。
 
+#### Kimi Code Windows x64 离线安装包
+
+在联网制备机按 [Kimi 制品清单](../../config/scripts/desktop-distribution/cmb-kimi/manifest.json) 下载两份原厂安装文件和 Kimi 许可文本，并按清单的 `file` 字段命名。使用 Python 3.11 或更新版本打包，输出目录放在工作树之外。
+
+```sh
+python3 config/scripts/desktop-distribution/cmb-kimi/build-bundle.py <原厂文件目录> <内网交付暂存目录>
+```
+
+脚本校验清单文件的 SHA-256 后生成 ZIP 和外部摘要文件。原厂文件与生成的 ZIP 通过内网制品渠道管理。安装和目标机验证步骤见[包内说明](../../config/scripts/desktop-distribution/cmb-kimi/README.md)。
+
 #### 2026-12-06 内网版 Windows x64 构建验证
 
 - 构建源为 `cmb/main` 的 `3f1692f1b6af00ab6f495e7d8480930fad1cb163`。使用 GitHub Actions `windows-2022` x64，Node 24.22.3、pnpm 12.18.0、Electron 45.4.1 和 electron-builder 26.15.3。联网预热覆盖锁文件依赖、Rust 原生编译、Node 头文件与 `win-x64/node.lib`、Electron ZIP 和打包器缓存。[构建日志](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606)

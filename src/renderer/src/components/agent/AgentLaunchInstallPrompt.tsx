@@ -5,6 +5,7 @@ import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../shared/agent-launch/installation/kimi-offline-install'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 
@@ -16,9 +17,11 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
   const offlineHint =
     entry.agent === 'qwen-code'
       ? qwenCodeOfflineInstallText(t)
-      : local
-        ? cmbAgentInstallHint(entry.agent, t)
-        : undefined
+      : entry.agent === 'kimi'
+        ? KIMI_OFFLINE_INSTALL_GUIDANCE
+        : local
+          ? cmbAgentInstallHint(entry.agent, t)
+          : undefined
   return (
     <div className="grid gap-2 px-2.5 py-3 text-xs text-muted-foreground">
       <span>

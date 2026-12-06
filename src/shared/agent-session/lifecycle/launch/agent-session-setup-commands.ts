@@ -48,8 +48,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   // `kimi login` is already a device-code login.
   {
     agent: 'kimi',
-    loginCommand: ['kimi', 'login'],
-    installCommand: 'curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash'
+    loginCommand: ['kimi', 'login']
   },
   {
     agent: 'cursor',

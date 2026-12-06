@@ -5,6 +5,7 @@ import type {
   AgentSessionFailureWordsContext,
   AgentSessionFailureSurface
 } from './agent-session-failure-words'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../agent-launch/installation/kimi-offline-install'
 import { joinSentences } from '../../text/sentence-joining'
 import { agentSessionSetupFor } from '../lifecycle/launch/agent-session-setup-commands'
 
@@ -52,10 +53,13 @@ export function cliMissingSentence(
   context: AgentSessionFailureWordsContext,
   say: AgentSessionFailureSay
 ): string {
+  const isKimi = agentSessionSetupFor(context.provider ?? context.agentName)?.agent === 'kimi'
   return joinSentences([
-    context.wslDistro
-      ? say('cliMissingInWslDistro', { ...agent(say, context), distro: context.wslDistro })
-      : say('cliMissing', agent(say, context)),
+    isKimi
+      ? KIMI_OFFLINE_INSTALL_GUIDANCE
+      : context.wslDistro
+        ? say('cliMissingInWslDistro', { ...agent(say, context), distro: context.wslDistro })
+        : say('cliMissing', agent(say, context)),
     ...(!context.wslDistro && agentSessionSetupFor(context.agentName)?.agent === 'qwen-code'
       ? [say('qwenCodeOfflineInstall')]
       : []),

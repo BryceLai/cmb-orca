@@ -27,6 +27,7 @@ import {
   nativeChatSignInNoticeView
 } from '../../host-access/native-chat-sign-in-notice'
 import type { NativeChatComposerNotice } from '../../composer/controls/native-chat-composer-notice'
+import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { useTranslate } from '@/i18n/use-translate'
 
 /** Why the chat's latest start failed, unless a turn has run since. */
@@ -133,12 +134,17 @@ export function useNativeChatAvailabilityNotice(input: {
       signIn
     }
   }
+  const offlineHint =
+    unavailable.reason === 'cliMissing' && !input.wslDistro && input.setup?.host?.kind === 'local'
+      ? cmbAgentInstallHint(input.agent, t)
+      : undefined
   return {
     key: 'availability',
     action: nativeChatSetupAction(unavailable.reason, input.setup, t),
     kind: 'error',
     text:
-      unavailable.reason === 'cliMissing'
+      offlineHint ??
+      (unavailable.reason === 'cliMissing'
         ? cliMissingSentence(
             {
               agentName,
@@ -152,7 +158,7 @@ export function useNativeChatAvailabilityNotice(input: {
               { agentName },
               { kind: 'notSignedIn', account: unavailable.account },
               sayAgentSessionFailureTranslated
-            ),
+            )),
     onDismiss: () => setDismissal({ key, dismissed: true })
   }
 }

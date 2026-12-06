@@ -1,0 +1,21 @@
+{
+  "package": "CMB-Pi-1.8.0-windows-x64.zip",
+  "platform": "windows-x64",
+  "piVersion": "1.8.0",
+  "gitForWindowsVersion": "2.56.1.windows.2",
+  "pi": {
+    "file": "pi-windows-x64.zip",
+    "source": "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-windows-x64.zip",
+    "sha256": "0281e77aa0f6f0c7d7dbdc06dd1506595641fc33668bade8ab5e319d686ed879"
+  },
+  "gitBash": {
+    "file": "PortableGit-2.56.1.2-64-bit.7z.exe",
+    "source": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+    "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391"
+  },
+  "piLicense": {
+    "file": "Pi-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/v1.8.0/LICENSE",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7"
+  }
+}

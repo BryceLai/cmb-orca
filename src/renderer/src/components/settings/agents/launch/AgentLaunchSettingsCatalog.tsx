@@ -43,6 +43,7 @@ import {
   resolveTuiAgentLaunchEnv
 } from '../../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { isTuiAgentEnabled } from '../../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import {
   readChatProgram,
@@ -222,6 +223,7 @@ export function AgentLaunchSettingsCatalog({
     agentId: agent.id,
     label: agent.label,
     homepageUrl: agent.homepageUrl,
+    offlineInstallHint: local && !isDetected ? cmbAgentInstallHint(agent.id, t) : undefined,
     defaultCmd: agent.cmd,
     defaultArgs: typed ? '' : getTuiAgentDefaultArgs(agent.id),
     defaultEnv: typed ? {} : getTuiAgentDefaultEnv(agent.id),

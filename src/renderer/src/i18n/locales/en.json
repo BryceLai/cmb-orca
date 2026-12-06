@@ -26960,6 +26960,7 @@
     "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR."
   },
   "agentPicker": {
+    "cmbPiInstallHint": "Get the Pi Windows x64 offline package from the CMB internal software channel. Extract it, run Install-Pi.ps1 in PowerShell, then fully quit and reopen Orca.",
     "refreshModels": "Refresh models",
     "catalogUnsupportedLaunch": "{{agent}} models are unavailable on this host. Your current choices still apply.",
     "catalogLoadFailed": "Could not load {{agent}} models.",

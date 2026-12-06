@@ -1,0 +1,55 @@
+$ErrorActionPreference = 'Stop'
+if ($env:OS -ne 'Windows_NT' -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
+    throw 'Run this installer from 64-bit PowerShell on Windows x64.'
+}
+
+$manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw | ConvertFrom-Json
+foreach ($component in @($manifest.pi, $manifest.gitBash, $manifest.piLicense)) {
+    $file = Join-Path $PSScriptRoot $component.file
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $component.sha256) {
+        throw "SHA-256 mismatch: $($component.file)"
+    }
+}
+
+$root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'CMB\Pi'
+$install = Join-Path $root "$($manifest.piVersion)-git-$($manifest.gitForWindowsVersion)"
+$piDirectory = Join-Path $install 'pi'
+$bashDirectory = Join-Path $install 'git\bin'
+if (-not (Test-Path -LiteralPath $install)) {
+    New-Item -ItemType Directory -Path $root -Force | Out-Null
+    $staging = Join-Path $root ([guid]::NewGuid().ToString())
+    try {
+        $stagedPi = Join-Path $staging 'pi'
+        $stagedGit = Join-Path $staging 'git'
+        Expand-Archive -LiteralPath (Join-Path $PSScriptRoot $manifest.pi.file) -DestinationPath $stagedPi
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $manifest.piLicense.file) -Destination $stagedPi
+        # The portable Git self-extractor runs its own post-install script.
+        $gitDestination = $stagedGit.Replace('\', '\\')
+        $extractor = Start-Process -FilePath (Join-Path $PSScriptRoot $manifest.gitBash.file) `
+            -ArgumentList "-y -gm2 -InstallPath=`"$gitDestination`"" -Wait -PassThru
+        if ($extractor.ExitCode -ne 0 -or
+            -not (Test-Path -LiteralPath (Join-Path $stagedGit 'bin\bash.exe') -PathType Leaf) -or
+            -not (Test-Path -LiteralPath (Join-Path $stagedPi 'pi.exe') -PathType Leaf)) {
+            throw 'Pi or Portable Git extraction failed.'
+        }
+        [IO.Directory]::Move($staging, $install)
+    } finally {
+        if (Test-Path -LiteralPath $staging) {
+            Remove-Item -LiteralPath $staging -Recurse -Force
+        }
+    }
+}
+
+if (-not (Test-Path -LiteralPath (Join-Path $piDirectory 'pi.exe') -PathType Leaf) -or
+    -not (Test-Path -LiteralPath (Join-Path $bashDirectory 'bash.exe') -PathType Leaf)) {
+    throw "The install is incomplete. Move '$install' aside, then rerun the installer."
+}
+
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+foreach ($directory in @($piDirectory, $bashDirectory)) {
+    if ($userPath -split ';' -notcontains $directory) {
+        $userPath = (@($userPath, $directory) | Where-Object { $_ }) -join ';'
+    }
+}
+[Environment]::SetEnvironmentVariable('Path', $userPath, 'User')
+Write-Output "Pi $($manifest.piVersion) installed. Fully quit and reopen Orca."

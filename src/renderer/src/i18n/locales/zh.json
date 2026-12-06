@@ -25863,6 +25863,7 @@
     "waitForImageUploads": "请等待图片上传完成，然后重试创建 PR"
   },
   "agentPicker": {
+    "cmbPiInstallHint": "从 CMB 内网软件渠道领取 Pi Windows x64 离线安装包。解压后在 PowerShell 中运行 Install-Pi.ps1，然后完全退出并重新打开 Orca。",
     "refreshModels": "刷新模型",
     "catalogUnsupportedLaunch": "此主机上无法使用 {{agent}} 模型。当前选择仍会生效",
     "catalogLoadFailed": "无法加载 {{agent}} 模型",

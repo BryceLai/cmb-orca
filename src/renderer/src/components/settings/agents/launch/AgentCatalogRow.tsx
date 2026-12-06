@@ -44,6 +44,7 @@ export type AgentCatalogRowProps = {
   agentId: TuiAgent
   label: string
   homepageUrl: string
+  offlineInstallHint?: string
   defaultCmd: string
   defaultArgs: string
   defaultEnv: Record<string, string>
@@ -85,6 +86,7 @@ export function AgentCatalogRow({
   agentId,
   label,
   homepageUrl,
+  offlineInstallHint,
   defaultCmd,
   defaultArgs,
   defaultEnv,
@@ -226,36 +228,38 @@ export function AgentCatalogRow({
               }
             )}
           />
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('settings.agents.agentActions', '{{agent}} actions', {
-                  agent: label
-                })}
-                className="size-7 text-muted-foreground hover:text-foreground"
-              >
-                <MoreHorizontal className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem asChild>
-                <a
-                  href={homepageUrl}
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
+          {!offlineInstallHint && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t('settings.agents.agentActions', '{{agent}} actions', {
+                    agent: label
+                  })}
+                  className="size-7 text-muted-foreground hover:text-foreground"
                 >
-                  {isDetected
-                    ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
-                    : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
-                  <ExternalLink className="ml-auto size-3" />
-                </a>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  <MoreHorizontal className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-44">
+                <DropdownMenuItem asChild>
+                  <a
+                    href={homepageUrl}
+                    target="_blank"
+                    onClick={openAppHttpLinkFromAnchor}
+                    rel="noopener noreferrer"
+                  >
+                    {isDetected
+                      ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
+                      : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
+                    <ExternalLink className="ml-auto size-3" />
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <AgentRowDetailsToggle
             open={cmdOpen}
             panelId={panelId}
@@ -264,6 +268,11 @@ export function AgentCatalogRow({
           />
         </div>
       </div>
+      {offlineInstallHint && (
+        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">
+          {offlineInstallHint}
+        </p>
+      )}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 pl-10">
           {chatRuntime}

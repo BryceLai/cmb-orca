@@ -1,4 +1,5 @@
 import { translate } from '@/i18n/i18n'
+import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import {
   AGENT_SESSION_FAILURE_COPY as COPY,
   type AgentSessionFailureCopyId,
@@ -25,6 +26,7 @@ type AvailabilityCopyId = Extract<
   | 'thenSendAgain'
   | 'cliMissing'
   | 'dshOfflineInstall'
+  | 'qwenCodeOfflineInstall'
   | 'cliMissingInWslDistro'
   | 'cliTooOld'
   | 'modelUnavailable'
@@ -149,6 +151,7 @@ export const AVAILABILITY_PIECES: Record<
   cliMissing: (values) =>
     translate('components.native-chat.failureWords.cliMissing', COPY.cliMissing, values),
   dshOfflineInstall: () => translate('agentPicker.dshOfflineInstall', COPY.dshOfflineInstall),
+  qwenCodeOfflineInstall: () => qwenCodeOfflineInstallText(translate),
   cliMissingInWslDistro: (values) =>
     translate(
       'components.native-chat.failureWords.cliMissingInWslDistro',

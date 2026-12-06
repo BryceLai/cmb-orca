@@ -58,6 +58,9 @@ export function cliMissingSentence(
       : agentSessionSetupFor(context.agentName)?.agent === 'dsh'
         ? say('dshOfflineInstall')
         : say('cliMissing', agent(say, context)),
+    ...(!context.wslDistro && agentSessionSetupFor(context.agentName)?.agent === 'qwen-code'
+      ? [say('qwenCodeOfflineInstall')]
+      : []),
     ...(context.command && !context.retryControl
       ? [say('runCommandAgain', { command: context.command })]
       : [])

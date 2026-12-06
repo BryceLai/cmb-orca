@@ -24,13 +24,22 @@ function lockEntry(pluginKey: string, source: PluginLockEntry['source']): Plugin
   }
 }
 
-function useLock(entries: PluginLockEntry[], catalogIds: string[] = []): void {
+function useLock(
+  entries: PluginLockEntry[],
+  catalogIds: string[] = [],
+  networkSourcesEnabled = true
+): void {
   const plugins = Object.fromEntries(entries.map((entry) => [entry.pluginKey, entry]))
   setPluginInstallServicesForRpc({
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these updates only read the system switch and host paths.
     pluginService: {
       whenReady: async () => {},
-      options: { isPluginSystemEnabled: () => true, userDataPath: tmpdir(), hostVersion: '1.0.0' }
+      options: {
+        isPluginSystemEnabled: () => true,
+        userDataPath: tmpdir(),
+        hostVersion: '1.0.0',
+        networkSourcesEnabled
+      }
     } as never,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: pinned, folder and unlisted catalog updates only read the lockfile and catalog cache.
     catalogs: {
@@ -77,6 +86,33 @@ function updateMethod() {
 afterEach(() => setPluginInstallServicesForRpc(null))
 
 describe('plugins.update', () => {
+  it('keeps previously installed marketplace and Git versions in offline mode', async () => {
+    const git = lockEntry('acme.repo', {
+      kind: 'git',
+      url: 'https://github.com/acme/repo.git',
+      ref: 'b'.repeat(40)
+    })
+    useLock([ORPHAN, git], [], false)
+
+    await expect(updateMethod().handler({ all: true }, context)).resolves.toMatchObject({
+      updates: [
+        {
+          status: 'pinned',
+          pluginKey: 'acme.orphan',
+          version: '1.0.0',
+          reason: expect.stringContaining('CMB')
+        },
+        {
+          status: 'pinned',
+          pluginKey: 'acme.repo',
+          version: '1.0.0',
+          reason: expect.stringContaining('CMB')
+        }
+      ],
+      failed: []
+    })
+  })
+
   it('--all returns the failed updates next to the other outcomes', async () => {
     const missing = join(tmpdir(), 'orca-missing-plugin-folder-46698')
     useLock([

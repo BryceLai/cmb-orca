@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginImageCache } from '../../plugins/media/plugin-image-cache'
@@ -43,6 +44,7 @@ export function createLazyPluginMarketplaceServicesLoader(deps: {
           ]) => {
             const marketplace = new PluginMarketplaceService({
               imageCache: deps.imageCache,
+              networkEnabled: CMB_PLUGIN_NETWORK_ENABLED,
               pluginsDataDir: deps.pluginsDataDir,
               getKillListEntry: deps.getPluginBlock,
               hostVersion: deps.hostVersion,

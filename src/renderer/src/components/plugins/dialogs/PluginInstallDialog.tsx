@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import type { PluginHostInstallSource } from '../../../../../preload/api/plugins/plugin-host-api'
@@ -50,7 +51,9 @@ export function PluginInstallDialog({
   resolveGitSource = resolveGitSourceInMain
 }: PluginInstallDialogProps): React.JSX.Element {
   const t = useTranslate()
-  const [kind, setKind] = useState<'local-path' | 'git'>(initialKind)
+  const [kind, setKind] = useState<'local-path' | 'git'>(
+    CMB_PLUGIN_NETWORK_ENABLED ? initialKind : 'local-path'
+  )
   const [localPath, setLocalPath] = useState('')
   const [gitUrl, setGitUrl] = useState('')
   // Why a separate step: the user sees the exact version and commit before anything downloads.
@@ -166,19 +169,21 @@ export function PluginInstallDialog({
               setError(null)
             }}
           >
-            <TabsList
-              aria-label={t(
-                'auto.components.settings.PluginInstallDialog.source',
-                'Install source'
-              )}
-            >
-              <TabsTrigger value="local-path">
-                {t('auto.components.settings.PluginInstallDialog.localTab', 'Local folder')}
-              </TabsTrigger>
-              <TabsTrigger value="git">
-                {t('auto.components.settings.PluginInstallDialog.gitTab', 'Git URL')}
-              </TabsTrigger>
-            </TabsList>
+            {CMB_PLUGIN_NETWORK_ENABLED ? (
+              <TabsList
+                aria-label={t(
+                  'auto.components.settings.PluginInstallDialog.source',
+                  'Install source'
+                )}
+              >
+                <TabsTrigger value="local-path">
+                  {t('auto.components.settings.PluginInstallDialog.localTab', 'Local folder')}
+                </TabsTrigger>
+                <TabsTrigger value="git">
+                  {t('auto.components.settings.PluginInstallDialog.gitTab', 'Git URL')}
+                </TabsTrigger>
+              </TabsList>
+            ) : null}
             <TabsContent value="local-path" className="space-y-2 pt-2">
               <Label htmlFor="plugin-local-path">
                 {t('auto.components.settings.PluginInstallDialog.localLabel', 'Plugin folder path')}

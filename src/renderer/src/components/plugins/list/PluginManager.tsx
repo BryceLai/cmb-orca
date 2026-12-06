@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { useCallback, useState } from 'react'
 import type { PluginHostListEntry } from '../../../../../shared/plugins/plugin-list-entry'
 import { translate } from '@/i18n/i18n'
@@ -152,7 +153,9 @@ export function PluginManager({
   const updates = entries.installed.filter((entry) => entry.updateVersion)
   // Why: once the last update lands the Updates filter is gone, so the list falls back to Installed.
   const filter: PluginCatalogFilter =
-    chosenTab === 'updates' && updates.length === 0 ? 'installed' : chosenTab
+    !CMB_PLUGIN_NETWORK_ENABLED || (chosenTab === 'updates' && updates.length === 0)
+      ? 'installed'
+      : chosenTab
   const visibleInstalled = filter === 'updates' ? updates.filter(matches) : installed
   const capped = (groupId: string, rows: PluginListEntry[]): PluginListEntry[] =>
     narrowed || expandedGroups.has(groupId) ? rows : cappedPluginRows(rows)
@@ -327,15 +330,17 @@ export function PluginManager({
           <PluginCategoryChips entries={allEntries} filter={listFilter} onChange={setListFilter} />
         }
         toolbar={
-          <PluginListToolbar
-            updateCount={filter === 'updates' ? updates.length : 0}
-            onUpdateAll={() => updateDialog.open(updates)}
-            filter={listFilter}
-            sources={catalog.sources}
-            onFilterChange={setListFilter}
-            refreshBusy={catalog.refreshBusy}
-            onRefresh={() => void catalog.refresh()}
-          />
+          CMB_PLUGIN_NETWORK_ENABLED ? (
+            <PluginListToolbar
+              updateCount={filter === 'updates' ? updates.length : 0}
+              onUpdateAll={() => updateDialog.open(updates)}
+              filter={listFilter}
+              sources={catalog.sources}
+              onFilterChange={setListFilter}
+              refreshBusy={catalog.refreshBusy}
+              onRefresh={() => void catalog.refresh()}
+            />
+          ) : undefined
         }
       >
         {catalog.error && catalog.sources.length > 0 ? (
@@ -363,7 +368,9 @@ export function PluginManager({
           !pluginsLoading &&
           !pluginsError &&
           visibleInstalled.length === 0 ? (
-          <PluginNoneInstalled onBrowse={() => setTab('all')} />
+          <PluginNoneInstalled
+            onBrowse={CMB_PLUGIN_NETWORK_ENABLED ? () => setTab('all') : undefined}
+          />
         ) : everythingInstalled ? (
           <PluginAllInstalled onShowInstalled={() => setTab('installed')} />
         ) : filter === 'all' || filter === 'available' ? (

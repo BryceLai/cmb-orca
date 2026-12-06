@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_DISABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
@@ -85,14 +86,20 @@ export function registerPluginManagementHandlers(
     )
   })
 
-  ipc.handle('plugins:resolveGitSource', async (_event, args: unknown) =>
-    resolvePluginGitSource(resolveGitSourceArgsSchema.parse(args))
-  )
+  ipc.handle('plugins:resolveGitSource', async (_event, args: unknown) => {
+    if (pluginService.options.networkSourcesEnabled === false) {
+      throw new Error(CMB_PLUGIN_NETWORK_DISABLED)
+    }
+    return resolvePluginGitSource(resolveGitSourceArgsSchema.parse(args))
+  })
 
   ipc.handle('plugins:install', async (_event, args: unknown) => {
     assertTeamAllowsUncatalogedPlugin()
-    await pluginService.whenReady()
     const parsed = parsePluginInstallArgs(args)
+    if (parsed.kind === 'git' && pluginService.options.networkSourcesEnabled === false) {
+      return { ok: false, error: CMB_PLUGIN_NETWORK_DISABLED }
+    }
+    await pluginService.whenReady()
     const pluginsDir = getUserPluginsDir(pluginService.options.userDataPath)
     const hostVersion = pluginService.options.hostVersion
     const blockedPluginReason = (pluginKey: string): string | null => {

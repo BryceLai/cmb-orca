@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { PluginMarketplaceHostSourceState } from '../../../../../preload/api/plugins/plugin-host-api'
 import { isSameGitRepository } from '../../../../../shared/plugins/catalog/plugin-marketplace'
@@ -42,7 +43,11 @@ export function usePluginInstallLink({
     if (!link || loading) {
       return
     }
-    if (link.catalog.kind === 'official' || isKnownInstallLinkCatalog(link.catalog, sources)) {
+    if (
+      !CMB_PLUGIN_NETWORK_ENABLED ||
+      link.catalog.kind === 'official' ||
+      isKnownInstallLinkCatalog(link.catalog, sources)
+    ) {
       usePluginPreviewRequestStore.setState({ link: null, catalogToAdd: null })
       openRef.current?.(link.pluginKey)
     } else {

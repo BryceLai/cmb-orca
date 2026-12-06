@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { ChevronDown, Folder, GitBranch, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -22,6 +23,20 @@ export function PluginAddMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const label = t('auto.components.settings.PluginAddMenu.add', 'Add plugin')
+  if (!CMB_PLUGIN_NETWORK_ENABLED) {
+    return (
+      <Button
+        variant="outline"
+        size={railPage ? 'toolbar' : 'sm'}
+        disabled={disabled}
+        aria-label={label}
+        onClick={() => onChoose('local-path')}
+      >
+        <Plus />
+        {railPage ? <span className={RAIL_PAGE_HIDE_NARROW}>{label}</span> : label}
+      </Button>
+    )
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

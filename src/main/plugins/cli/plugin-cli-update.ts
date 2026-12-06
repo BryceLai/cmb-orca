@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_DISABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import {
   compareAppVersions,
   isValidAppVersion
@@ -45,8 +46,14 @@ async function updateCandidate(
   entry: PluginLockEntry,
   settleDroppedCatalog: boolean
 ): Promise<PluginCliInstallCandidate | PluginCliSettledCandidate> {
-  const host = candidateHost(deps)
   const { source } = entry
+  if (
+    deps.service.options.networkSourcesEnabled === false &&
+    (source.kind === 'marketplace' || source.kind === 'git')
+  ) {
+    return { status: 'pinned', reason: CMB_PLUGIN_NETWORK_DISABLED }
+  }
+  const host = candidateHost(deps)
   switch (source.kind) {
     case 'bundled':
       return { status: 'pinned', reason: 'It is bundled with Orca and updates with Orca.' }

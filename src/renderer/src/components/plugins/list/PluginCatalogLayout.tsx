@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { Search, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -42,42 +43,47 @@ export function PluginCatalogLayout({
       className="@container/plugin-list space-y-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Tabs
-          value={filter}
-          onValueChange={(value) => {
-            if (isPluginCatalogFilter(value)) {
-              onFilterChange(value)
-            }
-          }}
-        >
-          <TabsList
-            aria-label={t(
-              'auto.components.pluginCatalog.PluginCatalogLayout.filter',
-              'Plugin filter'
-            )}
+        {CMB_PLUGIN_NETWORK_ENABLED ? (
+          <Tabs
+            value={filter}
+            onValueChange={(value) => {
+              if (isPluginCatalogFilter(value)) {
+                onFilterChange(value)
+              }
+            }}
           >
-            <TabsTrigger value="all">
-              {t('auto.components.pluginCatalog.PluginCatalogLayout.all', 'All')}
-            </TabsTrigger>
-            <TabsTrigger value="installed">
-              {t('auto.components.pluginCatalog.PluginCatalogLayout.installed', 'Installed')}
-              <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                {installedCount}
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="available">
-              {t('auto.components.pluginCatalog.PluginCatalogLayout.notInstalled', 'Not installed')}
-            </TabsTrigger>
-            {updateCount > 0 ? (
-              <TabsTrigger value="updates">
-                {t('auto.components.pluginCatalog.PluginCatalogLayout.updates', 'Updates')}
+            <TabsList
+              aria-label={t(
+                'auto.components.pluginCatalog.PluginCatalogLayout.filter',
+                'Plugin filter'
+              )}
+            >
+              <TabsTrigger value="all">
+                {t('auto.components.pluginCatalog.PluginCatalogLayout.all', 'All')}
+              </TabsTrigger>
+              <TabsTrigger value="installed">
+                {t('auto.components.pluginCatalog.PluginCatalogLayout.installed', 'Installed')}
                 <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                  {updateCount}
+                  {installedCount}
                 </span>
               </TabsTrigger>
-            ) : null}
-          </TabsList>
-        </Tabs>
+              <TabsTrigger value="available">
+                {t(
+                  'auto.components.pluginCatalog.PluginCatalogLayout.notInstalled',
+                  'Not installed'
+                )}
+              </TabsTrigger>
+              {updateCount > 0 ? (
+                <TabsTrigger value="updates">
+                  {t('auto.components.pluginCatalog.PluginCatalogLayout.updates', 'Updates')}
+                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                    {updateCount}
+                  </span>
+                </TabsTrigger>
+              ) : null}
+            </TabsList>
+          </Tabs>
+        ) : null}
         <div className="relative min-w-56 grow @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input

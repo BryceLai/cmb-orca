@@ -26444,6 +26444,7 @@
       "unknownDeviceOrAvd": "“{{device}}”不是正在运行的设备，也不是已知的 AVD",
       "avdBootTimeout": "AVD “{{avdName}}”未能及时完成启动",
       "avdExitedBeforeBoot": "AVD “{{avdName}}”在完成启动前已停止：{{detail}}",
+      "scrcpyBundledServerUnavailable": "随包提供的 Android 投屏组件缺失或损坏。请重新解压完整的 Orca 桌面版 ZIP。",
       "scrcpyDownloadFailed": "无法下载 scrcpy 服务器：{{detail}}",
       "scrcpyServerInvalid": "下载的 scrcpy 服务器无效或不完整"
     },

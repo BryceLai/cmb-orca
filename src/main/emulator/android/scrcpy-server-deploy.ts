@@ -1,6 +1,7 @@
-// Command options are coupled to SCRCPY_SERVER_VERSION; update protocol handling with the pinned server.
+import scrcpyRelease from '../../../shared/emulator/scrcpy-server-release.json'
 
-export const SCRCPY_SERVER_VERSION = '2.4'
+// Command options are coupled to SCRCPY_SERVER_VERSION; update protocol handling with the pinned server.
+export const SCRCPY_SERVER_VERSION = scrcpyRelease.version
 export const SCRCPY_DEVICE_JAR_PATH = '/data/local/tmp/scrcpy-server.jar'
 
 export function pushScrcpyServerArgs(

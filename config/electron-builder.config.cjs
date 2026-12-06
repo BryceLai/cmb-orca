@@ -85,6 +85,9 @@ const {
 const {
   verifySkillsCliRuntime
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
+const {
+  packageCmbScrcpyResources
+} = require('./scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs')
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
 const {
   applyWindowsInstallerArchiveFilter,
@@ -292,6 +295,8 @@ const macUsageDescriptions = {
 }
 // Developer ID team that signs every release-channel mac build.
 const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
+const packagedVersion = devChannelBuildVersion || localBuildVersion
+const cmbBuildAssets = process.env.CMB_BUILD_ASSETS
 
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
@@ -300,11 +305,10 @@ module.exports = {
   protocols: [{ name: 'Orca', schemes: ['orca'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  ...(devChannelBuildVersion
-    ? { extraMetadata: { version: devChannelBuildVersion } }
-    : localBuildVersion
-      ? { extraMetadata: { version: localBuildVersion } }
-      : {}),
+  extraMetadata: {
+    ...(packagedVersion ? { version: packagedVersion } : {}),
+    ...(cmbBuildAssets ? { cmbOfflineAndroid: true } : {})
+  },
   directories: {
     buildResources: 'resources/build'
   },
@@ -546,6 +550,13 @@ module.exports = {
         : join(context.appOutDir, 'resources')
     if (!existsSync(resourcesDir)) {
       throw new Error(`Missing packaged resources directory: ${resourcesDir}`)
+    }
+    if (
+      context.electronPlatformName === 'win32' &&
+      normalizeElectronArchitecture(context.arch) === 'x64' &&
+      cmbBuildAssets
+    ) {
+      packageCmbScrcpyResources(resourcesDir, cmbBuildAssets)
     }
     // FpmTarget replaces this with deb/rpm while building those artifacts from the shared app tree.
     if (context.electronPlatformName === 'linux') {

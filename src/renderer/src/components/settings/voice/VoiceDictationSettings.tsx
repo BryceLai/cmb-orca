@@ -26,6 +26,7 @@ type VoiceDictationSettingsProps = {
   catalogLoaded: boolean
   selectedModel: SpeechModelManifest | undefined
   selectedState: SpeechModelState | undefined
+  offlineModelsOnly: boolean
   permissionPending: boolean
   onToggleVoiceDictation: () => void
   onUpdateVoiceSettings: (updates: Partial<VoiceSettings>) => void
@@ -33,10 +34,16 @@ type VoiceDictationSettingsProps = {
 
 /** What the Dictation switch row says: what to do next, or how to dictate. */
 function dictationStatus(
-  { voiceSettings, selectedModel, selectedState }: VoiceDictationSettingsProps,
+  { voiceSettings, selectedModel, selectedState, offlineModelsOnly }: VoiceDictationSettingsProps,
   shortcut: string,
   t: Translate
 ): string {
+  if (offlineModelsOnly && selectedState?.status !== 'ready') {
+    return t(
+      'components.settings.voice.offlineImport.required',
+      'Import local models in Settings > Voice to start dictating.'
+    )
+  }
   const model = selectedModel?.label ?? ''
   if (selectedModel && selectedState?.needsUpdate) {
     return t(
@@ -108,7 +115,12 @@ export function VoiceDictationSettings(props: VoiceDictationSettingsProps): Reac
             checked={voiceSettings.enabled}
             aria-label={dictationLabel}
             aria-busy={permissionPending}
-            disabled={permissionPending}
+            disabled={
+              permissionPending ||
+              (props.offlineModelsOnly &&
+                !voiceSettings.enabled &&
+                props.selectedState?.status !== 'ready')
+            }
             onCheckedChange={onToggleVoiceDictation}
             className="disabled:cursor-wait disabled:opacity-70"
           />

@@ -125,3 +125,11 @@ describe('runAgentCliUpdate', () => {
     })
   })
 })
+
+it('skips Kimi release checks and refuses a direct update even with a local Kimi CLI', async () => {
+  found = '/local/bin/kimi'
+  onDisk = new Map([[found, '2.5.0']])
+
+  expect(await checkAgentCliUpdates({}, ['kimi'])).toEqual({ updates: [], current: [] })
+  expect(await runAgentCliUpdate('kimi', {})).toMatchObject({ ok: false })
+})

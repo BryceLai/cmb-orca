@@ -1,5 +1,6 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../../shared/agent-launch/installation/kimi-offline-install'
 import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
@@ -294,6 +295,9 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     permission: 'host-admin',
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
+      if (agent === 'kimi') {
+        throw new Error(KIMI_OFFLINE_INSTALL_GUIDANCE)
+      }
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()
       return installation.status()

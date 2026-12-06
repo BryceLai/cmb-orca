@@ -29,6 +29,7 @@ type VoiceSpeechModelSectionProps = {
   modelStates: SpeechModelState[]
   /** The language quality is rated for. */
   ratingLanguage: string
+  offlineModelsOnly?: boolean
   /** The model to set up, tagged Recommended, while dictation has no usable model. */
   setUpModelId: string | undefined
   setUpPending: boolean
@@ -45,6 +46,7 @@ export function VoiceSpeechModelSection({
   catalog,
   modelStates,
   ratingLanguage,
+  offlineModelsOnly,
   setUpModelId,
   setUpPending,
   onSetUp,
@@ -62,7 +64,9 @@ export function VoiceSpeechModelSection({
   const [pendingDeleteModelIds, setPendingDeleteModelIds] = useState<ReadonlySet<string>>(
     () => new Set()
   )
-  const rows = voiceSpeechModelRows(catalog, modelStates, tab, ratingLanguage)
+  const rows = voiceSpeechModelRows(catalog, modelStates, tab, ratingLanguage).filter(
+    (row) => !offlineModelsOnly || tab !== 'local' || row.state?.status === 'ready'
+  )
 
   const setDeletePending = (modelId: string, pending: boolean): void =>
     setPendingDeleteModelIds((prev) => {

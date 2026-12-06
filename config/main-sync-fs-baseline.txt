@@ -443,12 +443,11 @@
 1 src/main/runtime/workspaces/persisted-surfaces/crew-operations.ts
 1 src/main/server/serve-pairing-output.ts
 2 src/main/speech/model-cache-path.ts
-7 src/main/speech/model-manager.ts
+6 src/main/speech/model-manager.ts
 1 src/main/speech/speech-model-download-cleanup.ts
 1 src/main/speech/speech-model-download-transport.ts
 1 src/main/speech/speech-model-files.ts
 2 src/main/speech/speech-model-http-download.ts
-1 src/main/speech/speech-vad-model.ts
 2 src/main/speech/stt-gpu-failure-marker.ts
 2 src/main/sqlite/harden-database-files.ts
 1 src/main/sqlite/row-cache/keyed-json-row-cache.ts

@@ -1,0 +1,22 @@
+{
+  "platform": "windows-x64",
+  "kimi": {
+    "file": "kimi.exe",
+    "version": "2.9.0",
+    "source": "https://code.kimi.com/kimi-code/binaries/2.9.0/kimi-code-win32-x64.exe",
+    "upstreamManifest": "https://code.kimi.com/kimi-code/binaries/2.9.0/manifest.json",
+    "sha256": "643f3b9a2e264e2474a0a6d38aef6b619f5976e08308f95f9072c0e5219fb60d"
+  },
+  "gitForWindows": {
+    "file": "Git-2.56.1.2-64-bit.exe",
+    "version": "2.56.1.windows.2",
+    "source": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+    "upstreamRelease": "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2",
+    "sha256": "4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f"
+  },
+  "kimiLicense": {
+    "file": "Kimi-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/MoonshotAI/kimi-code/914549ff404ade6c8ff5d55ad23c8d9c4fbf3e58/LICENSE",
+    "sha256": "23cc68e17992e0b512ae2e80afc5787d7d8e0fbfbdb4fff54ec0245508fa400e"
+  }
+}

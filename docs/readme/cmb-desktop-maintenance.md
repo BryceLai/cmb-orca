@@ -20,6 +20,8 @@
 
 内网版按支持名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi 和 DeepSeek Harness 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
 
+DeepSeek Harness 的独立制品、校验值及安装验收步骤见 [Windows x64 离线安装说明](cmb-deepseek-harness-offline.md)。
+
 ## 分支与配置
 
 | 分支                | 用途                                                             |
@@ -156,6 +158,16 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 - **本地听写资源。** 首版提供一个含 SenseVoice 和 Silero VAD 的 ZIP。用户在「设置 → 语音 → 导入本地模型」选择 ZIP。Orca 校验两个文件的 SHA-256 后将模型显示为可用，再由用户开启听写。验收时导入并完成一次本地听写，同时检查损坏的资源包会被拒绝。
 - **Android 投屏。** 桌面免安装 ZIP 随附 `scrcpy` 服务端。验收时在已装 Android SDK 和 `adb`、没有 Orca 投屏缓存的 Windows x64 开发机上打开 Android 设备画面。
 - **公网访问。** 在干净的 Windows 用户环境中检查 Orca 启动、首次使用和后台任务的网络请求。验收范围为 Orca 自身发起的请求。即使防火墙拦住了请求，Orca 尝试访问公网也算验收失败。
+
+#### Kimi Code Windows x64 离线安装包
+
+在联网制备机按 [Kimi 制品清单](../../config/scripts/desktop-distribution/cmb-kimi/manifest.json) 下载两份原厂安装文件和 Kimi 许可文本，并按清单的 `file` 字段命名。使用 Python 3.11 或更新版本打包，输出目录放在工作树之外。
+
+```sh
+python3 config/scripts/desktop-distribution/cmb-kimi/build-bundle.py <原厂文件目录> <内网交付暂存目录>
+```
+
+脚本校验清单文件的 SHA-256 后生成 ZIP 和外部摘要文件。原厂文件与生成的 ZIP 通过内网制品渠道管理。安装和目标机验证步骤见[包内说明](../../config/scripts/desktop-distribution/cmb-kimi/README.md)。
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

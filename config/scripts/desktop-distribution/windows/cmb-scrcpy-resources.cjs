@@ -61,4 +61,4 @@ if (require.main === module) {
   console.log(`Verified scrcpy ${release.version} and license in ${zipPath}`)
 }
 
-module.exports = { packageCmbScrcpyResources }
+module.exports = { packageCmbScrcpyResources, verifyPortableZip }

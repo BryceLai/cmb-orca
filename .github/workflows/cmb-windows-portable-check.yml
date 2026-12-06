@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 90
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
+      CMB_WINDOWS_OFFLINE: '1'
       ORCA_TELEMETRY_DISABLED: '1'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       TrackFileAccess: 'false'
@@ -20,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 2b2fbd0f0170079d3c08039c9756ccf54acc2875
+          ref: 1f7f06dd9fb2a32f5bffa81a9ac7144c376d13d1
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -54,6 +55,10 @@ jobs:
           if ((Get-FileHash $server -Algorithm SHA256).Hash -ne $release.sha256) { throw 'scrcpy SHA-256 mismatch' }
           if ((Get-FileHash $license -Algorithm SHA256).Hash -ne $release.licenseSha256) { throw 'scrcpy license SHA-256 mismatch' }
           Add-Content $env:GITHUB_ENV "CMB_BUILD_ASSETS=$assets"
+          $qwenSmoke = Join-Path $assets 'real-qwen-install'
+          New-Item -ItemType Directory $qwenSmoke | Out-Null
+          Invoke-WebRequest 'https://github.com/QwenLM/qwen-code/releases/download/v0.29.5/qwen-code-win-x64.zip' -OutFile (Join-Path $qwenSmoke 'qwen-code-win-x64.zip')
+          Add-Content $env:GITHUB_ENV "CMB_WIN_QWEN_SMOKE=$qwenSmoke"
       - name: Warm dependencies and package Windows x64
         shell: pwsh
         run: |
@@ -120,6 +125,24 @@ jobs:
             $source = (git rev-parse HEAD)
             [ordered]@{ source = $source; sizeBytes = $zip.Length; sha256 = $hash; electronZip = (Split-Path $env:CMB_ELECTRON_ZIP -Leaf); electronSha256 = (Get-FileHash $env:CMB_ELECTRON_ZIP -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/build-verification.json"
             Get-Content "$env:RUNNER_TEMP/build-verification.json"
+            $qwenInstall = Join-Path $env:CMB_WIN_QWEN_SMOKE 'Install-QwenCode.ps1'
+            Copy-Item config/scripts/desktop-distribution/windows/qwen-code/Install-QwenCode.ps1 -Destination $qwenInstall
+            $originalLocalAppData = $env:LOCALAPPDATA
+            $originalUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+            try {
+              $env:LOCALAPPDATA = Join-Path $env:CMB_WIN_QWEN_SMOKE 'user-local'
+              & $qwenInstall
+              $qwenBin = Join-Path $env:LOCALAPPDATA 'CMB\QwenCode\0.29.5\qwen-code\bin'
+              if ($qwenBin -notin ([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')) {
+                throw 'Qwen Code installer omitted user PATH'
+              }
+              $version = (& (Join-Path $qwenBin 'qwen.cmd') --version | Select-Object -Last 1).Trim()
+              if ($version -ne '0.29.5') { throw "Unexpected installed Qwen Code version: $version" }
+              [ordered]@{ version = $version; verifiedUserPath = $true; underBlockedOutbound = $true } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/qwen-install-verification.json"
+            } finally {
+              $env:LOCALAPPDATA = $originalLocalAppData
+              [Environment]::SetEnvironmentVariable('Path', $originalUserPath, 'User')
+            }
           } finally {
             foreach ($profile in $profiles) {
               Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
@@ -199,7 +222,7 @@ jobs:
           delete env.ELECTRON_RUN_AS_NODE
           writeFileSync(join(profile, 'orca-data.json'), JSON.stringify({
             onboarding: { flowVersion: 4, closedAt: 1, outcome: 'completed', lastCompletedStep: 5 },
-            settings: { telemetry: { optedIn: false }, uiLanguage: 'en', checkAgentCliUpdates: false },
+            settings: { telemetry: { optedIn: true }, uiLanguage: 'en', checkAgentCliUpdates: true, agentStateRulesLiveUpdates: true },
             ui: { contextualToursAutoEligible: false, sidebarVisible: true, worktreeCardsIntroNoticeSeen: true }
           }))
           const cli = (...args) => spawnSync(join(appDir, 'resources', 'bin', 'orca.exe'), args, {
@@ -215,12 +238,12 @@ jobs:
           assert.ifError(plan.error)
           assert.equal(plan.status, 0, plan.stdout + plan.stderr)
           assert.equal(JSON.parse(plan.stdout).executed, false)
-          const installedSkills = cli('skills', 'install', '--skill', 'orca-cli', '--skill', 'orca-computer-use', '--agent', expected.join(','), '--json')
+          const installedSkills = cli('skills', 'install', '--skill', 'orca-cli', '--skill', 'orca-computer-use', '--agent', expected.join(','), '--local', '--json')
           assert.ifError(installedSkills.error)
           assert.equal(installedSkills.status, 0, installedSkills.stdout + installedSkills.stderr)
           assert.equal(JSON.parse(installedSkills.stdout).executed, true)
           for (const name of ['orca-cli', 'orca-computer-use']) {
-            assert(readFileSync(join(home, '.agents', 'skills', name, 'SKILL.md'), 'utf8').includes('name: ' + name))
+            assert(readFileSync(join(fixtureRoot, '.agents', 'skills', name, 'SKILL.md'), 'utf8').includes('name: ' + name))
           }
 
           const desktop = await electron.launch({ executablePath: join(appDir, 'Orca.exe'), cwd: appDir, env, timeout: 60000 })
@@ -261,10 +284,21 @@ jobs:
             await screenshot('cmb-windows-x64-previews.png')
             await list.getByText('4 detected').evaluate((label) => label.scrollIntoView({ block: 'start' }))
             await screenshot('cmb-windows-x64-agents.png')
+            const installed = (name) => {
+              try { return readFileSync(join(home, '.agents', 'skills', name, 'SKILL.md'), 'utf8').includes('name: ' + name) }
+              catch { return false }
+            }
+            await page.getByRole('button', { name: 'General', exact: true }).first().click()
+            const generalSkill = page.locator('#general-cli-skill')
+            await generalSkill.getByRole('button', { name: 'Install', exact: true }).click()
+            await expect.poll(() => installed('orca-cli'), { timeout: 15000 }).toBe(true)
+            await page.getByRole('button', { name: 'Computer Use', exact: true }).first().click()
+            await page.getByRole('button', { name: 'Install', exact: true }).click()
+            await expect.poll(() => installed('orca-computer-use'), { timeout: 15000 }).toBe(true)
             await new Promise((resolve) => setTimeout(resolve, 65_000))
             const windows = await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => ({ visible: w.isVisible(), focused: w.isFocused() })))
             assert(windows.length && windows.every(w => !w.visible && !w.focused))
-            const report = { peMachine: 'AMD64', detected: expected, registered: expected, rejectedCliAgentIds: retired, skillInstallDryRun: expected, localSkillsInstalled: ['orca-cli', 'orca-computer-use'], settingsPreviewAgent: 'Pi', renderer: 'hidden Electron CDP' }
+            const report = { peMachine: 'AMD64', detected: expected, registered: expected, rejectedCliAgentIds: retired, skillInstallDryRun: expected, settingsSkillsInstalled: ['orca-cli', 'orca-computer-use'], settingsPreviewAgent: 'Pi', renderer: 'hidden Electron CDP' }
             writeFileSync(join(evidenceDir, 'agent-verification.json'), JSON.stringify(report, null, 2))
             console.log(JSON.stringify(report))
           } finally {
@@ -311,5 +345,6 @@ jobs:
             ${{ runner.temp }}/cmb-windows-x64-previews.png
             ${{ runner.temp }}/agent-verification.json
             ${{ runner.temp }}/network-verification.json
+            ${{ runner.temp }}/qwen-install-verification.json
           if-no-files-found: error
           retention-days: 14

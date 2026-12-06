@@ -123,6 +123,8 @@ git merge --no-ff "$expected_commit"
 
 在联网预热时将与当前 `electron` 包版本对应的官方 `electron-v<版本>-win32-x64.zip` 放入构建资产目录，并将 `CMB_BUILD_ASSETS` 指向该目录。保存运行时安装用的 Electron 下载缓存和显式交给打包器的 ZIP。预热和离线轮可用相同的 `ELECTRON_CACHE` 和 `ELECTRON_BUILDER_CACHE` 路径；在其他机器上恢复缓存时，用目标构建账户可访问的目录。随后从待交付提交执行以下步骤。离线验证用相同提交的新工作树，保留上表的共享缓存和工具链，在内网镜像或阻断构建进程公网访问后重跑。离线轮给安装命令加上 `--offline`，并设置 `$env:CARGO_NET_OFFLINE = 'true'` 和 `$env:npm_config_offline = 'true'`。如果缺缓存，记录失败的命令、找不到的资产及其版本，补齐后再次从新工作树验证。
 
+联网预热时也按 [scrcpy 固定版本与摘要](../../src/shared/emulator/scrcpy-server-release.json) 准备服务端资产。将 [scrcpy v2.4 Release](https://github.com/Genymobile/scrcpy/releases/tag/v2.4) 的服务端原件存为 `scrcpy-server-v2.4`，将[同一标签的许可证](https://raw.githubusercontent.com/Genymobile/scrcpy/v2.4/LICENSE)存为 `scrcpy-LICENSE.txt`，均放进 `CMB_BUILD_ASSETS`。升级时按清单中的版本替换两个下载地址和服务端文件名。打包会核对二者的 SHA-256，并在 `resources/scrcpy/` 中保留 JAR 和许可证。Android SDK、`adb` 和设备驱动沿用开发机安装。
+
 ```powershell
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -147,7 +149,15 @@ pnpm ensure:electron-runtime
 pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$runtimeZip"
 if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
 tar.exe -a -cf dist/cmb-orca-win-x64-portable.zip -C dist/win-unpacked .
-Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
+$zip = Get-Item dist/cmb-orca-win-x64-portable.zip
+node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.FullName
+[ordered]@{
+    source = (git rev-parse HEAD)
+    sizeBytes = $zip.Length
+    sha256 = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    electronZip = $archive
+    electronSha256 = (Get-FileHash $runtimeZip -Algorithm SHA256).Hash.ToLowerInvariant()
+} | ConvertTo-Json | Set-Content dist/build-verification.json
 ```
 
 上述命令适用于构建验证包。正式内网发布按企业规则签署解压目录中的指定可执行文件和组件，再压缩并计算最终 ZIP 的 SHA-256。目标机仍需验证从 ZIP 解压启动、终端、内网 Git 和所选 Agent。启用强制签名或应用白名单的内网机器使用企业认可的签名与分发渠道。
@@ -166,22 +176,47 @@ Get-FileHash dist/cmb-orca-win-x64-portable.zip -Algorithm SHA256
 
 使用临时用户目录分别验证首次启动和升级场景。升级样本应启用旧版自动更新、Agent CLI 检查、Agent 状态规则刷新和遥测，并记录启动及至少一分钟的后台网络事件。观察 Orca 主进程、Chromium 网络进程及 Orca 启动的后台命令的目的地，记录被拦截的尝试。通过项目的已配置内网 Git 远端执行一次 Fetch，核对远端引用更新。Windows 上另用已有 WSL 发行版打开普通本机终端，执行一条命令并确认退出状态。
 
-#### 首版运行时资源交付与验收
+#### 组装 Windows x64 内网交付目录
 
-- **Agent 安装资源。** 四个 Agent 各提供一个 Windows x64 离线安装包。用户安装所需的 Agent，安装包将命令目录加入当前用户的 `PATH`。DeepSeek Harness 同时提供聊天用的 `dsh` 和终端用的 `dsh-tui`。验收时在干净用户环境中按需安装，重开 Orca 并确认它能发现相应命令。
-- **本地听写资源。** 首版提供一个含 SenseVoice 和 Silero VAD 的 ZIP。用户在「设置 → 语音 → 导入本地模型」选择 ZIP。Orca 校验两个文件的 SHA-256 后将模型显示为可用，再由用户开启听写。验收时导入并完成一次本地听写，同时检查损坏的资源包会被拒绝。
-- **Android 投屏。** 桌面免安装 ZIP 随附 `scrcpy` 服务端。验收时在已装 Android SDK 和 `adb`、没有 Orca 投屏缓存的 Windows x64 开发机上打开 Android 设备画面。
-- **公网访问。** 在干净的 Windows 用户环境中检查 Orca 启动、首次使用和后台任务的网络请求。验收范围为 Orca 自身发起的请求。即使防火墙拦住了请求，Orca 尝试访问公网也算验收失败。
+桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
 
-#### Kimi Code Windows x64 离线安装包
+| 制品             | 制备和使用                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pi               | 用固定版本的 Pi 独立版、Portable Git 和许可文件运行 `Build-PiOfflinePackage.ps1`。解包运行 `Install-Pi.ps1`，重新打开 Orca 后确认路径和版本。[Pi 组包与安装](../../config/scripts/desktop-distribution/windows/cmb-pi-offline/README.md)                                                                                                                   |
+| Qwen Code        | 按说明将官方独立 ZIP、`SHA256SUMS`、安装器和说明放到外层 ZIP 根目录。解包运行 `Install-QwenCode.ps1`。[Qwen Code 组包与安装](../../config/scripts/desktop-distribution/windows/qwen-code/README.md)                                                                                                                                                        |
+| Kimi             | 按[制备清单](../../config/scripts/desktop-distribution/cmb-kimi/manifest.json)准备厂商文件和许可文本，用 Python 3.11+ 运行 `python3 config/scripts/desktop-distribution/cmb-kimi/build-bundle.py <原厂文件目录> <内网交付暂存目录>`。解包运行 `Install-Kimi.ps1`。[Kimi 安装](../../config/scripts/desktop-distribution/cmb-kimi/README.md)                |
+| DeepSeek Harness | 将上游 `dsh-tui-setup-win-x64.exe`、上游摘要和中文安装说明放到 ZIP 根目录。解包后先核对安装程序摘要，再运行安装器。分别核对聊天用的 `dsh` 和终端用的 `dsh-tui`。[DeepSeek Harness 来源与安装](cmb-deepseek-harness-offline.md)                                                                                                                             |
+| 本地听写         | 从清单固定修订获取 `SenseVoiceSmall-Q8_0.gguf` 和 `silero-vad-v6.2-F32.gguf`。使用[识别模型清单](../../src/main/speech/speech-model-gguf-downloads.ts)和[辅助模型清单](../../src/main/speech/model-download-catalog.ts)校验摘要。将两个文件、各自许可证和使用说明放在 ZIP 根目录。在「设置 → 语音 → 导入本地模型」直接选择整个 ZIP，待模型就绪后开启听写。 |
 
-在联网制备机按 [Kimi 制品清单](../../config/scripts/desktop-distribution/cmb-kimi/manifest.json) 下载两份原厂安装文件和 Kimi 许可文本，并按清单的 `file` 字段命名。使用 Python 3.11 或更新版本打包，输出目录放在工作树之外。
+用 Node.js 24 和当前工作树依赖运行下列命令。五个独立 ZIP 可放在同一输入目录。桌面输入可使用 Windows runner 的 `cmb-orca-win-x64-offline.zip`，或上述本机构建 ZIP。传入与该 ZIP 对应的构建回执及实际桌面版本。输出目录使用工作树外的新路径，其父目录应已存在。
 
-```sh
-python3 config/scripts/desktop-distribution/cmb-kimi/build-bundle.py <原厂文件目录> <内网交付暂存目录>
+```powershell
+node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
+    --desktop-zip dist/cmb-orca-win-x64-portable.zip --build-receipt dist/build-verification.json `
+    --desktop-version 1.4.290 --resources D:/cmb-resources `
+    --output D:/cmb-release/windows-x64
 ```
 
-脚本校验清单文件的 SHA-256 后生成 ZIP 和外部摘要文件。原厂文件与生成的 ZIP 通过内网制品渠道管理。安装和目标机验证步骤见[包内说明](../../config/scripts/desktop-distribution/cmb-kimi/README.md)。
+可附加 `--build-evidence <构建记录URL>`。命令校验桌面 ZIP 的字节数、SHA-256 和包内 scrcpy，校验五份资源 ZIP 的 SHA-256，再产出可单独分发的六份 ZIP、各自的 `.sha256`、原始 `build-verification.json` 和汇总的 `release-receipt.json`。桌面 ZIP 在输出目录统一命名为 `cmb-orca-win-x64-portable.zip`，ZIP 字节保持原样。校验失败时不会写出交付目录。正式分发以实际 ZIP 为准。签名或重压缩后生成对应构建回执，并按新摘要记录最终包验证结果。
+
+#### Windows x64 运行验收凭据
+
+以同一份 `release-receipt.json` 关联离线构建、模拟 CLI 回归和 Windows 实机操作。每条凭据记录桌面构建提交、所用 ZIP 的 SHA-256、Windows 版本及架构、用户配置场景、实际结果和日志或截图链接。尚未执行的项目标记为待验证，并写明缺少的条件。
+
+| 场景           | 记录内容                                                                                                                                                                                                                    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 离线构建       | 保留构建回执、工具链版本、离线安装日志和断网探针结果，核对桌面 ZIP、AMD64 原生入口及随包 scrcpy。                                                                                                                           |
+| 干净用户与升级 | 从最终 ZIP 解包启动。用本机终端执行命令，按已配置的内网 Git 远端执行 Fetch。另用旧版样本验证设置、自定义资源、插件和扩展迁移。                                                                                              |
+| Agent          | 模拟 CLI 单独记录入口回归。真实验收在断公网的干净用户环境按包内说明安装四个 Agent。重开 Orca，记录各命令实际路径和版本，再启动聊天和终端。DSH 分别记录 `dsh` 和 `dsh-tui`。                                                 |
+| Skills         | 在原生 Windows「设置 → Orca CLI」和「设置 → Computer Use」实际安装随包技能。核对安装文件及 Agent 发现结果，确认 Browser Use 复用 Orca CLI Skill。把一个团队 Skill 放在用户或项目的 Agent Skills 目录并从 Orca 查找。        |
+| 本地听写       | 导入正式资源 ZIP，确认两个模型就绪，开启听写并记录一次实际录音的转写结果。用损坏或缺文件的测试 ZIP 验证拒绝导入且旧模型仍可使用。                                                                                           |
+| Android 投屏   | 用已准备好 `adb` 的 Android 设备和无 Orca 投屏缓存的用户打开画面。记录随包 scrcpy 版本及投屏结果。另用一份测试解包目录移走 JAR，验证出现恢复完整 ZIP 的提示。                                                               |
+| 插件及扩展     | 验证随包或本地目录插件可用、本地浏览器扩展可导入。记录旧用户配置中的插件与扩展能否继续使用。                                                                                                                                |
+| 公网请求       | 在干净和升级环境覆盖启动、各功能首次使用和至少一分钟后台窗口。记录按进程归属的连接目标及防火墙拦截事件。先用已知会被拦截的探针确认审计有效。Orca 发起的任何公网连接尝试均判失败，Agent 进程自身请求及用户主动操作分别记录。 |
+
+#### 2026-12-07 独立资源校验
+
+已在 macOS 校验 Pi 1.8.0、Qwen Code 0.29.5、Kimi 2.9.0、DeepSeek Harness（TUI 0.20.2、ACP 0.2.2-rc.5）以及本地听写 v1 的 ZIP 摘要，并核对包内原厂文件和两个语音模型的摘要。用这五份 ZIP 和含官方 scrcpy 2.4 服务端及许可证的测试 ZIP 验证了交付目录和回执生成。集成版本的桌面 ZIP、对应构建回执和 Windows 运行凭据由本轮 Windows runner 验证补齐。[独立制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

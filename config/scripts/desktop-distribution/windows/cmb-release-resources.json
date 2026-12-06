@@ -1,0 +1,56 @@
+[
+  {
+    "id": "pi",
+    "file": "CMB-Pi-1.8.0-windows-x64.zip",
+    "version": "1.8.0",
+    "sources": [
+      "https://github.com/earendil-works/pi/releases/tag/v1.8.0",
+      "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2"
+    ],
+    "sha256": "30168ed3f3301e48c881e7a99f94ef44e03f1f9e282abd55ee628737f7204516",
+    "instructions": "Extract the ZIP, follow README.md and run Install-Pi.ps1. Fully exit and reopen Orca."
+  },
+  {
+    "id": "qwen-code",
+    "file": "CMB-QwenCode-0.29.5-win-x64-offline.zip",
+    "version": "0.29.5",
+    "sources": ["https://github.com/QwenLM/qwen-code/releases/tag/v0.29.5"],
+    "sha256": "1de5116c453d9ff8fb3676c281be5f6a87642f156c06757b2c679fc9eb24c63a",
+    "instructions": "Extract the ZIP, follow README.md and run Install-QwenCode.ps1. Fully exit and reopen Orca."
+  },
+  {
+    "id": "kimi",
+    "file": "cmb-kimi-code-2.9.0-windows-x64.zip",
+    "version": "2.9.0",
+    "sources": [
+      "https://code.kimi.com/kimi-code/binaries/2.9.0/manifest.json",
+      "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2"
+    ],
+    "sha256": "b972bfb56f32d28a87de0e98ce8f1f627025d7a9e7ba5f4f5e2497cf5f0d46f0",
+    "instructions": "Extract the ZIP, follow README.md and run Install-Kimi.ps1. Fully exit and reopen Orca."
+  },
+  {
+    "id": "dsh",
+    "file": "cmb-deepseek-harness-0.20.2-win-x64-offline.zip",
+    "version": "dsh-tui 0.20.2 / dsh 0.2.2-rc.5",
+    "sources": [
+      "https://github.com/ccch1mneyyy/dsh-TUI/releases/tag/v0.20.2",
+      "https://www.npmjs.com/package/@deepseek-ai/dsh/v/0.2.2-rc.5",
+      "https://nodejs.org/dist/v24.16.0/",
+      "https://www.npmjs.com/package/pnpm/v/11.21.0"
+    ],
+    "sha256": "c80e1508429847f4c4e8b2dd64a8fa89092c55639c4af2f3a1e1ee2650b3d095",
+    "instructions": "Extract the ZIP, follow README.zh-CN.md and run dsh-tui-setup-win-x64.exe. Reopen Orca and check both dsh and dsh-tui."
+  },
+  {
+    "id": "local-dictation",
+    "file": "cmb-local-dictation-win-x64-v1.zip",
+    "version": "v1 (SenseVoiceSmall Q8_0 / Silero VAD v6.2 F32)",
+    "sources": [
+      "https://huggingface.co/handy-computer/SenseVoiceSmall-gguf/tree/4a08b8e900b38a977e32eb08d5d0697d6e72ba04",
+      "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/tree/97bbd75179f535e4708bccdf61e9278b8b60dfc7"
+    ],
+    "sha256": "b0079b814cf330695fe0d192b78c9ba92571ca7a618c318c34e4f60fe2407021",
+    "instructions": "Select the ZIP in Orca Settings > Voice > Import Local Model. Enable dictation when the models are ready. See README.txt."
+  }
+]

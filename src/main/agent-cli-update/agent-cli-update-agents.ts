@@ -31,8 +31,6 @@ const selfUpdate = (...args: string[]): (() => AgentCliUpdatePlan) => {
 
 // `codex update` arrived in 0.126.0; older builds are updated by hand.
 const CODEX_UPDATE_COMMAND_SINCE = '0.126.0'
-// Earlier releases read `qwen update` as a prompt and run it.
-const QWEN_UPDATE_COMMAND_SINCE = '0.20.0'
 
 // Only the agent's own keg counts: a mise or Volta shim on PATH resolves into that manager's keg.
 function homebrewUpgradeCommand(keg: string, realPath: string): string | null {
@@ -131,22 +129,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
   // Both upgrade the way they were installed, as OpenCode 1.x does.
   kilo: { latest: () => npm('@kilocode/cli'), plan: selfUpdate('upgrade') },
   'mimo-code': { latest: () => npm('@mimo-ai/cli'), plan: selfUpdate('upgrade') },
-  // On an npm build `qwen update` prints the command to run, which the failed update shows.
-  // The standalone launcher runs the newest copy in its own folder.
-  'qwen-code': {
-    updatesOutsideLauncher: true,
-    latest: () => npm('@qwen-code/qwen-code'),
-    plan: (installed, realPath) =>
-      packageManagerPlan(homebrewUpgradeCommand('qwen-code', realPath)) ??
-      (compareAppVersions(installed, QWEN_UPDATE_COMMAND_SINCE) >= 0
-        ? { runnable: true, args: ['update'] }
-        : {
-            runnable: false,
-            command:
-              agentSessionInstallCommand('qwen-code', process.platform) ??
-              'npm install -g @qwen-code/qwen-code@latest'
-          })
-  },
   // `devin update` needs a terminal: without one it exits 130 before checking.
   devin: {
     latest: () => ({ kind: 'acp-registry', id: 'devin' }),

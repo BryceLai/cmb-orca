@@ -60,6 +60,9 @@ export function cliMissingSentence(
       : context.wslDistro
         ? say('cliMissingInWslDistro', { ...agent(say, context), distro: context.wslDistro })
         : say('cliMissing', agent(say, context)),
+    ...(!context.wslDistro && agentSessionSetupFor(context.agentName)?.agent === 'qwen-code'
+      ? [say('qwenCodeOfflineInstall')]
+      : []),
     ...(context.command && !context.retryControl
       ? [say('runCommandAgain', { command: context.command })]
       : [])

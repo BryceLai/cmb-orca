@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
+import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../shared/agent-launch/installation/kimi-offline-install'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -25,6 +26,8 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
       </span>
       {entry.agent === 'kimi' ? (
         <span>{KIMI_OFFLINE_INSTALL_GUIDANCE}</span>
+      ) : entry.agent === 'qwen-code' ? (
+        <span>{qwenCodeOfflineInstallText(t)}</span>
       ) : homepageUrl ? (
         <div>
           <Button asChild variant="outline" size="xs">

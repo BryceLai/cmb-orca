@@ -1,4 +1,8 @@
 import { createHash } from 'node:crypto'
+import {
+  BROWSER_EXTENSION_WEB_STORE_DISABLED_ERROR,
+  BROWSER_EXTENSION_WEB_STORE_ENABLED
+} from '../../../../shared/browser/extensions/browser-extension-webstore'
 import { fetchWithElectronManualRedirects } from '../../../host/electron-manual-redirect-fetch'
 import { cancelUnreadResponseBody } from '../../../lib/unread-response-body'
 import { verifyCrx3, type VerifiedCrx } from '../installation/browser-extension-crx'
@@ -43,6 +47,9 @@ async function fetchWebStoreResource(
   isAllowedUrl: (url: string) => boolean,
   redirectError: string
 ): Promise<Response> {
+  if (!BROWSER_EXTENSION_WEB_STORE_ENABLED) {
+    throw new Error(BROWSER_EXTENSION_WEB_STORE_DISABLED_ERROR)
+  }
   for (let redirects = 0; ; redirects++) {
     const response = await fetcher(url, { credentials: 'omit', redirect: 'manual', signal })
     if (!REDIRECT_STATUSES.has(response.status)) {

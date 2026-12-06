@@ -1,3 +1,4 @@
+import { BROWSER_EXTENSION_WEB_STORE_ENABLED } from '../shared/browser/extensions/browser-extension-webstore'
 import type { ContextBridge, IpcRenderer } from 'electron'
 import {
   BROWSER_EXTENSION_API_SURFACE,
@@ -139,7 +140,11 @@ if (process.contextIsolated) {
     if (!href.endsWith('/manifest.json?orca-native-page=1') && globalThis.origin !== 'null') {
       installExtensionContextApis()
     }
-  } else if (process.isMainFrame && readOrigin(href) === CHROME_WEB_STORE_ORIGIN) {
+  } else if (
+    BROWSER_EXTENSION_WEB_STORE_ENABLED &&
+    process.isMainFrame &&
+    readOrigin(href) === CHROME_WEB_STORE_ORIGIN
+  ) {
     installChromeWebStoreBridge()
   }
 }

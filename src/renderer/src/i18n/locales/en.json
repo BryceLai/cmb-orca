@@ -1173,6 +1173,7 @@
         "profileDescription": "Extensions turned on here run in tabs that use the {{profile}} profile.",
         "loadUnpacked": "Load unpacked…",
         "empty": "No extensions installed. Add one from the Chrome Web Store above.",
+        "emptyLocal": "No extensions installed. Load an unpacked extension from a local folder.",
         "title": "Extensions",
         "description": "Chrome extensions for the selected local browser profile.",
         "keywordExtension": "extension",

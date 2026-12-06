@@ -222,6 +222,7 @@ export function AgentLaunchSettingsCatalog({
     agentId: agent.id,
     label: agent.label,
     homepageUrl: agent.homepageUrl,
+    offlineInstallHint: agent.offlineInstallHint,
     defaultCmd: agent.cmd,
     defaultArgs: typed ? '' : getTuiAgentDefaultArgs(agent.id),
     defaultEnv: typed ? {} : getTuiAgentDefaultEnv(agent.id),

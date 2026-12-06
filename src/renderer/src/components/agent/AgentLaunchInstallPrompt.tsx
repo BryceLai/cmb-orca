@@ -9,7 +9,8 @@ import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/ag
 /** An agent the host lacks: says so and links to the install page Settings uses. */
 export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry }) {
   const t = useTranslate()
-  const homepageUrl = getAgentCatalog().find((agent) => agent.id === entry.agent)?.homepageUrl
+  const catalogEntry = getAgentCatalog().find((agent) => agent.id === entry.agent)
+  const { homepageUrl, offlineInstallHint } = catalogEntry ?? {}
   const local = (parseExecutionHostId(entry.rows[0]?.executionHostId)?.kind ?? 'local') === 'local'
   return (
     <div className="grid gap-2 px-2.5 py-3 text-xs text-muted-foreground">
@@ -22,6 +23,7 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
               agent: entry.label
             })}
       </span>
+      {offlineInstallHint && <span>{offlineInstallHint}</span>}
       {homepageUrl ? (
         <div>
           <Button asChild variant="outline" size="xs">

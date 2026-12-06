@@ -1,3 +1,4 @@
+import { AGENT_SESSION_FAILURE_COPY } from '../../../../shared/agent-session/failures/agent-session-failure-copy'
 import { getCatalogPlatform } from './agent-catalog-platform'
 import openClaudeLogoUrl from '../../../../../resources/openclaude-logo.png?url'
 import {
@@ -91,7 +92,10 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       label: translate('auto.lib.agent.catalog.dsh_label', 'DeepSeek Harness'),
       cmd: 'dsh-tui',
       searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness'],
-      homepageUrl: 'https://deepseek-harness.github.io/deepseek-harness/'
+      offlineInstallHint: translate(
+        'agentPicker.dshOfflineInstall',
+        AGENT_SESSION_FAILURE_COPY.dshOfflineInstall
+      )
     },
     {
       id: 'qoder',

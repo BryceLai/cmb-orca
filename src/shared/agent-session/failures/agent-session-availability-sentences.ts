@@ -55,7 +55,9 @@ export function cliMissingSentence(
   return joinSentences([
     context.wslDistro
       ? say('cliMissingInWslDistro', { ...agent(say, context), distro: context.wslDistro })
-      : say('cliMissing', agent(say, context)),
+      : agentSessionSetupFor(context.agentName)?.agent === 'dsh'
+        ? say('dshOfflineInstall')
+        : say('cliMissing', agent(say, context)),
     ...(context.command && !context.retryControl
       ? [say('runCommandAgain', { command: context.command })]
       : [])

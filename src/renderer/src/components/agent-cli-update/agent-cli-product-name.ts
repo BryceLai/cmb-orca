@@ -51,7 +51,5 @@ export function agentCliProductName(
       return t('agentCliUpdate.codebuddyProduct', NAMES.codebuddy)
     case 'antigravity':
       return t('agentCliUpdate.antigravityProduct', NAMES.antigravity)
-    case 'dsh':
-      return t('agentCliUpdate.dshProduct', NAMES.dsh)
   }
 }

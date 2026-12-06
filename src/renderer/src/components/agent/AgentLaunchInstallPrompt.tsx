@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
+import { qwenCodeOfflineInstallText } from '@/lib/agent-catalog/qwen-code-offline-install-text'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
@@ -22,7 +23,9 @@ export function AgentLaunchInstallPrompt({ entry }: { entry: AgentPickerEntry })
               agent: entry.label
             })}
       </span>
-      {homepageUrl ? (
+      {entry.agent === 'qwen-code' ? (
+        <span>{qwenCodeOfflineInstallText(t)}</span>
+      ) : homepageUrl ? (
         <div>
           <Button asChild variant="outline" size="xs">
             <a

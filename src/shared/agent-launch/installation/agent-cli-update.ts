@@ -19,7 +19,6 @@ export const AGENT_CLI_UPDATE_AGENTS = [
   'aug',
   'kilo',
   'mimo-code',
-  'qwen-code',
   'devin',
   'codebuddy',
   'antigravity',

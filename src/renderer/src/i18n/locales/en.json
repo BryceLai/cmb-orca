@@ -27391,6 +27391,7 @@
       "unknownDeviceOrAvd": "\"{{device}}\" is not a running device or a known AVD.",
       "avdBootTimeout": "AVD \"{{avdName}}\" did not finish booting in time.",
       "avdExitedBeforeBoot": "AVD \"{{avdName}}\" stopped before it finished booting: {{detail}}",
+      "scrcpyBundledServerUnavailable": "The bundled Android mirroring component is missing or damaged. Extract a fresh copy of the complete Orca desktop ZIP.",
       "scrcpyDownloadFailed": "Could not download scrcpy server: {{detail}}",
       "scrcpyServerInvalid": "Downloaded scrcpy server was invalid or truncated."
     },

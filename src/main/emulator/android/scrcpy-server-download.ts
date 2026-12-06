@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { get } from 'node:https'
 import { pipeline } from 'node:stream/promises'
@@ -7,6 +9,7 @@ import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment
 import { EmulatorError } from '../emulator-errors'
 import { emulatorFailureText } from '../../../shared/emulator/emulator-failure-copy'
 import { emulatorProbe, emulatorProbeError } from '../emulator-probe'
+import scrcpyRelease from '../../../shared/emulator/scrcpy-server-release.json'
 import { SCRCPY_SERVER_VERSION } from './scrcpy-server-deploy'
 
 // Cache the version-pinned release asset as .jar; GitHub publishes it without that extension.
@@ -33,6 +36,9 @@ export function isScrcpyServerJarReady(): boolean {
 let inFlightDownload: Promise<string> | null = null
 
 export async function ensureScrcpyServerJar(): Promise<string> {
+  if (await requiresBundledScrcpy()) {
+    return requireBundledScrcpyServerJar()
+  }
   const path = scrcpyServerJarPath()
   if (isScrcpyServerJarReady()) {
     return path
@@ -43,6 +49,29 @@ export async function ensureScrcpyServerJar(): Promise<string> {
     })
   }
   return inFlightDownload
+}
+
+async function requiresBundledScrcpy(): Promise<boolean> {
+  const environment = getAppEnvironment()
+  if (process.platform !== 'win32' || process.arch !== 'x64' || !environment.isPackaged()) {
+    return false
+  }
+  const metadata: { cmbOfflineAndroid?: boolean } = JSON.parse(
+    await readFile(join(environment.getAppPath(), 'package.json'), 'utf8')
+  )
+  return metadata.cmbOfflineAndroid === true
+}
+
+async function requireBundledScrcpyServerJar(): Promise<string> {
+  const path = join(process.resourcesPath, 'scrcpy', `scrcpy-server-v${SCRCPY_SERVER_VERSION}.jar`)
+  const contents = await readFile(path).catch(() => null)
+  if (contents && createHash('sha256').update(contents).digest('hex') === scrcpyRelease.sha256) {
+    return path
+  }
+  throw new EmulatorError(
+    'emulator_helper_failed',
+    emulatorFailureText('scrcpyBundledServerUnavailable')
+  )
 }
 
 async function downloadScrcpyServerJar(path: string): Promise<string> {

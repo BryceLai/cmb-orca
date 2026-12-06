@@ -3485,6 +3485,7 @@
       "noSession": "No emulator session is active",
       "notAvailable": "Mobile Emulator is not available.",
       "requiresMacosXcode": "iOS Simulator requires macOS with Xcode Command Line Tools.",
+      "scrcpyBundledServerUnavailable": "The bundled Android mirroring component is missing or damaged. Extract a fresh copy of the complete Orca desktop ZIP.",
       "scrcpyDownloadFailed": "Could not download scrcpy server: {{detail}}",
       "scrcpyServerInvalid": "Downloaded scrcpy server was invalid or truncated.",
       "serveSimEndpointUnreachable": "serve-sim started but its stream endpoint is not reachable.",

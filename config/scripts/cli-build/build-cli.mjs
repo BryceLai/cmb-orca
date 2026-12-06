@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { runProcess } from '@orca/process-host'
 import { describeProcessFailure } from '../tool-invocation/process-failure-message.mjs'
@@ -49,6 +50,7 @@ export async function buildCli({
     if (result.code !== 0) {
       throw new Error(`CLI compilation failed: ${describeProcessFailure(result)}`)
     }
+    await enableCloudInEmittedCli(root, outDir)
     return
   }
   const selection = selectTypecheckCompiler('bun', {
@@ -77,6 +79,23 @@ export async function buildCli({
   if (result.code !== 0) {
     throw new Error(`CLI emission failed: ${describeProcessFailure(result)}`)
   }
+  await enableCloudInEmittedCli(root, outDir)
+}
+
+async function enableCloudInEmittedCli(root, outDir) {
+  if (process.env.ORCA_CMB_CLOUD_ENABLED !== '1') {
+    return
+  }
+  const file = resolve(root, outDir, 'shared/orca-profiles/orca-cloud-enabled.js')
+  const source = await readFile(file, 'utf8')
+  const enabled = source.replace(
+    "typeof CMB_ORCA_CLOUD_ENABLED === 'boolean' && CMB_ORCA_CLOUD_ENABLED",
+    'true'
+  )
+  if (enabled === source) {
+    throw new Error('Could not set the Orca Cloud flag in the emitted CLI.')
+  }
+  await writeFile(file, enabled)
 }
 
 if (isDirectInvocation(import.meta.url, process.argv[1])) {

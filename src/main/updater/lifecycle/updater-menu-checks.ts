@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../shared/updater/desktop-app-updates-enabled'
 import { app } from 'electron'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
@@ -14,6 +15,9 @@ import type { UpdateCheckVariant } from './updater-types'
 
 export abstract class UpdaterMenuChecks extends UpdaterScheduling {
   protected checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+    if (!DESKTOP_APP_UPDATES_ENABLED) {
+      return
+    }
     if (
       this.pendingQuitAndInstallTimer ||
       this.quitAndInstallInProgress ||

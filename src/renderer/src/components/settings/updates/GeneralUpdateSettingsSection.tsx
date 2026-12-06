@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../../../shared/updater/desktop-app-updates-enabled'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -120,6 +121,17 @@ export function GeneralUpdateSettingsSection({
     now
   })
 
+  if (!DESKTOP_APP_UPDATES_ENABLED) {
+    return (
+      <SettingsGroup title={t('menu.about', 'About Orca')} action={headerAction}>
+        {appVersion ? (
+          <div data-settings-row="" className="py-2 text-sm">
+            {t('settings.general.about.version', 'Orca {{version}}', { version: appVersion })}
+          </div>
+        ) : null}
+      </SettingsGroup>
+    )
+  }
   return (
     <SettingsGroup
       key="updates"

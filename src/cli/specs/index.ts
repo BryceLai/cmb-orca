@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../shared/orca-profiles/orca-cloud-enabled'
 import type { CommandSpec } from '../discovery/command-spec'
 import { AUTH_COMMAND_SPECS } from './auth'
 import { BROWSER_ADVANCED_COMMAND_SPECS } from './browser-advanced'
@@ -33,7 +34,6 @@ import { EMULATOR_COMMAND_SPECS } from './emulator'
 import { INTROSPECTION_COMMAND_SPECS } from './introspection'
 import { JIRA_COMMAND_SPECS } from './jira'
 import { LINEAR_COMMAND_SPECS } from './linear'
-import { VM_COMMAND_SPECS } from './vm'
 import { VM_ENV_COMMAND_SPECS } from './vm-env'
 import { SKILL_COMMAND_SPECS } from './skills'
 import { ARTIFACT_COMMAND_SPECS } from './artifacts'
@@ -50,8 +50,7 @@ import { MCP_COMMAND_SPECS } from './mcp'
 export const COMMAND_SPECS: CommandSpec[] = [
   ...CORE_COMMAND_SPECS,
   ...REFERENCE_COMMAND_SPECS,
-  ...ARTIFACT_COMMAND_SPECS,
-  ...AUTH_COMMAND_SPECS,
+  ...(ORCA_CLOUD_ENABLED ? [...ARTIFACT_COMMAND_SPECS, ...AUTH_COMMAND_SPECS] : []),
   ...PROJECT_COMMAND_SPECS,
   ...FILE_COMMAND_SPECS,
   ...AUTOMATION_COMMAND_SPECS,
@@ -84,7 +83,6 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...ENVIRONMENT_COMMAND_SPECS,
   ...JIRA_COMMAND_SPECS,
   ...LINEAR_COMMAND_SPECS,
-  ...VM_COMMAND_SPECS,
   ...VM_ENV_COMMAND_SPECS,
   ...EMULATOR_COMMAND_SPECS,
   ...SKILL_COMMAND_SPECS,

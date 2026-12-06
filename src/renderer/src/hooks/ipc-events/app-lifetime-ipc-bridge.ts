@@ -206,7 +206,12 @@ export function installAppLifetimeIpcEvents(): () => void {
   signalBrowserTabRequestsReadyAfterRestore(unsubs)
   registerBrowserTabActivateIpcBridge(unsubs)
   registerTabLifecycleIpcBridge(unsubs)
-
+  const unsubscribeWorkspaceSpaceProgress = window.api.workspaceSpace?.onProgress?.((progress) => {
+    useAppStore.getState().applyWorkspaceSpaceProgress(progress)
+  })
+  if (unsubscribeWorkspaceSpaceProgress) {
+    unsubs.push(unsubscribeWorkspaceSpaceProgress)
+  }
   registerPluginViewIpcBridge(unsubs)
   const stopDirectSshStateBridge = registerDirectSshStateIpcBridge(unsubs)
   registerZoomIpcBridge(unsubs)

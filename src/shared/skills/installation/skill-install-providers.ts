@@ -280,7 +280,7 @@ export function isSkillInstallProviderId(value: string): value is SkillInstallPr
 }
 
 export function isAvailableSkillInstallProvider(value: string): value is SkillInstallProviderId {
-  return isSkillInstallProviderId(value) && (value !== 'codebuddy' || isShippedTuiAgent(value))
+  return isSkillInstallProviderId(value) && isShippedTuiAgent(value)
 }
 
 /** Explicit choices include agents installed later; removal omits choices to clean every previously used root. */

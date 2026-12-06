@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../shared/updater/desktop-app-updates-enabled'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { join } from 'node:path'
@@ -141,6 +142,9 @@ async function setupAutoUpdaterWithAppProxy(
   nativeSettings: NativeSettingsProjection,
   options?: UpdaterSetupHooks
 ): Promise<void> {
+  if (!DESKTOP_APP_UPDATES_ENABLED) {
+    return
+  }
   const [
     updaterService,
     { applyProxyToElectronUpdaterSession },

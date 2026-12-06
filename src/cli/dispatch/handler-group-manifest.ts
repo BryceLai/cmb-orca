@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../shared/orca-profiles/orca-cloud-enabled'
 import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
@@ -45,18 +46,22 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['serve service install', 'serve service status', 'serve service uninstall'],
     load: async () => (await import('../server/serve-service.js')).SERVE_SERVICE_HANDLERS
   },
-  AUTH_HANDLER_GROUP,
-  {
-    name: 'artifacts',
-    keys: [
-      'artifacts list',
-      'artifacts share',
-      'artifacts update',
-      'artifacts unshare',
-      'artifacts delete'
-    ],
-    load: async () => (await import('../artifacts/artifacts.js')).ARTIFACT_HANDLERS
-  },
+  ...(ORCA_CLOUD_ENABLED
+    ? [
+        AUTH_HANDLER_GROUP,
+        {
+          name: 'artifacts',
+          keys: [
+            'artifacts list',
+            'artifacts share',
+            'artifacts update',
+            'artifacts unshare',
+            'artifacts delete'
+          ],
+          load: async () => (await import('../artifacts/artifacts.js')).ARTIFACT_HANDLERS
+        }
+      ]
+    : []),
   {
     name: 'automations',
     keys: [
@@ -250,7 +255,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   ...HOST_HANDLER_GROUPS,
   {
     name: 'skill-sharing',
-    keys: ['skills installed', 'skills share'],
+    keys: ORCA_CLOUD_ENABLED ? ['skills installed', 'skills share'] : ['skills installed'],
     load: async () => (await import('../skills/skill-sharing.js')).SKILL_SHARING_HANDLERS
   },
   ...PLUGIN_HANDLER_GROUPS,

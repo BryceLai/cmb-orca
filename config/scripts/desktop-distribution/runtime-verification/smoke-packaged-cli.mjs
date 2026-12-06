@@ -63,7 +63,7 @@ try {
     run(['skills', 'get', 'orca-cli']),
     run(['skills', 'get', 'orca-computer-use']),
     run(['skills', 'get', 'computer-use']),
-    run(['skills', 'install', '--skill', 'orca-cli', '--agent', 'codex', '--dry-run', '--json']),
+    run(['skills', 'install', '--skill', 'orca-cli', '--agent', 'pi', '--dry-run', '--json']),
     run(['skills', 'update', '--skill', 'orca-cli', '--dry-run', '--json'])
   ])
   const list = JSON.parse(listResult.stdout)

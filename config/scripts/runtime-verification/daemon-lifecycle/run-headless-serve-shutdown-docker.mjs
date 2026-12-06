@@ -12,6 +12,16 @@ const entrypoint = valueAfter('--entrypoint') ?? 'app'
 const intDelivery = valueAfter('--int-delivery') ?? 'foreground-process-group'
 const launcherExecOverlay = args.includes('--launcher-exec-overlay')
 const allEntrypoints = args.includes('--all-entrypoints')
+const desktopOnly = args.includes('--desktop-only')
+if (
+  desktopOnly &&
+  (allEntrypoints ||
+    ['--entrypoint', '--signal-target', '--int-delivery', '--launcher-exec-overlay'].some((flag) =>
+      args.includes(flag)
+    ))
+) {
+  fail('--desktop-only cannot be combined with serve case options')
+}
 if (
   allEntrypoints &&
   ['--entrypoint', '--signal-target', '--int-delivery', '--launcher-exec-overlay'].some((flag) =>
@@ -80,8 +90,21 @@ try {
     )
     docker(buildArgs)
   }
-  docker(['volume', 'create', artifactVolume])
   runDesktopStartupOracle({ image, appImage, platform })
+  if (desktopOnly) {
+    console.log('Desktop AppImage validation passed.')
+  } else {
+    await runHeadlessShutdownCases()
+  }
+} finally {
+  if (!desktopOnly) {
+    docker(['volume', 'rm', artifactVolume], { allowFailure: true })
+  }
+  docker(['image', 'rm', image], { allowFailure: true })
+}
+
+async function runHeadlessShutdownCases() {
+  docker(['volume', 'create', artifactVolume])
   docker([
     'run',
     '--rm',
@@ -180,9 +203,6 @@ try {
     fail(`Shutdown oracle failed: ${failedSignals.join(', ')}`)
   }
   console.log('Headless serve packaged shutdown Docker validation passed.')
-} finally {
-  docker(['volume', 'rm', artifactVolume], { allowFailure: true })
-  docker(['image', 'rm', image], { allowFailure: true })
 }
 
 function runDesktopStartupOracle({ image, appImage, platform }) {

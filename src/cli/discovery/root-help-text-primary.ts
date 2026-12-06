@@ -1,3 +1,4 @@
+import { ORCA_CLOUD_ENABLED } from '../../shared/orca-profiles/orca-cloud-enabled'
 import { isShippedTuiAgent } from '../../shared/agent-launch/catalog/shipped-agent-roster'
 
 export const ROOT_HELP_TEXT_PRIMARY = [
@@ -32,14 +33,18 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '',
   'Skills:',
   '  skills installed          List installed skill selectors',
-  '  skills share              Publish selected skills behind one unlisted link',
+  ...(ORCA_CLOUD_ENABLED
+    ? ['  skills share              Publish selected skills behind one unlisted link']
+    : []),
   '  skills list               List version-matched skill guides bundled with this Orca CLI',
   '  skills get                Print a version-matched skill guide as Markdown',
   '  skills install            Install bundled Orca skills globally via the community skills CLI',
   '  skills update             Update Orca skills to the version this Orca build ships',
   '',
   'Artifacts:',
-  '  artifacts                 Publish, list, update, and manage shared Orca artifacts',
+  ...(ORCA_CLOUD_ENABLED
+    ? ['  artifacts                 Publish, list, update, and manage shared Orca artifacts']
+    : []),
   '',
   'Hosts:',
   '  host list                 List targetable machines and how to name each one',
@@ -78,7 +83,6 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  plugin dev unload         Remove a development folder',
   '',
   'Environment Recipes:',
-  '  vm recipe doctor          Validate a per-workspace environment recipe',
   '  vm env doctor             Check that this environment can run agents',
   '',
   'Automations:',

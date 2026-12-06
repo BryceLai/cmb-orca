@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../shared/updater/desktop-app-updates-enabled'
 import { BrowserWindow, Menu, app } from 'electron'
 import { formatKeybindingList } from '../../shared/keybindings/formatting'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
@@ -97,6 +98,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
 
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
+    visible: DESKTOP_APP_UPDATES_ENABLED,
     click: checkForUpdatesClick
   }
 

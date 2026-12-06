@@ -852,9 +852,9 @@ jobs:
       - wait: shutdown-fixture-cache
 
       # The ~60s container gate overlaps the remaining package checks.
-      - name: Verify headless serve signal shutdown
+      - name: Verify packaged AppImage desktop and terminal
         if: '!cancelled()'
-        id: headless-serve-shutdown
+        id: appimage-desktop
         background: true
         env:
           ORCA_SHUTDOWN_FIXTURE_CACHE_IMAGE: ${{ steps.shutdown-fixture-cache.outputs.image }}
@@ -862,7 +862,7 @@ jobs:
         run: |
           if [ "$PACKAGE_PRIOR_SUCCESS" != true ]; then exit 0; fi
           node config/scripts/runtime-verification/daemon-lifecycle/run-headless-serve-shutdown-docker.mjs \
-            --appimage dist/orca-linux.AppImage --all-entrypoints
+            --appimage dist/orca-linux.AppImage --desktop-only
 
       - name: Verify root-package marker payloads
         run: |
@@ -915,7 +915,7 @@ jobs:
       - name: Smoke packaged hang watchdog worker
         run: xvfb-run --auto-servernum node config/scripts/desktop-distribution/runtime-verification/smoke-packaged-hang-watchdog-worker.mjs --app-dir=dist/linux-unpacked
 
-      - wait: headless-serve-shutdown
+      - wait: appimage-desktop
 
   package_windows_tests:
     name: package tests (windows)

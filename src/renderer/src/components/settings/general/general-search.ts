@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../../../shared/updater/desktop-app-updates-enabled'
 import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
@@ -186,35 +187,51 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
   }
 ])
 
-export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() => [
-  ...(isWebClientLocation() ? [] : [getAutomaticUpdatesSettingCopy()]),
-  {
-    title: translate('auto.components.settings.general.search.0504f69ba0', 'Check for updates'),
-    description: translate(
-      'auto.components.settings.general.search.79ff46776e',
-      'Check for app updates and install a newer Orca version.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
-      ...translateSearchKeyword('auto.components.settings.general.search.f89a94773c', 'update'),
-      ...translateSearchKeyword('auto.components.settings.general.search.9e86ccd05c', 'version'),
-      ...translateSearchKeyword(
-        'auto.components.settings.general.search.c9d8c1ce66',
-        'release notes'
-      ),
-      ...translateSearchKeyword('auto.components.settings.general.search.e49e739a59', 'download')
-    ]
-  },
-  {
-    title: getUpdateDelayTitle(),
-    description: getUpdateDelayDescription(),
-    keywords: [
-      ...translateSearchKeyword('settings.updateDelay.keywordDelay', 'delay'),
-      ...translateSearchKeyword('settings.updateDelay.keywordCooldown', 'cooldown'),
-      ...translateSearchKeyword('settings.updateDelay.keywordSecurity', 'security')
-    ]
-  }
-])
+export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() =>
+  DESKTOP_APP_UPDATES_ENABLED
+    ? [
+        ...(isWebClientLocation() ? [] : [getAutomaticUpdatesSettingCopy()]),
+        {
+          title: translate(
+            'auto.components.settings.general.search.0504f69ba0',
+            'Check for updates'
+          ),
+          description: translate(
+            'auto.components.settings.general.search.79ff46776e',
+            'Check for app updates and install a newer Orca version.'
+          ),
+          keywords: [
+            ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
+            ...translateSearchKeyword(
+              'auto.components.settings.general.search.f89a94773c',
+              'update'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.general.search.9e86ccd05c',
+              'version'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.general.search.c9d8c1ce66',
+              'release notes'
+            ),
+            ...translateSearchKeyword(
+              'auto.components.settings.general.search.e49e739a59',
+              'download'
+            )
+          ]
+        },
+        {
+          title: getUpdateDelayTitle(),
+          description: getUpdateDelayDescription(),
+          keywords: [
+            ...translateSearchKeyword('settings.updateDelay.keywordDelay', 'delay'),
+            ...translateSearchKeyword('settings.updateDelay.keywordCooldown', 'cooldown'),
+            ...translateSearchKeyword('settings.updateDelay.keywordSecurity', 'security')
+          ]
+        }
+      ]
+    : []
+)
 
 type GeneralPaneSearchOptions = {
   includeProjectRuntime?: boolean
@@ -249,7 +266,9 @@ export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() => [
 
 export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() => [
   {
-    title: translate('settings.general.about.title', 'Orca Updates'),
+    title: DESKTOP_APP_UPDATES_ENABLED
+      ? translate('settings.general.about.title', 'Orca Updates')
+      : translate('menu.about', 'About Orca'),
     keywords: [
       ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
       ...translateSearchKeyword('settings.general.search.keywords.aboutTitle', 'About'),

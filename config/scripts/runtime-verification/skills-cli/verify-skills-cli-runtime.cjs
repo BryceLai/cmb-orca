@@ -237,7 +237,7 @@ function verifySkillsCliRuntime(outDir, artifactRoot = dirname(outDir), options 
       '--skill',
       'orca-cli',
       '--agent',
-      'codex',
+      'pi',
       '--dry-run',
       '--json'
     ])

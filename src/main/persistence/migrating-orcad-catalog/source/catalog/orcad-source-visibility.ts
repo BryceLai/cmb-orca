@@ -5,7 +5,10 @@ import {
   parseExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
 
-import { getFolderWorkspaceHostId } from '../../../../../shared/sidebar-list/hosts/folder-workspace-host-id'
+import {
+  resolveFolderWorkspaceRowHost,
+  type FolderHostCatalog
+} from '../../../../../shared/folder-workspaces/folder-workspace-execution-host'
 import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
@@ -80,11 +83,8 @@ export function restrictProjectCatalogToLocalHost(): void {
   localCatalogOnly = true
 }
 
-function isLocalCatalogFolder(
-  row: FolderWorkspace,
-  group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>
-): boolean {
-  return getFolderWorkspaceHostId(row, group, LOCAL_EXECUTION_HOST_ID) === LOCAL_EXECUTION_HOST_ID
+function isLocalCatalogFolder(row: FolderWorkspace, state: FolderHostCatalog): boolean {
+  return resolveFolderWorkspaceRowHost(state, row).kind === 'local'
 }
 
 export function visibleRepos(
@@ -137,10 +137,12 @@ export function visibleFolderWorkspaces(
 ): FolderWorkspace[] {
   const folderWorkspaces = withoutWslMovedFolderWorkspaces(store.getFolderWorkspaces())
   if (localCatalogOnly) {
-    const groupById = new Map(store.getProjectGroups().map((group) => [group.id, group]))
-    return folderWorkspaces.filter((row) =>
-      isLocalCatalogFolder(row, groupById.get(row.projectGroupId) ?? {})
-    )
+    const state = {
+      folderWorkspaces,
+      repos: store.getRepos(),
+      projectGroups: store.getProjectGroups()
+    }
+    return folderWorkspaces.filter((row) => isLocalCatalogFolder(row, state))
   }
   const hidden = hiddenRetainedSourceTargetIds(getUserDataPath, store.getSshTargets())
   if (hidden.length === 0) {
@@ -168,7 +170,17 @@ export function visibleFolderWorkspace(
     return null
   }
   if (localCatalogOnly) {
-    return isLocalCatalogFolder(row, store.getProjectGroup(row.projectGroupId) ?? {}) ? row : null
+    const explicitHost = parseExecutionHostId(row.executionHostId)
+    if (explicitHost) {
+      return explicitHost.kind === 'local' ? row : null
+    }
+    return isLocalCatalogFolder(row, {
+      folderWorkspaces: [row],
+      repos: store.getRepos(),
+      projectGroups: store.getProjectGroups()
+    })
+      ? row
+      : null
   }
   const fenced = store.getSshTargets().filter((target) => target.orcadFence)
   if (fenced.length === 0) {

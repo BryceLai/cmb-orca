@@ -38,15 +38,15 @@ For local work in the caller’s project, omit `--repo` and `--project`. Pass on
 Independent new-worktree handoff:
 
 ```text
-ORCA worktree create --name <task-name> --no-parent --agent codex --prompt "<task brief>" --json
+ORCA worktree create --name <task-name> --no-parent --agent pi --prompt "<task brief>" --json
 ```
 
 Use `--no-parent` and omit `--base-branch` for independent top-level handoffs unless the user explicitly asks for stacked work, "branch from current", or a specific base. Put any current-branch context in the prompt.
 
-For a requested model or effort, such as `gpt-6-astra high`, add `--model` and `--effort` to the same command:
+To choose a model and effort, use the configured Pi model ID in `provider/model` form:
 
 ```text
-ORCA worktree create --name <task-name> --no-parent --agent codex --model gpt-6-astra --effort high --prompt "<task brief>" --json
+ORCA worktree create --name <task-name> --no-parent --agent pi --model "<provider/model>" --effort high --prompt "<task brief>" --json
 ```
 
 Read what started from `result.launch`: `outcome.kind` is `structured` (a chat) or `terminal`, `outcome.handle` is the agent handle, `receipt.detail` says why, and `prompt.outcome` says whether the brief arrived. An Orca host older than this returns the terminal handle in `result.agentTerminalHandle` and refuses `--model`/`--effort`.
@@ -54,7 +54,7 @@ Read what started from `result.launch`: `outcome.kind` is `structured` (a chat) 
 For a fresh agent in a worktree that already exists, use `agent launch`, which takes the same `--prompt`, `--model` and `--effort`:
 
 ```text
-ORCA agent launch --agent codex --worktree id:<repoId>::<worktreePath> --prompt "<task brief>" --json
+ORCA agent launch --agent pi --worktree id:<repoId>::<worktreePath> --prompt "<task brief>" --json
 ```
 
 Handoff to an agent that is already running:
@@ -122,7 +122,7 @@ Same-project creation:
 
 ```text
 ORCA worktree create --name related-task --parent-worktree active --json
-ORCA worktree create --name child-task --parent-worktree active --agent codex --prompt "hi" --json
+ORCA worktree create --name child-task --parent-worktree active --agent pi --prompt "hi" --json
 ORCA worktree create --name independent-task --no-parent --json
 ORCA worktree create --name review-task --parent-worktree active --pr 123 --json
 ```
@@ -203,8 +203,8 @@ Lineage rules:
 Agent/setup flags:
 
 ```text
-ORCA worktree create --name task --parent-worktree active --agent codex --prompt "hi" --json
-ORCA worktree create --name task --parent-worktree active --agent claude --setup run --json
+ORCA worktree create --name task --parent-worktree active --agent pi --prompt "hi" --json
+ORCA worktree create --name task --parent-worktree active --agent pi --setup run --json
 ORCA worktree create --name task --parent-worktree active --setup skip --json
 ```
 
@@ -215,7 +215,7 @@ ORCA worktree create --name task --parent-worktree active --setup skip --json
 - `--run-hooks` is a legacy alias for `--setup run` that also reveals the new worktree; use `--setup run` instead.
 - `--activate` and `--run-hooks` switch the user's view to the new worktree, so pass them only when the user asked to switch to it. `--agent` alone stays in the background.
 - Let Orca choose setup terminal placement from repo settings, including tab vs split behavior.
-- `worktree create` makes a new checkout. For a fresh agent in the **current** checkout, use `ORCA agent launch --agent codex --json`.
+- `worktree create` makes a new checkout. For a fresh agent in the **current** checkout, use `ORCA agent launch --agent pi --json`.
 
 ## Review and issue references
 
@@ -379,7 +379,7 @@ Common commands:
 ```text
 ORCA search "exact sentence an agent said" --json
 ORCA search "resolveTerminalPath" --scope conversation --json
-ORCA search "blank restore" --agent codex --since 2026-09-01T00:00:00Z --json
+ORCA search "blank restore" --agent pi --since 2026-09-01T00:00:00Z --json
 ORCA search "blank restore" --path /abs/worktree --sort newest --limit 50 --json
 ORCA search "blank restore" --cursor <cursor> --json
 ORCA search "blank restore" --environment <environmentId> --json

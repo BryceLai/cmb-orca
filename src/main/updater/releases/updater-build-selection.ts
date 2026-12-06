@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../shared/updater/desktop-app-updates-enabled'
 import { app } from 'electron'
 import {
   getVersionChannel,
@@ -86,7 +87,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
     channel: ReleaseChannel,
     options?: ReleaseBuildListOptions
   ): Promise<ReleaseBuild[]> {
-    return this.releaseBuildCache.list(channel, options)
+    return DESKTOP_APP_UPDATES_ENABLED ? this.releaseBuildCache.list(channel, options) : []
   }
 
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */

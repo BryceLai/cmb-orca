@@ -1,3 +1,4 @@
+import { DESKTOP_APP_UPDATES_ENABLED } from '../../../shared/updater/desktop-app-updates-enabled'
 import { app } from 'electron'
 import { loadElectronAutoUpdater, type ElectronAutoUpdater } from '../electron-updater-loader'
 import { statusesEqual } from '../releases/updater-fallback'
@@ -15,7 +16,7 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
   protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
     const team = this.getTeamUpdatePolicy?.()
     const currentVersion = app.getVersion()
-    if (isTeamUpdatesDisabled(team, currentVersion)) {
+    if (!DESKTOP_APP_UPDATES_ENABLED || isTeamUpdatesDisabled(team, currentVersion)) {
       return 'off'
     }
     const localMode =

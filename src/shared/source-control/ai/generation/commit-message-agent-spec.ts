@@ -159,7 +159,7 @@ export const COMMIT_MESSAGE_AGENT_SPECS: Partial<Record<TuiAgent, CommitMessageA
   })
 }
 
-export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'claude'
+export const DEFAULT_COMMIT_MESSAGE_AGENT_ID: TuiAgent = 'pi'
 
 // Their CLIs can't take the read-only tool policy, so they run only chat naming (source-control-read-only-policy.ts).
 const NAMING_ONLY_AGENT_IDS: ReadonlySet<string> = new Set<TuiAgent>(['amp', 'muse'])
@@ -195,13 +195,17 @@ export function resolveCommitMessageAgentChoice(
   if (
     defaultTuiAgent &&
     defaultTuiAgent !== 'blank' &&
-    isTuiAgentEnabled(defaultTuiAgent, disabledTuiAgents)
+    isTuiAgentEnabled(defaultTuiAgent, disabledTuiAgents) &&
+    getCommitMessageAgentSpec(defaultTuiAgent) &&
+    !isNamingOnlyTextAgent(defaultTuiAgent)
   ) {
-    return getCommitMessageAgentSpec(defaultTuiAgent) ? defaultTuiAgent : null
+    return defaultTuiAgent
   }
-  return isTuiAgentEnabled(DEFAULT_COMMIT_MESSAGE_AGENT_ID, disabledTuiAgents)
-    ? DEFAULT_COMMIT_MESSAGE_AGENT_ID
-    : null
+  return (
+    [DEFAULT_COMMIT_MESSAGE_AGENT_ID, ...listCommitMessageAgentIds()].find(
+      (agent) => !isNamingOnlyTextAgent(agent) && isTuiAgentEnabled(agent, disabledTuiAgents)
+    ) ?? null
+  )
 }
 
 export function getCommitMessageModel(

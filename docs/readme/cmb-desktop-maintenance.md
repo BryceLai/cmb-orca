@@ -8,7 +8,7 @@
 
 ## Orca Cloud 与 AI 厂商账户
 
-首版构建默认关闭 Orca 账号及云分享，保留本机 Skills、Bot、Agent 及工作区。要验证后续自建服务，在构建或者启动开发实例前设置 `ORCA_CMB_CLOUD_ENABLED=1`，并重新构建 Electron。对接时还需配置内网认证地址和客户端 ID、实现 Orca 会话接口，并为自建域名更新分享服务地址及允许列表。首版部署请勿下发要求 Orca 云登录的 `requireSignIn` 或 `allowedOrgIds` 策略。
+首版构建默认关闭 Orca 账号及云分享，保留本机 Skills、Bot、Agent 及工作区。要验证后续自建服务，在构建或者启动开发实例前设置 `ORCA_CMB_CLOUD_ENABLED=1`，并重新构建 Electron 和 CLI。对接时还需配置内网认证地址和客户端 ID、实现 Orca 会话接口，并为自建域名更新分享服务地址及允许列表。首版部署请勿下发要求 Orca 云登录的 `requireSignIn` 或 `allowedOrgIds` 策略。
 
 内网桌面版已移除内置 AI 厂商的账号管理、登录和订阅额度轮询。本地 Agent 仍可使用自身的内网配置，未来接入内网厂商时可复用 `QuotaSnapshot` 数据契约。
 
@@ -102,7 +102,7 @@ git merge --no-ff "$expected_commit"
 3. **在受限网络重跑。** 将上述资产导入同平台的干净构建环境。普通安装用 `pnpm install --offline --frozen-lockfile`，跨架构安装用 `pnpm install --offline --frozen-lockfile --cpu=current,x64,arm64`。随后执行目标打包命令。`--offline` 约束 pnpm 取包，生命周期脚本和打包器仍可能访问网络，需在断公网或仅允许内网制品源的环境验证完整构建。遇到缺项时补齐对应平台的缓存或镜像，再从干净环境重跑。
 4. **签名、验收、发包。** 从 `dist/` 取对应平台的产物，按内网分发规则完成签名后生成 SHA-256。在目标机器验收安装、启动、内网 Git、Agent / 内网模型和终端，在干净用户目录测试首次安装，再用有数据的测试配置验证升级。保留上一版签名安装包和安装前的数据备份，回退时先确认旧版本能读取当前配置，必要时恢复对应备份。
 
-在 PowerShell 可用 `Get-FileHash -Algorithm SHA256 <安装包>` 校验摘要，macOS 可用 `shasum -a 256 <安装包>`，Linux 可用 `sha256sum <安装包>`。官方发布工作流使用上游账号及发布资源。内网签名、更新源和制品发布由内网渠道负责。
+在 PowerShell 可用 `Get-FileHash -Algorithm SHA256 <安装包>` 校验摘要，macOS 可用 `shasum -a 256 <安装包>`，Linux 可用 `sha256sum <安装包>`。官方发布工作流使用上游账号及发布资源。内网构建关闭上游更新检查和版本切换。由内网渠道分发并安装验证过的制品。
 
 ### Windows x64 免安装 ZIP
 

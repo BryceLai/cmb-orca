@@ -188,7 +188,8 @@ function QuickTabBody({
     cardProps.detectedAgentIds,
     observation.preferencesInherited ? settings?.disabledTuiAgents : disabledTuiAgents,
     offeredAgentIds,
-    choicePending
+    choicePending,
+    cardProps.agentRows?.detectionTarget?.kind === 'local'
   )
   // An explicit pick stays valid where it opens as a chat without its CLI.
   const resolvedQuickAgentSelection = resolveQuickWorkspaceAgentSelection({

@@ -1,3 +1,4 @@
+import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { abortSignalReason } from '../../../shared/concurrency/abort-signal-reason'
 import {
   providerDiagnostic,
@@ -6,7 +7,7 @@ import {
 import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
 import type { SessionConfigOption } from '../generated/acp-protocol.generated'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
-import { acpSelectByCategory } from './acp-select-choices'
+import { acpSelectByCategory, isAcpModelOption } from './acp-select-choices'
 import type { AcpOptionWrite, AcpStructuredOptions } from './acp-structured-options'
 
 export type AcpOptionWriteBound = {
@@ -49,7 +50,7 @@ function assertValidWrittenConfig(
     check(key, (o) => o.id === configId)
     // An effort switch on agy re-applies the combined model variant, so check model too.
     if (key === 'effort') {
-      check('model', (o) => o.category === 'model' || o.id === 'model')
+      check('model', isAcpModelOption)
     }
   } catch (error) {
     if (key === 'effort') {
@@ -59,11 +60,15 @@ function assertValidWrittenConfig(
   }
 }
 
+type OptionConnection = Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel'> &
+  Pick<AcpStructuredConnection, 'promptAuthDiagnostic'> &
+  Partial<Pick<AcpStructuredConnection, 'subscribe'>>
+
 /** Applies a session option, skipping redundant config writes the agent already reports. */
 export async function applyAcpSessionOption(
   session: {
     spec: { agent: string }
-    connection: Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel'>
+    connection: OptionConnection
     options: AcpStructuredOptions
     syncResumeCursor?: () => void
   },
@@ -91,6 +96,13 @@ export async function applyAcpSessionOption(
   return session.options.reported()
 }
 
+function modelWriteRefusal(reason: string): AgentSessionOptionRejectedError {
+  return withProviderDiagnostic(
+    new AgentSessionOptionRejectedError(reason),
+    providerDiagnostic(reason, 'person')
+  )
+}
+
 function allowsModelWrite(options: AcpStructuredOptions, write: AcpOptionWrite): boolean {
   const value = write.method === 'model' ? write.modelId : write.value
   const allowed = options.write('model', value)
@@ -101,7 +113,7 @@ function allowsModelWrite(options: AcpStructuredOptions, write: AcpOptionWrite):
 
 /** A native setter carries its own call deadline, so an unanswered one fails only its send. */
 export async function writeAcpSessionOption(
-  connection: Pick<AcpStructuredConnection, 'setConfigOption' | 'setModel'>,
+  connection: OptionConnection,
   options: AcpStructuredOptions,
   write: AcpOptionWrite,
   { onUncertain: _retire, ...bound }: AcpOptionWriteBound & { key: string; value: string }
@@ -112,18 +124,52 @@ export async function writeAcpSessionOption(
     bound.key,
     write.method === 'config' ? write.value : write.modelId
   )
-  const policy = options.dialect.sessionModelPolicy
+  const changesModel =
+    write.method === 'model' ||
+    bound.key === 'model' ||
+    (bound.key === 'effort' &&
+      write.configId === acpSelectByCategory(options.configOptions, 'model')?.id)
+  const policy = changesModel ? options.dialect.sessionModelPolicy : undefined
   return boundAcpOptionWrite(options, bound, async () => {
+    const authDiagnostic = policy && connection.promptAuthDiagnostic?.()
+    if (authDiagnostic) {
+      throw modelWriteRefusal(authDiagnostic)
+    }
     if (policy && !allowsModelWrite(options, write)) {
-      throw new AgentSessionOptionRejectedError(policy.unavailableMessage)
+      throw modelWriteRefusal(policy.unavailableMessage)
     }
     if (write.method === 'model') {
-      await connection.setModel(write.modelId, undefined, timeoutMs)
+      if (!policy) {
+        await connection.setModel(write.modelId, undefined, timeoutMs)
+        return () => options.adoptModel(write.modelId)
+      }
+      const confirmed = () =>
+        options.reported().model === write.modelId && !connection.promptAuthDiagnostic?.()
+      if (!confirmed()) {
+        const update = Promise.withResolvers<void>()
+        const unsubscribe = connection.subscribe?.(() => {
+          if (confirmed()) {
+            update.resolve()
+          }
+        })
+        const started = performance.now()
+        try {
+          await connection.setModel(write.modelId, undefined, timeoutMs)
+          // Legacy ACP acknowledges the request without returning the current model.
+          if (!confirmed() && unsubscribe) {
+            await withTimeout(
+              update.promise,
+              Math.max(0, Math.min(500, timeoutMs - (performance.now() - started))),
+              undefined
+            )
+          }
+        } finally {
+          unsubscribe?.()
+        }
+      }
       return () => {
-        if (!policy || allowsModelWrite(options, write)) {
-          options.adoptModel(write.modelId)
-        } else if (options.reported().model !== write.modelId) {
-          throw new AgentSessionOptionRejectedError(policy.unconfirmedMessage)
+        if (!confirmed()) {
+          throw modelWriteRefusal(policy.unconfirmedMessage)
         }
       }
     }
@@ -139,9 +185,10 @@ export async function writeAcpSessionOption(
       if (policy) {
         if (
           acpSelectByCategory(result.configOptions, 'model')?.currentValue !== write.value ||
-          options.reported().model !== write.value
+          acpSelectByCategory(options.configOptions, 'model')?.currentValue !== write.value ||
+          connection.promptAuthDiagnostic?.()
         ) {
-          throw new AgentSessionOptionRejectedError(policy.unconfirmedMessage)
+          throw modelWriteRefusal(policy.unconfirmedMessage)
         }
         return
       }

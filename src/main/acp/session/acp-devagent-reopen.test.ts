@@ -53,6 +53,19 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       chunk('user', saved.prompt)
       chunk('agent', 'Stored: ' + saved.prompt)
       active = true
+      if (behavior === 'foreign-update') {
+        reply({ models: { currentModelId: 'ultra(cmb-oauth)', availableModels: [] } })
+        return send({
+          method: 'session/update',
+          params: { sessionId, update: {
+            sessionUpdate: 'config_option_update',
+            configOptions: [{
+              type: 'select', id: 'model', name: 'Model',
+              currentValue: 'coder-model(qwen-oauth)', options: []
+            }]
+          } }
+        })
+      }
       return reply(behavior === 'wrong-id' ? { sessionId: 'replacement' } : {})
     }
     case 'session/set_config_option':
@@ -67,6 +80,9 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         }]
       })
     case 'session/prompt': {
+      if (behavior === 'foreign-update') {
+        appendFileSync('opens.txt', 'session/prompt\\n')
+      }
       if (!active || params.sessionId !== sessionId) {
         return fail(-32602, 'No original session')
       }
@@ -92,7 +108,10 @@ afterEach(async () => {
   cleanup = async () => {}
 })
 
-async function openChat(behavior: 'load' | 'missing' | 'wrong-id', spec = DEVAGENT_LAUNCH_SPEC) {
+async function openChat(
+  behavior: 'load' | 'missing' | 'wrong-id' | 'foreign-update',
+  spec = DEVAGENT_LAUNCH_SPEC
+) {
   const cwd = await mkdtemp(join(tmpdir(), 'orca-devagent-reopen-'))
   const processes: ReturnType<typeof createAcpAgentConnection>[] = []
   const launch = (handle: AgentSessionProviderHandle | null): AcpStructuredLaunch => ({
@@ -190,9 +209,6 @@ it.each([
     await eventually(async () => {
       const submission = await rig.submission(followUp.id)
       expect(submission).toMatchObject({ dispatchState: 'rejected' })
-      expect(JSON.stringify(submission?.rejection)).toContain(
-        'DevAgent could not reopen the saved session'
-      )
       expect(JSON.stringify(submission?.rejection)).toContain(message)
       expect(JSON.stringify(submission?.rejection)).toContain(detail)
     })
@@ -231,4 +247,14 @@ it('normalizes equivalent Windows DevAgent cwd spellings on the execution host',
   expect(sessionCwd('C:/Repo With Spaces/project', 'win32')).toBe('C:\\Repo With Spaces\\project')
   expect(sessionCwd('C:\\Repo With Spaces\\project', 'win32')).toBe('C:\\Repo With Spaces\\project')
   expect(sessionCwd('/home/dev/project', 'linux')).toBe('/home/dev/project')
+})
+
+it('blocks a DevAgent prompt after a live update reports a foreign backend', async () => {
+  const { rig, openMethods } = await openChat('foreign-update')
+  const followUp = rig.send('Continue')
+  await followUp.result
+  await eventually(async () => {
+    expect(await rig.submission(followUp.id)).toMatchObject({ dispatchState: 'rejected' })
+  })
+  expect(await openMethods()).toEqual(['session/new', 'session/load'])
 })

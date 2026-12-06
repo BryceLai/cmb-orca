@@ -3,8 +3,10 @@ import type { SessionConfigOption } from '../generated/acp-protocol.generated'
 import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
 import { applyAcpMessageOptions } from '../turns/acp-message-execution-options'
 import { acpLaunchSpecFor } from '../launch/acp-launch-registry'
+import { restorableAcpSession, type AcpKeptAgent } from '../process/acp-kept-agent-state'
 import { AcpScriptedAgent } from '../process/testing/acp-scripted-agent.test-support'
 import { AcpSessionRuntime } from '../protocol/acp-session-runtime'
+import { AcpAuthRequiredError } from '../transport/acp-errors'
 import { applyAcpSessionOption, writeAcpSessionOption } from './acp-session-option-write'
 import { AcpStructuredOptions } from './acp-structured-options'
 
@@ -12,11 +14,28 @@ const ultra = 'ultra(cmb-oauth)'
 const pro = 'pro(cmb-oauth)'
 const other = 'coder-model(qwen-oauth)'
 
+function modelOption(currentValue: string): SessionConfigOption {
+  return { id: 'model', name: 'Model', type: 'select', currentValue, options: [] }
+}
+
+function updateOptions(
+  agent: AcpScriptedAgent,
+  sessionId: string,
+  configOptions: SessionConfigOption[]
+) {
+  agent.notify('session/update', {
+    sessionId,
+    update: { sessionUpdate: 'config_option_update', configOptions }
+  })
+}
+
 it('writes only advertised CMB tiers through the legacy ACP model setter', async () => {
   const spec = acpLaunchSpecFor('devagent')!
   const options = new AcpStructuredOptions(spec.dialect)
   const agent = new AcpScriptedAgent()
-  const connection = new AcpSessionRuntime(agent.stdout, agent.stdin)
+  const connection = new AcpSessionRuntime(agent.stdout, agent.stdin, {
+    sessionModelPolicy: spec.dialect.sessionModelPolicy
+  })
   agent.on('initialize', (frame) => agent.reply(frame, { protocolVersion: 1 }))
   agent.on('session/new', (frame) =>
     agent.reply(frame, {
@@ -32,7 +51,21 @@ it('writes only advertised CMB tiers through the legacy ACP model setter', async
       }
     })
   )
-  agent.on('session/set_model', (frame) => agent.reply(frame, {}))
+  let publishesModel = false
+  agent.on('session/set_model', (frame) => {
+    agent.reply(frame, {})
+    if (publishesModel) {
+      setImmediate(() => updateOptions(agent, 'devagent-session', [modelOption(pro)]))
+    }
+  })
+  connection.subscribe((event) => {
+    if (
+      event.kind === 'known' &&
+      event.notification.update.sessionUpdate === 'config_option_update'
+    ) {
+      options.adoptConfigOptions(event.notification.update.configOptions)
+    }
+  })
   const pick = (value: string) =>
     applyAcpSessionOption(
       { spec, options, connection },
@@ -47,10 +80,16 @@ it('writes only advertised CMB tiers through the legacy ACP model setter', async
     for (const rejected of [other, 'old(cmb-oauth)', 'fast(cmb-oauth)']) {
       await expect(pick(rejected)).rejects.toThrow(/CMB/)
     }
+    await expect(pick(pro)).rejects.toMatchObject({ name: 'AgentSessionOptionRejectedError' })
+    expect(options.read().current.model).toBe(ultra)
+    publishesModel = true
     await expect(pick(pro)).resolves.toEqual({ model: pro })
     expect(
       agent.frames.flatMap(({ method, params }) => (method === 'session/set_model' ? [params] : []))
-    ).toEqual([{ sessionId: 'devagent-session', modelId: pro }])
+    ).toEqual([
+      { sessionId: 'devagent-session', modelId: pro },
+      { sessionId: 'devagent-session', modelId: pro }
+    ])
   } finally {
     connection.close()
     agent.close()
@@ -61,7 +100,9 @@ it('reopening a DevAgent chat preserves the CLI model and only writes CMB choice
   const spec = acpLaunchSpecFor('devagent')!
   const options = new AcpStructuredOptions(spec.dialect)
   const agent = new AcpScriptedAgent()
-  const connection = new AcpSessionRuntime(agent.stdout, agent.stdin)
+  const connection = new AcpSessionRuntime(agent.stdout, agent.stdin, {
+    sessionModelPolicy: spec.dialect.sessionModelPolicy
+  })
   const sessionId = 'existing-devagent-session'
   const menu = (currentValue: string, values: string[]): SessionConfigOption[] => [
     {
@@ -119,8 +160,13 @@ it('reopening a DevAgent chat preserves the CLI model and only writes CMB choice
     options.adoptSession(started.response, 'loaded')
     expect(options.read().current.model).toBe(ultra)
     expect(options.read().models).toEqual([])
-    const saved = { model: other }
-    await expect(applyAcpMessageOptions(session, saved, pick, () => true)).resolves.toBe(true)
+    await expect(
+      applyAcpMessageOptions(session, { model: other }, pick, () => true)
+    ).rejects.toMatchObject({ name: 'AgentSessionOptionRejectedError' })
+    const saved = spec.dialect.listedSelection!({ model: other }, options.read().models)
+    await expect(
+      applyAcpMessageOptions(session, saved ?? undefined, pick, () => true)
+    ).resolves.toBe(true)
     await connection.prompt([{ type: 'text', text: 'Continue the chat' }])
     expect(agent.frames.map(({ method }) => method)).toEqual([
       'initialize',
@@ -164,8 +210,91 @@ it('reopening a DevAgent chat preserves the CLI model and only writes CMB choice
         params: { sessionId, configId: 'model-tier', value: pro }
       }
     ])
+
+    const mode: SessionConfigOption = {
+      id: 'mode',
+      name: 'Mode',
+      category: 'mode',
+      type: 'select',
+      currentValue: 'plan',
+      options: [{ value: 'plan', name: 'Plan' }]
+    }
+    agent.on('session/set_config_option', (frame) => agent.reply(frame, { configOptions: [mode] }))
+    await expect(
+      writeAcpSessionOption(
+        connection,
+        options,
+        { method: 'config', configId: 'mode', value: 'plan' },
+        { ...bound, key: 'interactionMode', value: 'plan' }
+      )
+    ).resolves.toBeUndefined()
+    expect(options.configOptions).toContainEqual(mode)
   } finally {
     connection.close()
     agent.close()
   }
+})
+
+it.each([
+  [other, ultra, false],
+  [ultra, undefined, true],
+  [undefined, undefined, true]
+] as const)(
+  'guards each prompt using raw DevAgent state (%s, %s)',
+  async (legacy, config, allowed) => {
+    const spec = acpLaunchSpecFor('devagent')!
+    const agent = new AcpScriptedAgent()
+    const connection = new AcpSessionRuntime(agent.stdout, agent.stdin, {
+      sessionModelPolicy: spec.dialect.sessionModelPolicy
+    })
+    const sessionId = 'devagent-session'
+    agent.on('initialize', (frame) => agent.reply(frame, { protocolVersion: 1 }))
+    agent.on('session/new', (frame) =>
+      agent.reply(frame, {
+        sessionId,
+        ...(legacy ? { models: { currentModelId: legacy, availableModels: [] } } : {}),
+        ...(config ? { configOptions: [modelOption(config)] } : {})
+      })
+    )
+    agent.on('session/prompt', (frame) => agent.reply(frame, { stopReason: 'end_turn' }))
+    const send = () => connection.prompt([{ type: 'text', text: 'Continue' }])
+    try {
+      await connection.start({ cwd: process.cwd(), mcpServers: [] })
+      const response = send()
+      await (allowed
+        ? expect(response).resolves.toMatchObject({ stopReason: 'end_turn' })
+        : expect(response).rejects.toBeInstanceOf(AcpAuthRequiredError))
+      updateOptions(agent, sessionId, [modelOption(other)])
+      updateOptions(agent, sessionId, [modelOption('unqualified-model')])
+      updateOptions(agent, sessionId, [])
+      await expect(send()).rejects.toBeInstanceOf(AcpAuthRequiredError)
+      expect(agent.frames.filter(({ method }) => method === 'session/prompt')).toHaveLength(
+        allowed ? 1 : 0
+      )
+    } finally {
+      connection.close()
+      agent.close()
+    }
+  }
+)
+
+it('restores CLI model evidence rather than an old kept DevAgent model request', () => {
+  const kept: AcpKeptAgent = {
+    requestFloor: 3,
+    initialize: { protocolVersion: 1 },
+    sessionStart: {
+      method: 'session/new',
+      result: {
+        sessionId: 'devagent-session',
+        models: { currentModelId: other, availableModels: [] }
+      }
+    },
+    updates: [],
+    earlierPromptId: null,
+    earlierPromptWhole: false,
+    modelId: pro
+  }
+  expect(
+    restorableAcpSession(kept, 'devagent-session', true)?.response.models?.currentModelId
+  ).toBe(other)
 })

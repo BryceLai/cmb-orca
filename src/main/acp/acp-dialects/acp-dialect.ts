@@ -271,6 +271,10 @@ export type AcpDialect = {
     ): { configOptions: SessionConfigOption[]; models: SessionModelState | null }
     unavailableMessage: string
     unconfirmedMessage: string
+    promptAuth?: {
+      backendOfModel(id: string): 'allowed' | 'foreign' | undefined
+      diagnostic: string
+    }
   }
   /** Native thinking choices remain valid across models; the agent clamps unsupported levels. */
   clampsUnlistedEffort?: true

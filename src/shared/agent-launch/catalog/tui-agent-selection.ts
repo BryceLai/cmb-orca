@@ -21,9 +21,8 @@ export function installedAgentRefusal(
   }
 }
 
-// Prefer DevAgent, then follow desktop catalog order when no default is selected.
+// Match catalog order when no default is selected.
 const TUI_AGENT_PREFERENCE_ORDER = [
-  'devagent',
   'claude',
   'claude-agent-teams',
   'openclaude',
@@ -73,13 +72,19 @@ const TUI_AGENT_PREFERENCE_ORDER = [
 
 export const TUI_AGENT_AUTO_PICK_ORDER = TUI_AGENT_PREFERENCE_ORDER.filter(isShippedTuiAgent)
 
+export const LOCAL_TUI_AGENT_AUTO_PICK_ORDER = [
+  ...(['devagent'] as const).filter(isShippedTuiAgent),
+  ...TUI_AGENT_AUTO_PICK_ORDER
+]
+
 export const DEFAULT_DISABLED_TUI_AGENTS = [] as const satisfies readonly TuiAgent[]
 
 export function pickTuiAgent(
   preferred: TuiAgent | 'blank' | null | undefined,
   detected: Iterable<TuiAgent>,
   disabled?: Iterable<unknown> | null,
-  chosenUsable?: (agent: TuiAgent) => boolean
+  chosenUsable?: (agent: TuiAgent) => boolean,
+  localDesktop = false
 ): TuiAgent | null {
   if (preferred === 'blank') {
     return null
@@ -94,7 +99,7 @@ export function pickTuiAgent(
   ) {
     return preferred
   }
-  for (const agent of TUI_AGENT_AUTO_PICK_ORDER) {
+  for (const agent of localDesktop ? LOCAL_TUI_AGENT_AUTO_PICK_ORDER : TUI_AGENT_AUTO_PICK_ORDER) {
     if (detectedSet.has(agent) && !disabledSet.has(agent)) {
       return agent
     }

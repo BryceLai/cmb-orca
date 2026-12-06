@@ -1,3 +1,4 @@
+import { pickTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -94,12 +95,12 @@ export function useOnboardingAgentSurface({
     agentDefaultSurface: 'chat' as const,
     nativeChatProviders: settings?.nativeChatProviders
   }
-  const selectedAgentOpensAsChat =
-    selectedAgent !== null &&
-    chatDetected?.includes(selectedAgent) === true &&
-    nativeChatPreferenceFor(chatSettings, selectedAgent)
-  const installedChatAgent = chatAgents.find(
-    (agent) => chatDetected?.includes(agent) && nativeChatPreferenceFor(chatSettings, agent)
+  const installedChatAgent = pickTuiAgent(
+    null,
+    (chatDetected ?? []).filter((agent) => nativeChatPreferenceFor(chatSettings, agent)),
+    settings?.disabledTuiAgents,
+    undefined,
+    true
   )
 
   // A replay's saved agent stays put until the person picks Chat again.
@@ -108,8 +109,9 @@ export function useOnboardingAgentSurface({
     if (
       pickChatAgent &&
       !agentInteractedRef.current &&
-      !selectedAgentOpensAsChat &&
-      installedChatAgent
+      !settings?.defaultTuiAgent &&
+      installedChatAgent &&
+      selectedAgent !== installedChatAgent
     ) {
       setSelectedAgent(installedChatAgent)
     }
@@ -117,7 +119,8 @@ export function useOnboardingAgentSurface({
     pickChatAgent,
     agentInteractedRef,
     installedChatAgent,
-    selectedAgentOpensAsChat,
+    selectedAgent,
+    settings?.defaultTuiAgent,
     setSelectedAgent
   ])
 

@@ -1,6 +1,7 @@
 import type { InitializeRequest, ClientCapabilities } from '../generated/acp-protocol.generated'
 import type { AcpPeerHandlers, AcpRequestContext } from '../transport/acp-json-rpc-peer'
 import type { AcpPeerOptions } from '../transport/acp-peer-limits'
+import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { AcpPermissionHandler } from './acp-permission-requests'
 
 export type AcpSessionRuntimeOptions = {
@@ -8,6 +9,7 @@ export type AcpSessionRuntimeOptions = {
   retryBusyPrompts?: boolean
   /** Allow overlapping `session/prompt` RPCs for agents that steer in place without `session/cancel`. */
   concurrentPrompts?: boolean
+  sessionModelPolicy?: AcpDialect['sessionModelPolicy']
   clientInfo?: InitializeRequest['clientInfo']
   clientCapabilities?: Pick<ClientCapabilities, 'elicitation' | '_meta'>
   peer?: AcpPeerOptions

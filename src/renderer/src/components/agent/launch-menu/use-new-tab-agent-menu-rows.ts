@@ -1,7 +1,4 @@
-import {
-  createAgentMenuTerminalPendingSelector,
-  useAgentMenuLaunchFacts
-} from './agent-menu-launch-facts'
+import { useAgentMenuLaunchFacts, useAgentMenuTerminalPending } from './agent-menu-launch-facts'
 import { buildRouteInputForStatuses } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
 import {
   useAppViewExternalStore,
@@ -12,10 +9,8 @@ import {
 import { nativeChatPreferenceFor } from '../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { AgentMenuRowsTarget, NewTabAgentMenuModel } from './new-tab-agent-menu-model'
 
-import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { readRuntimeStatusesForView } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { STRUCTURED_AGENT_SESSION_AVAILABILITY_RUNTIME_CAPABILITY as AVAILABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import * as ExecutionHost from '../../../../../shared/execution-host/execution-host'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -37,8 +32,10 @@ import {
   readLocalRuntimeCapabilityObservation,
   subscribeLocalRuntimeCapabilityObservation
 } from '@/runtime/hosts/capabilities/local-runtime-capabilities'
-import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
-import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
+import {
+  useDetectedAgents,
+  type AgentDetectionTarget
+} from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import type { AgentMenuObservationOptions } from './agent-menu-observation-options'
 import { readDetectedAgentsForTarget } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
@@ -105,15 +102,10 @@ export function useAgentMenuObservation(
       ? { kind: workspaceKindForWorktreeId(target), worktreeId: target }
       : (target?.workspace ?? { kind: 'floating' as const })
   const facts = useAgentMenuLaunchFacts(workspace)
-  const prospective = typeof target === 'string' ? undefined : target?.workspace
-  const repoId = prospective?.repoId
-  const repoHostId = prospective?.executionHostId
-  const terminalPendingSelector = useMemo(
-    () =>
-      createAgentMenuTerminalPendingSelector({ worktreeId, repoId, executionHostId: repoHostId }),
-    [worktreeId, repoId, repoHostId]
+  const terminalPending = useAgentMenuTerminalPending(
+    worktreeId,
+    typeof target === 'string' ? undefined : target?.workspace
   )
-  const terminalPending = useAppStateValueWithHostStatuses(terminalPendingSelector)
   const input = buildRouteInputForStatuses(state, hostStatuses, { agent: 'claude', workspace })
   const hostPreferences = useHostAgentMenuSettings(
     unresolvedTarget ? null : facts,
@@ -241,7 +233,8 @@ export function useAgentMenuObservation(
       unresolvedTarget ? 'unlearned' : readChatProgram(hostStatuses, agent, input, detectedIds),
     hostChatAnswer: answerFor,
     offerAgentSetup: options?.offerAgentSetup,
-    hostPlatform: facts.hostPlatform
+    hostPlatform: facts.hostPlatform,
+    localDesktop: local && !unresolvedTarget
   }).map((row) => ({ ...row, executionHostId }))
   const model: NewTabAgentMenuModel = loading
     ? {

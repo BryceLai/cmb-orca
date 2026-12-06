@@ -6,7 +6,11 @@ import {
 } from '../choices/structured-native-chat-launch-route'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import type { TuiAgent } from '../catalog/tui-agent'
-import { filterEnabledTuiAgents, TUI_AGENT_AUTO_PICK_ORDER } from '../catalog/tui-agent-selection'
+import {
+  filterEnabledTuiAgents,
+  LOCAL_TUI_AGENT_AUTO_PICK_ORDER,
+  TUI_AGENT_AUTO_PICK_ORDER
+} from '../catalog/tui-agent-selection'
 import type { AgentSessionChatProgram } from '../../agent-session/agent-discovery/agent-session-agent-availability'
 import { agentSessionInstallCommand } from '../../agent-session/lifecycle/launch/agent-session-setup-commands'
 
@@ -33,10 +37,14 @@ export const chatProgramInstalled = (program: ChatProgramObservation): boolean =
 export function orderAgentLaunchPickerAgents(
   defaultAgent: TuiAgent | 'blank' | null | undefined,
   detected: readonly TuiAgent[],
-  disabled?: Iterable<unknown> | null
+  disabled?: Iterable<unknown> | null,
+  localDesktop = false
 ): TuiAgent[] {
   const enabled = filterEnabledTuiAgents(detected, disabled)
-  const ordered = TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => enabled.includes(agent))
+  const order = localDesktop
+    ? LOCAL_TUI_AGENT_AUTO_PICK_ORDER
+    : [...TUI_AGENT_AUTO_PICK_ORDER, 'devagent' as const]
+  const ordered = order.filter((agent) => enabled.includes(agent))
   return defaultAgent && defaultAgent !== 'blank' && ordered.includes(defaultAgent)
     ? [defaultAgent, ...ordered.filter((agent) => agent !== defaultAgent)]
     : ordered
@@ -84,12 +92,15 @@ export function buildNewTabAgentMenuRows(args: {
   /** Offer chats for agents the host lacks: the chat walks through installing and signing in. */
   offerAgentSetup?: boolean
   hostPlatform?: string | null
+  localDesktop?: boolean
 }): NewTabAgentMenuRow[] {
   const { settings } = args
   const defaultAgent = settings?.defaultTuiAgent
+  const order = (agents: TuiAgent[]) =>
+    orderAgentLaunchPickerAgents(defaultAgent, agents, undefined, args.localDesktop)
   const installed = filterEnabledTuiAgents(args.detectedOnHost ?? [], settings?.disabledTuiAgents)
   if (args.hostChatAnswer('claude') === 'no-chats') {
-    return orderAgentLaunchPickerAgents(defaultAgent, installed).map((agent) => ({
+    return order(installed).map((agent) => ({
       kind: 'terminal',
       agent
     }))
@@ -150,7 +161,7 @@ export function buildNewTabAgentMenuRows(args: {
       ...chatAgents.filter((agent) => needsSetup(agent) && args.hostChatAnswer(agent) === 'yes')
     )
   }
-  const chats = orderAgentLaunchPickerAgents(defaultAgent, runnable).map((agent) => ({
+  const chats = order(runnable).map((agent) => ({
     kind: 'chat' as const,
     agent,
     ...(!args.detectedOnHost?.includes(agent) && !chatProgramInstalled(args.chatProgram(agent))
@@ -161,15 +172,12 @@ export function buildNewTabAgentMenuRows(args: {
     // Chats the host runs now lead the ones that install their agent first.
     ...chats.filter(agentMenuRowReady),
     ...chats.filter((row) => !agentMenuRowReady(row)),
-    ...orderAgentLaunchPickerAgents(defaultAgent, [...unavailable.keys()]).map((agent) => ({
+    ...order([...unavailable.keys()]).map((agent) => ({
       kind: 'chat-unavailable' as const,
       agent,
       reason: unavailable.get(agent) ?? 'not-on-host'
     })),
-    ...orderAgentLaunchPickerAgents(
-      defaultAgent,
-      installed.filter((agent) => !runnable.includes(agent))
-    ).map((agent) => ({
+    ...order(installed.filter((agent) => !runnable.includes(agent))).map((agent) => ({
       kind: 'cli' as const,
       agent,
       ...(chatToo.has(agent) ? { chat: true as const } : {})

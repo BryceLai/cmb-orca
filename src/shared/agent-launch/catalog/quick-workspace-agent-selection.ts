@@ -7,13 +7,16 @@ export function pickQuickWorkspaceAgent(
   detectedAgentIds: Iterable<TuiAgent> | null,
   disabledTuiAgents?: Iterable<unknown> | null,
   offeredAgentIds?: ReadonlySet<TuiAgent> | null,
-  chosenUsable?: (agent: TuiAgent) => boolean
+  chosenUsable?: (agent: TuiAgent) => boolean,
+  localDesktop = false
 ): TuiAgent | null {
   // Keep the pending catalog fallback until detection confirms DevAgent is installed.
-  const candidates =
-    detectedAgentIds ?? TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => agent !== 'devagent')
-  return pickTuiAgent(preferred, candidates, disabledTuiAgents, (agent) =>
-    Boolean(offeredAgentIds?.has(agent) || chosenUsable?.(agent))
+  return pickTuiAgent(
+    preferred,
+    detectedAgentIds ?? TUI_AGENT_AUTO_PICK_ORDER,
+    disabledTuiAgents,
+    (agent) => Boolean(offeredAgentIds?.has(agent) || chosenUsable?.(agent)),
+    localDesktop
   )
 }
 

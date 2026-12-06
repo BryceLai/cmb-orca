@@ -1,17 +1,16 @@
 import type { AcpDialect } from '../acp/acp-dialects/acp-dialect'
-import type { SessionConfigOption } from '../acp/generated/acp-protocol.generated'
-import { acpSelectChoices } from '../acp/options/acp-select-choices'
+import { acpSelectChoices, isAcpModelOption } from '../acp/options/acp-select-choices'
 import type { StructuredAgentListedSelection } from '../native-chat/agent-session-wire/providers/structured-agent-definition'
 
 // DevAgent v0.3.7's IDEA ACP compatibility report verified these CMB token modes.
 const cmbTokenModes = new Set(['fast(cmb-oauth)', 'pro(cmb-oauth)', 'ultra(cmb-oauth)'])
 
-function isCmbModel(id: string | undefined): id is string {
-  return id !== undefined && /^[^()\s]+\(cmb-oauth\)$/.test(id)
+function modelBackend(id: string): string | undefined {
+  return /^[^()\s]+\(([^()\s]+)\)$/.exec(id)?.[1]
 }
 
-function isModelOption(option: SessionConfigOption): boolean {
-  return option.category === 'model' || option.id === 'model'
+function isCmbModel(id: string | undefined): id is string {
+  return id !== undefined && modelBackend(id) === 'cmb-oauth'
 }
 
 export const devAgentModelPolicy: NonNullable<AcpDialect['sessionModelPolicy']> = {
@@ -19,8 +18,16 @@ export const devAgentModelPolicy: NonNullable<AcpDialect['sessionModelPolicy']> 
     'DevAgent does not offer that CMB model in this session. Choose an available CMB model or keep the CLI’s current model.',
   unconfirmedMessage:
     'DevAgent did not confirm the CMB model change. Check the current model and choose again.',
+  promptAuth: {
+    backendOfModel(id) {
+      const backend = modelBackend(id)
+      return backend === undefined ? undefined : backend === 'cmb-oauth' ? 'allowed' : 'foreign'
+    },
+    diagnostic:
+      'DevAgent reports a non-CMB backend. Sign in to CMB through your company’s DevAgent login process, then restart the DevAgent chat.'
+  },
   filter(configOptions, models) {
-    const modelOptions = configOptions.filter(isModelOption)
+    const modelOptions = configOptions.filter(isAcpModelOption)
     const model = modelOptions[0]
     const configModel = model?.type === 'select' ? model.currentValue : undefined
     const legacyCurrent = models?.currentModelId

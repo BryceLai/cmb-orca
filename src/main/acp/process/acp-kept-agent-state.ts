@@ -39,9 +39,11 @@ export function acpRelayKeep(dialect: AcpLaunchSpec['dialect']): ProviderRelayKe
   const replies = Object.entries(dialect.detachedReplies ?? {}).filter(
     ([method]) => dialect.request?.(method, {}) === undefined
   )
-  return replies.length > 0
-    ? { ...ACP_RELAY_KEEP, replies: Object.fromEntries(replies) }
-    : ACP_RELAY_KEEP
+  return {
+    ...ACP_RELAY_KEEP,
+    ...(dialect.sessionModelPolicy ? { requests: SESSION_REOPENS } : {}),
+    ...(replies.length > 0 ? { replies: Object.fromEntries(replies) } : {})
+  }
 }
 
 /** A kept state change, replayed as the `session/update` the agent sent or implied. */
@@ -213,7 +215,8 @@ function keptReopenSession(
 /** The kept session, when everything needed to carry on without asking the agent again was kept. */
 export function restorableAcpSession(
   kept: AcpKeptAgent,
-  sessionId: string | undefined
+  sessionId: string | undefined,
+  requiresModelConfirmation = false
 ): AcpSessionStarted | null {
   // One that ended while Orca was closed still opens, so its last output reaches the chat first.
   const { initialize, sessionStart, modelId } = kept
@@ -224,7 +227,7 @@ export function restorableAcpSession(
   const result = isRecord(sessionStart.result) ? sessionStart.result : null
   const models = result && isRecord(result.models) ? result.models : null
   return keptAcpSessionStart(
-    result && models && modelId !== null
+    !requiresModelConfirmation && result && models && modelId !== null
       ? { ...sessionStart, result: { ...result, models: { ...models, currentModelId: modelId } } }
       : sessionStart,
     sessionId

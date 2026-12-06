@@ -92,12 +92,16 @@ export function acpWithCurrentMode(
     : null
 }
 
+export function isAcpModelOption(option: SessionConfigOption): boolean {
+  return option.category === 'model' || option.id === 'model'
+}
+
 export function acpSelectByCategory(
   options: readonly SessionConfigOption[],
   category: string
 ): SelectOption | null {
   const option = options.find(
-    (entry) => entry.category === category || (category === 'model' && entry.id === 'model')
+    category === 'model' ? isAcpModelOption : (entry) => entry.category === category
   )
   return option?.type === 'select' ? option : null
 }

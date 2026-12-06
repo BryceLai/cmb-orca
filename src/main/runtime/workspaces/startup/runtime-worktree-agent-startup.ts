@@ -83,7 +83,13 @@ export async function resolveWorktreeStartupDraftAgent(
   } catch {
     detected = []
   }
-  return pickTuiAgent(null, detected.filter(isTuiAgent), settings.disabledTuiAgents)
+  return pickTuiAgent(
+    null,
+    detected.filter(isTuiAgent),
+    settings.disabledTuiAgents,
+    undefined,
+    !sshConnectionId && !repoIsRemote(repo)
+  )
 }
 
 export async function buildWorktreeStartupForDraft(

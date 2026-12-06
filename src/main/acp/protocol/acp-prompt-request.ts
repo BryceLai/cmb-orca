@@ -1,5 +1,6 @@
 import { delayUnlessAborted } from '../../../shared/concurrency/abort-aware-delay'
-import { AcpAgentError } from '../transport/acp-errors'
+import { AcpAgentError, AcpAuthRequiredError } from '../transport/acp-errors'
+import type { AcpSessionRuntimeOptions } from './acp-session-runtime-options'
 import type { PromptResponse } from '../generated/acp-protocol.generated'
 
 function sessionBusy(error: unknown): boolean {
@@ -19,10 +20,16 @@ export class AcpPromptRequest {
   private closedWith?: Error
   private waitingCount = 0
 
+  private readonly retryBusy: boolean
+  private readonly concurrent: boolean
+
   constructor(
-    private readonly retryBusy: boolean,
-    private readonly concurrent = false
-  ) {}
+    options: Pick<AcpSessionRuntimeOptions, 'retryBusyPrompts' | 'concurrentPrompts'>,
+    private readonly authDiagnostic?: () => string | undefined
+  ) {
+    this.retryBusy = options.retryBusyPrompts === true
+    this.concurrent = options.concurrentPrompts === true
+  }
 
   get waitingToRetry(): boolean {
     return this.waitingCount > 0
@@ -62,6 +69,10 @@ export class AcpPromptRequest {
         }
         try {
           setWaiting(false)
+          const diagnostic = this.authDiagnostic?.()
+          if (diagnostic) {
+            throw new AcpAuthRequiredError(diagnostic)
+          }
           return await request(release)
         } catch (error) {
           if (!this.retryBusy || !sessionBusy(error)) {

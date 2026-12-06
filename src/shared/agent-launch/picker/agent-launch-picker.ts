@@ -1,4 +1,8 @@
-import { parseExecutionHostId, type ExecutionHostId } from '../../execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '../../execution-host/execution-host'
 import type { TextActionPickerCatalog } from './agent-launch-picker-text-action'
 import { agentPickerLaunchChoices } from './agent-launch-picker-effective-choices'
 import { agentPickerPanelArguments } from './agent-launch-picker-arguments'
@@ -197,9 +201,12 @@ export function agentPickerEntriesFromRows(
   defaultAgent: TuiAgent | 'blank' | null | undefined
 ): AgentPickerEntry[] {
   // Why: rows are grouped by surface, so first appearance would rank every chat agent above every CLI one.
-  const entries = orderAgentLaunchPickerAgents(defaultAgent, [
-    ...new Set(rows.map((row) => row.agent))
-  ]).map((agent): AgentPickerEntry => {
+  const entries = orderAgentLaunchPickerAgents(
+    defaultAgent,
+    [...new Set(rows.map((row) => row.agent))],
+    undefined,
+    rows[0]?.executionHostId === LOCAL_EXECUTION_HOST_ID
+  ).map((agent): AgentPickerEntry => {
     const own = rows.filter((row) => row.agent === agent)
     const chatDefault = own.some((row) => row.kind === 'chat')
     const chat = own.some(agentMenuRowSupportsChat)

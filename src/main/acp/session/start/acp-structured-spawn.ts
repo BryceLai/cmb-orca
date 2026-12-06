@@ -134,6 +134,7 @@ export async function spawnAcpStructuredConnection(input: {
           clientCapabilities: withAcpUrlElicitation(spec.dialect.clientCapabilities),
           retryBusyPrompts: spec.agent === 'omp',
           concurrentPrompts: spec.dialect.promptSteers === true,
+          sessionModelPolicy: spec.dialect.sessionModelPolicy,
           ...(spec.signIn ? { signIn: spec.signIn } : {}),
           ...acpRunRequests(launch, input.getSession, input.prompts),
           onExtensionNotification: (method: string, params: unknown) =>

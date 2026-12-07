@@ -99,6 +99,7 @@ jobs:
           path: |
             ${{ runner.temp }}/cmb-review-*.png
             ${{ runner.temp }}/desktop-*-verification.json
+            ${{ runner.temp }}/desktop-*-github-netlog.json
             ${{ runner.temp }}/desktop-*-stdout.txt
             ${{ runner.temp }}/desktop-*-stderr.txt
             ${{ runner.temp }}/network-verification.json

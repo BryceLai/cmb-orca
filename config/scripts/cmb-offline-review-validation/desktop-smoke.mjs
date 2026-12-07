@@ -151,7 +151,12 @@ async function run(mode) {
     ORCA_TELEMETRY_DISABLED: '0'
   }
   delete env.ELECTRON_RUN_AS_NODE
-  const desktop = await electron.launch({ executablePath: join(appDir, 'Orca.exe'), cwd: appDir, env, timeout: 60000 })
+  const netLogPath = join(fixture, mode + '-netlog.json')
+  const desktop = await electron.launch({
+    executablePath: join(appDir, 'Orca.exe'),
+    args: ['--log-net-log=' + netLogPath, '--net-log-max-size-mb=32'],
+    cwd: appDir, env, timeout: 60000
+  })
   const child = desktop.process()
   const report = { mode, appPid: child.pid }
   const started = Date.now()
@@ -235,6 +240,26 @@ async function run(mode) {
     }
     throw error
   } finally {
+    try {
+      await desktop.evaluate(async ({ netLog }) => {
+        if (netLog.currentlyLogging) await netLog.stopLogging()
+      })
+    } catch (error) {
+      console.warn('Could not flush the Chromium traffic log:', String(error))
+    }
+    try {
+      const log = JSON.parse(readFileSync(netLogPath, 'utf8'))
+      const eventTypes = new Map(Object.entries(log.constants.logEventTypes).map(([name, id]) => [id, name]))
+      const githubEvents = log.events.flatMap(({ type, params, time, source }) => {
+        const destinations = ['url', 'host', 'host_and_port', 'destination', 'address', 'group_id'].flatMap(
+          key => typeof params?.[key] === 'string' ? [params[key]] : []
+        ).filter(value => /github\.(com|net)|githubusercontent\.com|140\.82\.112\.4/i.test(value))
+        return destinations.length ? [{ type: eventTypes.get(type), time, source, destinations: destinations.map(value => value.split(/[?#]/, 1)[0]) }] : []
+      })
+      json(join(evidence, 'desktop-' + mode + '-github-netlog.json'), githubEvents)
+    } catch (error) {
+      console.warn('Chromium traffic log could not be summarized:', String(error))
+    }
     let deadline
     try {
       await Promise.race([

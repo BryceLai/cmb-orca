@@ -30,6 +30,7 @@ import {
   explicitGhRepoHostname
 } from './gh-host-args'
 import { isGhBoundAccountError, resolveBoundGhExecEnv } from './gh-bound-account-env'
+import { nonInteractiveGhEnv } from './gh-child-environment'
 import {
   assertGhCallActive,
   createGhLogicalLifetime,
@@ -54,15 +55,6 @@ export type GhExecOptions = Omit<GitExecOptions, 'cwd' | 'stdin'> & {
   host?: string
   /** Per-project account binding; the runner resolves and injects a child-only token. */
   ghAccount?: { host: string; user: string }
-}
-
-function nonInteractiveGhEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  return {
-    ...env,
-    GH_PROMPT_DISABLED: env.GH_PROMPT_DISABLED ?? '1',
-    // Why: gh 2.91-2.92 detach `gh send-telemetry` without a console, so its tzutil child flashes a window on Windows.
-    GH_TELEMETRY: env.GH_TELEMETRY ?? 'false'
-  }
 }
 
 function ghRateLimitScope(
@@ -207,8 +199,11 @@ export async function ghExecFileWithScopeAsync(
           encoding: (options.encoding ?? 'utf-8') as BufferEncoding,
           maxBuffer: options.maxBuffer,
           timeout: timeoutMs,
-          // WSLENV is not extended, so wsl.exe-routed gh keeps the distro's proxy like WSL terminals.
-          env: nonInteractiveGhEnv(withConfiguredProxyEnv(boundEnv ?? options.env)),
+          // Keep the distro's proxy. Only the CMB gh policy is forwarded through WSLENV here.
+          env: nonInteractiveGhEnv(
+            withConfiguredProxyEnv(boundEnv ?? options.env),
+            resolved.wsl !== null
+          ),
           signal: options.signal,
           stdin: options.stdin,
           onChildTerminated: reportChildEnded,

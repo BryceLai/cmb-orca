@@ -14,39 +14,62 @@ type Backend = ReturnType<PromptAuth['backendOfModel']>
 /** Reads wire state before it is filtered for the model picker. */
 export class AcpPromptBackend {
   private sessionId?: string
+  private openingBackends?: Map<string, Backend>
   private legacyBackend: Backend
   private configBackend: Backend
 
   constructor(private readonly auth: PromptAuth) {}
 
+  beginOpen(): void {
+    this.openingBackends = new Map()
+  }
+
+  discardOpeningUpdates(): void {
+    this.openingBackends = undefined
+  }
+
   open(started: AcpSessionStarted): void {
     this.sessionId = started.sessionId
     const modelId = started.response.models?.currentModelId
     this.legacyBackend = modelId ? this.auth.backendOfModel(modelId) : undefined
-    this.configBackend = undefined
+    this.configBackend = this.openingBackends?.get(started.sessionId)
+    this.discardOpeningUpdates()
     this.observeConfig(started.response.configOptions)
   }
 
-  observeConfig(options: SessionConfigOption[] | null | undefined): void {
+  private configBackendOf(options: SessionConfigOption[] | null | undefined): Backend {
     const backends = options?.map((option) =>
       option.type === 'select' && isAcpModelOption(option)
         ? this.auth.backendOfModel(option.currentValue)
         : undefined
     )
-    // Without backend metadata a later update cannot clear an earlier foreign report.
     if (backends?.includes('foreign')) {
-      this.configBackend = 'foreign'
-    } else if (backends?.includes('allowed')) {
-      this.configBackend = 'allowed'
+      return 'foreign'
     }
+    return backends?.includes('allowed') ? 'allowed' : undefined
+  }
+
+  private observeConfig(options: SessionConfigOption[] | null | undefined): void {
+    // Without backend metadata a later update cannot clear an earlier foreign report.
+    this.configBackend = this.configBackendOf(options) ?? this.configBackend
   }
 
   onSessionEvent = (event: AcpSessionEvent): void => {
-    if (event.kind === 'known' && event.notification.sessionId === this.sessionId) {
-      const { update } = event.notification
-      if (update.sessionUpdate === 'config_option_update') {
-        this.observeConfig(update.configOptions)
-      }
+    if (event.kind !== 'known') {
+      return
+    }
+    const { sessionId, update } = event.notification
+    if (update.sessionUpdate !== 'config_option_update') {
+      return
+    }
+    const backend = this.configBackendOf(update.configOptions)
+    if (backend === undefined) {
+      return
+    }
+    if (this.sessionId === sessionId) {
+      this.configBackend = backend
+    } else {
+      this.openingBackends?.set(sessionId, backend)
     }
   }
 

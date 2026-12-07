@@ -101,6 +101,7 @@ export function AgentStep({
   // Placeholders until detection settles, so labels and the auto-pick don't flip under the pointer.
   const showSkeleton = agentSurface !== undefined && isDetecting && !hasDetected
   const selectedEntry =
+    !isDetecting &&
     selectedAgent &&
     !availableDetected.has(selectedAgent) &&
     (!chatMode || !chatAgents.includes(selectedAgent) || chatDetected !== null)

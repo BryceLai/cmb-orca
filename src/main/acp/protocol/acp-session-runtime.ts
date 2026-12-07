@@ -162,8 +162,9 @@ export class AcpSessionRuntime {
       return Promise.resolve(this.started)
     }
     this.starting ??= this.initialize()
-      .then((initialized) =>
-        setupAcpSession(
+      .then((initialized) => {
+        this.promptBackend?.beginOpen()
+        return setupAcpSession(
           initialized,
           options,
           (method, params, schema, accepted) => this.call(method, params, schema, accepted),
@@ -173,8 +174,9 @@ export class AcpSessionRuntime {
             this.started = started
           }
         )
-      )
+      })
       .catch((error) => {
+        this.promptBackend?.discardOpeningUpdates()
         this.starting = undefined
         throw error
       })

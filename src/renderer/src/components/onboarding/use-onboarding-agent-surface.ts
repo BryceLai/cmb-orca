@@ -21,6 +21,8 @@ import {
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { relearnHostStructuredAgents } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { useAppStore } from '@/store'
+import { getLocalAgentPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
+import { localAgentInventoryContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import { readNativeDetectedAgents } from '@/store/slices/agent-inventory/local-detected-agent-store-state'
 import type { AgentSurface } from './use-onboarding-flow-types'
 
@@ -49,10 +51,17 @@ export function useChatAgentDetection() {
   }, [])
   const refreshDetectedAgents = useCallback(
     (...args: Parameters<typeof refreshLocalAgents>) => {
+      const context = getLocalAgentPreflightContext(
+        useAppStore.getState(),
+        undefined,
+        undefined,
+        args[0]
+      )
+      const localDesktop = localAgentInventoryContextKey(context) === 'host'
       const refresh = refreshLocalAgents(...args)
       // Joins the refresh on native hosts; under WSL it re-reads the separate native inventory.
       void refreshNativeDetectedAgents()
-      return refresh
+      return refresh.then((ids) => ({ ids, localDesktop }))
     },
     [refreshLocalAgents, refreshNativeDetectedAgents]
   )

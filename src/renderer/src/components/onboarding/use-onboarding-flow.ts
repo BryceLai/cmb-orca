@@ -232,7 +232,7 @@ export function useOnboardingFlow(
     didAutoSelectRef.current = true
     // Refresh PATH on mount; pre-hydration session-cache entries can falsely report no agents.
     // First-run setup is a user act: it may start the default WSL distro to find its agents.
-    void refreshDetectedAgents(undefined, { wakeWslDistro: true }).then((ids) => {
+    void refreshDetectedAgents(undefined, { wakeWslDistro: true }).then(({ ids, localDesktop }) => {
       const latest = useAppStore.getState().settings
       if (
         agentInteractedRef.current ||
@@ -241,7 +241,7 @@ export function useOnboardingFlow(
       ) {
         return
       }
-      setSelectedAgent(pickTuiAgent(null, ids, latest?.disabledTuiAgents, undefined, true))
+      setSelectedAgent(pickTuiAgent(null, ids, latest?.disabledTuiAgents, undefined, localDesktop))
     })
   }, [refreshDetectedAgents])
 

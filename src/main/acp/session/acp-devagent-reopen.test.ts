@@ -53,9 +53,11 @@ createInterface({ input: process.stdin }).on('line', (line) => {
       chunk('user', saved.prompt)
       chunk('agent', 'Stored: ' + saved.prompt)
       active = true
-      if (behavior === 'foreign-update') {
-        reply({ models: { currentModelId: 'ultra(cmb-oauth)', availableModels: [] } })
-        return send({
+      if (behavior === 'foreign-update' || behavior === 'early-foreign-update') {
+        if (behavior === 'foreign-update') {
+          reply({ models: { currentModelId: 'ultra(cmb-oauth)', availableModels: [] } })
+        }
+        send({
           method: 'session/update',
           params: { sessionId, update: {
             sessionUpdate: 'config_option_update',
@@ -65,6 +67,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
             }]
           } }
         })
+        if (behavior === 'early-foreign-update') {
+          reply({})
+        }
+        return
       }
       return reply(behavior === 'wrong-id' ? { sessionId: 'replacement' } : {})
     }
@@ -80,7 +86,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         }]
       })
     case 'session/prompt': {
-      if (behavior === 'foreign-update') {
+      if (behavior === 'foreign-update' || behavior === 'early-foreign-update') {
         appendFileSync('opens.txt', 'session/prompt\\n')
       }
       if (!active || params.sessionId !== sessionId) {
@@ -109,7 +115,7 @@ afterEach(async () => {
 })
 
 async function openChat(
-  behavior: 'load' | 'missing' | 'wrong-id' | 'foreign-update',
+  behavior: 'load' | 'missing' | 'wrong-id' | 'foreign-update' | 'early-foreign-update',
   spec = DEVAGENT_LAUNCH_SPEC
 ) {
   const cwd = await mkdtemp(join(tmpdir(), 'orca-devagent-reopen-'))
@@ -244,17 +250,22 @@ it.each([DEVAGENT_LAUNCH_SPEC, QWEN_CODE_LAUNCH_SPEC])(
 
 it('normalizes equivalent Windows DevAgent cwd spellings on the execution host', () => {
   const sessionCwd = DEVAGENT_LAUNCH_SPEC.dialect.sessionCwd!
-  expect(sessionCwd('C:/Repo With Spaces/project', 'win32')).toBe('C:\\Repo With Spaces\\project')
+  expect(sessionCwd('C:/Repo With Spaces/project/', 'win32')).toBe('C:\\Repo With Spaces\\project')
   expect(sessionCwd('C:\\Repo With Spaces\\project', 'win32')).toBe('C:\\Repo With Spaces\\project')
+  expect(sessionCwd('C:/', 'win32')).toBe('C:\\')
+  expect(sessionCwd('//server/share/', 'win32')).toBe('\\\\server\\share\\')
   expect(sessionCwd('/home/dev/project', 'linux')).toBe('/home/dev/project')
 })
 
-it('blocks a DevAgent prompt after a live update reports a foreign backend', async () => {
-  const { rig, openMethods } = await openChat('foreign-update')
-  const followUp = rig.send('Continue')
-  await followUp.result
-  await eventually(async () => {
-    expect(await rig.submission(followUp.id)).toMatchObject({ dispatchState: 'rejected' })
-  })
-  expect(await openMethods()).toEqual(['session/new', 'session/load'])
-})
+it.each(['foreign-update', 'early-foreign-update'] as const)(
+  'blocks a DevAgent prompt after a %s backend report',
+  async (behavior) => {
+    const { rig, openMethods } = await openChat(behavior)
+    const followUp = rig.send('Continue')
+    await followUp.result
+    await eventually(async () => {
+      expect(await rig.submission(followUp.id)).toMatchObject({ dispatchState: 'rejected' })
+    })
+    expect(await openMethods()).toEqual(['session/new', 'session/load'])
+  }
+)

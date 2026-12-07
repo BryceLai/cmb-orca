@@ -5,6 +5,16 @@ import { writeFolderContextFile } from '../acp/launch/acp-folder-context-file'
 import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import { devAgentListedSelection, devAgentModelPolicy } from './devagent-acp-model-policy'
 
+function devAgentSessionCwd(cwd: string, platform: NodeJS.Platform): string {
+  if (platform !== 'win32') {
+    return cwd
+  }
+  const normalized = win32.normalize(cwd)
+  return normalized !== win32.parse(normalized).root && normalized.endsWith(win32.sep)
+    ? normalized.slice(0, -1)
+    : normalized
+}
+
 export const DEVAGENT_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'devagent',
   command: 'devagent',
@@ -15,7 +25,7 @@ export const DEVAGENT_LAUNCH_SPEC: AcpLaunchSpec = {
     listedSelection: devAgentListedSelection,
     withheldCommands: ['model'],
     reopenRequiresSavedSession: true,
-    sessionCwd: (cwd, platform) => (platform === 'win32' ? win32.normalize(cwd) : cwd)
+    sessionCwd: devAgentSessionCwd
   },
   loginCommand: agentSessionSetupFor('devagent')?.loginCommand ?? [],
   account: directoryAccountBinding('DEVAGENT_HOME', (homePath) => join(homePath, '.devagent')),

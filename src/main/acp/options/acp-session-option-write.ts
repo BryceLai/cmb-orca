@@ -130,7 +130,8 @@ export async function writeAcpSessionOption(
     (bound.key === 'effort' &&
       write.configId === acpSelectByCategory(options.configOptions, 'model')?.id)
   const policy = changesModel ? options.dialect.sessionModelPolicy : undefined
-  return boundAcpOptionWrite(options, bound, async () => {
+  let awaitingModelConfirmation = false
+  const send = async (deadline: number): Promise<() => void> => {
     const authDiagnostic = policy && connection.promptAuthDiagnostic?.()
     if (authDiagnostic) {
       throw modelWriteRefusal(authDiagnostic)
@@ -152,16 +153,12 @@ export async function writeAcpSessionOption(
             update.resolve()
           }
         })
-        const started = performance.now()
         try {
           await connection.setModel(write.modelId, undefined, timeoutMs)
           // Legacy ACP acknowledges the request without returning the current model.
           if (!confirmed() && unsubscribe) {
-            await withTimeout(
-              update.promise,
-              Math.max(0, Math.min(500, timeoutMs - (performance.now() - started))),
-              undefined
-            )
+            awaitingModelConfirmation = true
+            await withTimeout(update.promise, Math.max(0, deadline - performance.now()), undefined)
           }
         } finally {
           unsubscribe?.()
@@ -195,7 +192,10 @@ export async function writeAcpSessionOption(
       assertValidWrittenConfig(options, bound.key, write.configId, result.configOptions)
       options.adoptConfigOptions(result.configOptions)
     }
-  })
+  }
+  return boundAcpOptionWrite(options, bound, send, () =>
+    policy && awaitingModelConfirmation ? modelWriteRefusal(policy.unconfirmedMessage) : undefined
+  )
 }
 
 /** Only the current, still-awaited write may establish reusable option proof. */
@@ -203,12 +203,14 @@ export function boundAcpOptionWrite(
   options: AcpStructuredOptions,
   bound: AcpOptionWriteBound & { key: string; value: string },
   /** Resolves to the proof's adoption; a returned model marks selector proof. */
-  send: () => Promise<() => string | void>
+  send: (deadline: number) => Promise<() => string | void>,
+  deadlineError?: () => Error | undefined
 ): Promise<void> {
   const { agent, timeoutMs, signal } = bound
   if (signal?.aborted) {
     return Promise.reject(abortSignalReason(signal))
   }
+  const deadline = performance.now() + timeoutMs
   const revision = ++options.writeRevision
   options.invalidateInput(bound.key)
   options.writing += 1
@@ -222,7 +224,7 @@ export function boundAcpOptionWrite(
       if (failed) {
         throw new Error(`${agent} option write was withdrawn before it was sent`)
       }
-      native = send()
+      native = send(deadline)
       // Orca's own write stays in flight until the agent answers, so its echo is not drift.
       const released = (): void => {
         options.writing -= 1
@@ -267,7 +269,11 @@ export function boundAcpOptionWrite(
       }
     }
     const timer = setTimeout(
-      () => fail(new Error(`${agent} did not answer an option write within ${timeoutMs}ms`)),
+      () =>
+        fail(
+          deadlineError?.() ??
+            new Error(`${agent} did not answer an option write within ${timeoutMs}ms`)
+        ),
       timeoutMs
     )
     const settle = (): void => {

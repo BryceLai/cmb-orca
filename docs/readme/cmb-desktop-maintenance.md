@@ -175,6 +175,7 @@ node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.F
 | Electron Crashpad     | 启动时启用崩溃捕获                                                                    | 本地保留转储，上传关闭                                                                                         |
 | 主进程 Linear 登录    | 启动约 30 秒后或系统唤醒时，使用旧配置中的登录信息向 `api.linear.app` 刷新到期凭据    | 跳过定时和唤醒刷新                                                                                             |
 | GitHub PR 与 CI       | 激活工作区、刷新 PR 卡片和检查状态时，Orca 可经 `gh` 查询 GitHub                      | 调用前拒绝公网 GitHub 和未指定主机的请求。显式配置内网 GitHub 主机后可以继续查询，并关闭子进程的版本检查和遥测 |
+| 项目头像和网站图标    | 导入 GitHub 项目时，桌面可能下载仓库头像。旧配置也可能引用 Google 网站图标服务        | 关闭公网图标加载。保留本地图片和显式内网 GitHub 主机的头像                                                     |
 
 使用临时用户目录分别验证首次启动和升级场景。升级样本应启用旧版自动更新、Agent CLI 检查、Agent 状态规则刷新和遥测，并记录启动及至少一分钟的后台网络事件。观察 Orca 主进程、Chromium 网络进程及 Orca 启动的后台命令的目的地，记录被拦截的尝试。通过项目的已配置内网 Git 远端执行一次 Fetch，核对远端引用更新。Windows 上另用已有 WSL 发行版打开普通本机终端，执行一条命令并确认退出状态。
 
@@ -231,6 +232,8 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 
 - Windows x64 包由 `ac5c8d2d34cd72142184940f2f0de291eb2c4f1a` 断网重建，校验包内 scrcpy 和 Windows x64 程序入口。重新组装桌面、Pi r3 及其他四份独立资源，六份 ZIP 的 SHA-256 均已核对。DevAgent 随当前 CMB 基线保留，由用户自行安装。[构建回执与产物](https://github.com/BryceLai/cmb-orca/actions/runs/47728097496)
 - Windows runner 使用断网环境验证了 Pi 1.8.0、Qwen Code 0.29.5、Kimi 2.9.0、DSH 0.2.2-rc.5 和 DSH TUI 0.20.2 的真实安装、用户 PATH 和命令版本。该轮结果记录的是安装与命令发现。[安装记录](https://github.com/BryceLai/cmb-orca/actions/runs/47727034814/artifacts/16020003943)
+- 源码 `ac5c8d2d34c` 的桌面 ZIP 通过原生 Windows 的真实 Agent 识别、两个内置 Skills 实装、项目 Skill 发现、模型 ZIP 导入及录音转写，以及本地插件和浏览器扩展导入。扩大审计后发现一次被防火墙阻断的 GitHub HTTPS 连接，触发了公网项目图标修订。[运行验收与网络事件](https://github.com/BryceLai/cmb-orca/actions/runs/47732108517/artifacts/16022676942)
+- 公网图标修订版从源码 `fe5717d8dc93a27855737c3ae11917235af1a7ee` 断网重建。Windows x64 复测通过四个 Agent 的真实安装和发现、两个内置 Skills 的设置页安装、项目 Skill 发现、模型 ZIP 导入、录音转写、本地插件和扩展导入。错误模型 ZIP 被拒绝，已有模型保留。干净与升级配置各观察 65 秒，关联 163 条进程记录，记录 12 次探针拦截，Orca 及其后台子进程公网连接尝试为 0 次。[构建回执](https://github.com/BryceLai/cmb-orca/actions/runs/47734139966/artifacts/16022729507) · [Windows 复测凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47734139966/artifacts/16024475628)
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

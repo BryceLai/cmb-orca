@@ -258,6 +258,7 @@ export const electronViteConfig: UserConfig = {
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
+      CMB_DISABLE_BACKGROUND_PUBLIC_REQUESTS: 'true',
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       CMB_ORCA_CLOUD_ENABLED: CMB_ORCA_CLOUD_ENABLED_LITERAL,
       CMB_DISABLE_DESKTOP_APP_UPDATES: 'true',

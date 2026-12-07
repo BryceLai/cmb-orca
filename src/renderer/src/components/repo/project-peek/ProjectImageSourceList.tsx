@@ -6,6 +6,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useLatestHandler } from '@/lib/use-latest-handler'
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../../../shared/orca-profiles/background-public-requests-enabled'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import {
   githubAvatarIcon,
@@ -192,27 +193,29 @@ export function ProjectImageSourceList({
           }}
         />
       ) : null}
-      <SourceRow
-        thumb={
-          source === 'favicon' && repoIcon ? (
-            <SourceThumb repoIcon={repoIcon} />
-          ) : (
-            <PlaceholderThumb icon={Globe} />
-          )
-        }
-        label={t('auto.components.repo.ProjectPeek.websiteIcon', 'Website icon')}
-        // The open field already shows the domain.
-        detail={websiteOpen ? undefined : activeDomain || undefined}
-        active={source === 'favicon'}
-        expanded={websiteOpen}
-        onClick={() => {
-          setSizeError(false)
-          cancelFetch()
-          focusFieldRef.current = !websiteOpen
-          setWebsiteOpen(!websiteOpen)
-        }}
-      />
-      {websiteOpen ? (
+      {BACKGROUND_PUBLIC_REQUESTS_ENABLED && (
+        <SourceRow
+          thumb={
+            source === 'favicon' && repoIcon ? (
+              <SourceThumb repoIcon={repoIcon} />
+            ) : (
+              <PlaceholderThumb icon={Globe} />
+            )
+          }
+          label={t('auto.components.repo.ProjectPeek.websiteIcon', 'Website icon')}
+          // The open field already shows the domain.
+          detail={websiteOpen ? undefined : activeDomain || undefined}
+          active={source === 'favicon'}
+          expanded={websiteOpen}
+          onClick={() => {
+            setSizeError(false)
+            cancelFetch()
+            focusFieldRef.current = !websiteOpen
+            setWebsiteOpen(!websiteOpen)
+          }}
+        />
+      )}
+      {BACKGROUND_PUBLIC_REQUESTS_ENABLED && websiteOpen ? (
         <form
           className="mt-[3px] mb-0.5"
           onSubmit={(event) => {

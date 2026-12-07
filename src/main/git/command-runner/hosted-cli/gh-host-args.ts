@@ -1,4 +1,5 @@
 import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../../shared/orca-profiles/background-public-requests-enabled'
+import { isPublicGitHubHost } from '../../../../shared/github/repositories/repository-identity'
 import { findGhApiEndpoint, isGhLocalOnlyCommand } from './gh-rate-limit-breaker'
 
 function hasGhHostnameFlag(args: readonly string[]): boolean {
@@ -123,10 +124,7 @@ export function assertCmbGhHostAvailable(args: readonly string[]): void {
     if (endpoint && URL.canParse(endpoint)) {
       hosts.push(new URL(endpoint).hostname)
     }
-    if (
-      hosts.length === 0 ||
-      hosts.some((host) => /(?:^|\.)(?:github\.com|ghe\.com)\.?(?::\d+)?$/i.test(host))
-    ) {
+    if (hosts.length === 0 || hosts.some(isPublicGitHubHost)) {
       throw Object.assign(
         new Error(
           'Orca can query GitHub only on an explicitly configured internal host in CMB offline mode.'

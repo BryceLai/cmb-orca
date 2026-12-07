@@ -1,4 +1,6 @@
 import { validateRasterImageDataUri } from '../../file-preview/image-data-uri'
+import { isPublicGitHubHost } from '../../github/repositories/repository-identity'
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../orca-profiles/background-public-requests-enabled'
 
 export type RepoIconImageSource = 'upload' | 'file' | 'favicon' | 'github'
 
@@ -18,7 +20,7 @@ const isRepoIconImageSource = (value: string): value is RepoIconImageSource =>
 
 export function faviconUrlFromWebsite(rawUrl: string): string | null {
   const trimmed = rawUrl.trim()
-  if (!trimmed) {
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED || !trimmed) {
     return null
   }
 
@@ -45,14 +47,35 @@ export function githubAvatarSlug(
   return renamedFork ? origin : (upstream ?? origin ?? null)
 }
 
-export function githubAvatarIcon(slug: GitHubAvatarSlug): RepoIcon {
+export function githubAvatarIcon(slug: GitHubAvatarSlug): RepoIcon | null {
   const host = normalizeGitHubAvatarHost(slug.host)
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED && isPublicGitHubHost(host)) {
+    return null
+  }
   return {
     type: 'image',
     src: `https://${host}/${encodeURIComponent(slug.owner)}.png?size=64`,
     source: 'github',
     label: `${slug.owner}/${slug.repo}`
   }
+}
+
+export function repoIconImageSrc(icon: RepoIcon | null | undefined): string | null {
+  if (icon?.type !== 'image') {
+    return null
+  }
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED) {
+    if (icon.source === 'favicon') {
+      return null
+    }
+    if (
+      icon.source === 'github' &&
+      (!URL.canParse(icon.src) || isPublicGitHubHost(new URL(icon.src).host))
+    ) {
+      return null
+    }
+  }
+  return icon.src
 }
 
 function normalizeGitHubAvatarHost(rawHost?: string): string {

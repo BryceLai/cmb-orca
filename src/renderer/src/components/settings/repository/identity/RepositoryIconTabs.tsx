@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Github, Image, Link2 } from 'lucide-react'
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../../../../shared/orca-profiles/background-public-requests-enabled'
 import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
@@ -93,27 +94,29 @@ export function RepositoryIconTabs({
           <Image className="size-3.5" />
           {t('auto.components.settings.RepositoryIconPicker.381b4844fd', 'Upload PNG')}
         </Button>
-        <div className="flex gap-2">
-          <Input
-            value={website}
-            onChange={(event) => setWebsite(event.target.value)}
-            placeholder={t(
-              'auto.components.settings.RepositoryIconPicker.03ca1a4e9b',
-              'example.com'
-            )}
-            className="h-9 text-sm"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-9 gap-2"
-            onClick={handleUseWebsiteFavicon}
-          >
-            <Link2 className="size-3.5" />
-            {t('auto.components.settings.RepositoryIconPicker.cc1286e263', 'Favicon')}
-          </Button>
-        </div>
+        {BACKGROUND_PUBLIC_REQUESTS_ENABLED && (
+          <div className="flex gap-2">
+            <Input
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+              placeholder={t(
+                'auto.components.settings.RepositoryIconPicker.03ca1a4e9b',
+                'example.com'
+              )}
+              className="h-9 text-sm"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-2"
+              onClick={handleUseWebsiteFavicon}
+            >
+              <Link2 className="size-3.5" />
+              {t('auto.components.settings.RepositoryIconPicker.cc1286e263', 'Favicon')}
+            </Button>
+          </div>
+        )}
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.RepositoryIconPicker.fde066a63b',

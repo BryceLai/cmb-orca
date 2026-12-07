@@ -34,12 +34,23 @@ try {
   New-NetFirewallRule -DisplayName 'CI DNS resolution' -Group $ruleGroup -Direction Outbound -Action Allow -Program "$env:SystemRoot\System32\svchost.exe" -Service Dnscache -Protocol UDP -RemotePort 53 | Out-Null
   Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultOutboundAction Block
   $probeTime = Get-Date
+  $nodePath = (Get-Command node.exe).Source
+  New-NetFirewallRule -DisplayName 'CMB runtime negative control' -Group $ruleGroup -Direction Outbound -Action Block -Program $nodePath -RemoteAddress Internet | Out-Null
   $PSNativeCommandUseErrorActionPreference = $false
   node -e "const s=require('net').connect(443,'registry.npmjs.org');s.setTimeout(5000);s.on('error',()=>process.exit(42));s.on('timeout',()=>process.exit(43));s.on('connect',()=>process.exit(44))"
   $probeCode = $LASTEXITCODE
   $PSNativeCommandUseErrorActionPreference = $true
-  $probeEvents = @(Read-AuditEvents 5157 $probeTime | Where-Object { $_.Application -match '\\node\.exe$' })
-  $probeProcesses = @(Read-AuditEvents 4688 $probeTime | Where-Object { $_.NewProcessName -match '\\node\.exe$' })
+  Remove-NetFirewallRule -DisplayName 'CMB runtime negative control'
+  $deadline = [datetime]::UtcNow.AddSeconds(12)
+  do {
+    $networkEvents = @(Read-AuditEvents 5157 $probeTime)
+    $createdProcesses = @(Read-AuditEvents 4688 $probeTime)
+    $probeEvents = @($networkEvents | Where-Object { $_.Application -match '\\node\.exe$' })
+    $probeProcesses = @($createdProcesses | Where-Object { $_.NewProcessName -match '\\node\.exe$' })
+    if ($probeEvents.Count -gt 0 -and $probeProcesses.Count -gt 0) { break }
+    Start-Sleep -Milliseconds 250
+  } while ([datetime]::UtcNow -lt $deadline)
+  Write-Host "Probe exit $probeCode, 5157 total $($networkEvents.Count) matched $($probeEvents.Count), 4688 total $($createdProcesses.Count) matched $($probeProcesses.Count)"
   if ($probeCode -ne 42 -or !$probeEvents.Count -or !$probeProcesses.Count) { throw 'Network or process-creation negative control failed' }
   $probeIds = @($probeProcesses | ForEach-Object { Convert-AuditPid $_.NewProcessId })
   if (!($probeEvents | Where-Object { (Convert-AuditPid $_.ProcessID) -in $probeIds })) { throw 'Could not correlate process creation and blocked connection' }

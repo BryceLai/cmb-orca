@@ -165,16 +165,16 @@ node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.F
 
 #### Orca 启动与后台请求
 
-| 请求归属              | 原触发条件与目的地                                                                    | CMB 桌面版                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 主进程桌面更新        | 启动后检查、定时检查和更新提示，访问 GitHub Releases 与 `orca.dev`                    | 沿用 CMB 桌面更新开关                                                            |
-| 主进程托管 WSL 策略   | Windows 打包版且托管 WSL 启动门开启时，启动后及定时刷新 GitHub Releases 策略          | 跳过刷新。普通本机 WSL 终端沿用本机发行版和 Shell 设置                           |
-| 主进程 Agent 状态规则 | 打包版启动、刷新设置变更和定时检查，访问 GitHub Releases                              | 可读取随包规则、本地覆盖和符合版本条件的本地缓存                                 |
-| Orca 管理的 Agent CLI | 桌面启动后或启动聊天时检查已安装 CLI，使用各 Agent 的发布源及 GitHub 上的模型版本清单 | 停止后台版本检查与 Orca 管理副本的自动更新                                       |
-| PostHog 遥测          | 首个窗口启动后初始化，使用 `us.i.posthog.com`                                         | 关闭发送。旧配置中的同意状态无法恢复发送                                         |
-| Electron Crashpad     | 启动时启用崩溃捕获                                                                    | 本地保留转储，上传关闭                                                           |
-| 主进程 Linear 登录    | 启动约 30 秒后或系统唤醒时，使用旧配置中的登录信息向 `api.linear.app` 刷新到期凭据    | 跳过定时和唤醒刷新                                                               |
-| GitHub PR 与 CI       | 激活工作区、刷新 PR 卡片和检查状态时，Orca 可经 `gh` 查询 GitHub                      | 调用前拒绝公网 GitHub 和未指定主机的请求。显式配置内网 GitHub 主机后可以继续查询 |
+| 请求归属              | 原触发条件与目的地                                                                    | CMB 桌面版                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 主进程桌面更新        | 启动后检查、定时检查和更新提示，访问 GitHub Releases 与 `orca.dev`                    | 沿用 CMB 桌面更新开关                                                                                          |
+| 主进程托管 WSL 策略   | Windows 打包版且托管 WSL 启动门开启时，启动后及定时刷新 GitHub Releases 策略          | 跳过刷新。普通本机 WSL 终端沿用本机发行版和 Shell 设置                                                         |
+| 主进程 Agent 状态规则 | 打包版启动、刷新设置变更和定时检查，访问 GitHub Releases                              | 可读取随包规则、本地覆盖和符合版本条件的本地缓存                                                               |
+| Orca 管理的 Agent CLI | 桌面启动后或启动聊天时检查已安装 CLI，使用各 Agent 的发布源及 GitHub 上的模型版本清单 | 停止后台版本检查与 Orca 管理副本的自动更新                                                                     |
+| PostHog 遥测          | 首个窗口启动后初始化，使用 `us.i.posthog.com`                                         | 关闭发送。旧配置中的同意状态无法恢复发送                                                                       |
+| Electron Crashpad     | 启动时启用崩溃捕获                                                                    | 本地保留转储，上传关闭                                                                                         |
+| 主进程 Linear 登录    | 启动约 30 秒后或系统唤醒时，使用旧配置中的登录信息向 `api.linear.app` 刷新到期凭据    | 跳过定时和唤醒刷新                                                                                             |
+| GitHub PR 与 CI       | 激活工作区、刷新 PR 卡片和检查状态时，Orca 可经 `gh` 查询 GitHub                      | 调用前拒绝公网 GitHub 和未指定主机的请求。显式配置内网 GitHub 主机后可以继续查询，并关闭子进程的版本检查和遥测 |
 
 使用临时用户目录分别验证首次启动和升级场景。升级样本应启用旧版自动更新、Agent CLI 检查、Agent 状态规则刷新和遥测，并记录启动及至少一分钟的后台网络事件。观察 Orca 主进程、Chromium 网络进程及 Orca 启动的后台命令的目的地，记录被拦截的尝试。通过项目的已配置内网 Git 远端执行一次 Fetch，核对远端引用更新。Windows 上另用已有 WSL 发行版打开普通本机终端，执行一条命令并确认退出状态。
 
@@ -229,7 +229,8 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 
 #### 2026-12-07 审查修订版
 
-- Windows x64 包由 `6bb12d22ef03810dc6b50de6f1977ecdf9d13352` 断网重建，校验包内 scrcpy 和 Windows x64 程序入口。同一份桌面 ZIP 和原五份独立资源重新组装，六份 ZIP 的 SHA-256 均已核对。[构建回执与产物](https://github.com/BryceLai/cmb-orca/actions/runs/47724683625)
+- Windows x64 包由 `ac5c8d2d34cd72142184940f2f0de291eb2c4f1a` 断网重建，校验包内 scrcpy 和 Windows x64 程序入口。重新组装桌面、Pi r3 及其他四份独立资源，六份 ZIP 的 SHA-256 均已核对。DevAgent 随当前 CMB 基线保留，由用户自行安装。[构建回执与产物](https://github.com/BryceLai/cmb-orca/actions/runs/47728097496)
+- Windows runner 使用断网环境验证了 Pi 1.8.0、Qwen Code 0.29.5、Kimi 2.9.0、DSH 0.2.2-rc.5 和 DSH TUI 0.20.2 的真实安装、用户 PATH 和命令版本。该轮结果记录的是安装与命令发现。[安装记录](https://github.com/BryceLai/cmb-orca/actions/runs/47727034814/artifacts/16020003943)
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

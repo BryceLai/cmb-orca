@@ -56,6 +56,12 @@ try {
   if (!($probeEvents | Where-Object { (Convert-AuditPid $_.ProcessID) -in $probeIds })) { throw 'Could not correlate process creation and blocked connection' }
 
   & (Join-Path $PSScriptRoot 'install-agents.ps1')
+  $executable = Join-Path $AppDirectory 'Orca.exe'
+  $companionCommands = @(Get-Command gh.exe,git.exe,wsl.exe -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -ExpandProperty Source -Unique)
+  foreach ($application in @($executable) + $companionCommands) {
+    New-NetFirewallRule -DisplayName "CMB audit $application" -Group $ruleGroup -Direction Outbound -Action Block -Program $application -RemoteAddress Internet | Out-Null
+  }
   $start = Get-Date
   $smokeError = $null
   try { node $SmokeFile $AppDirectory $env:RUNNER_TEMP }
@@ -63,7 +69,6 @@ try {
 
   $owned = [Collections.Generic.HashSet[long]]::new()
   $processes = [Collections.Generic.List[object]]::new()
-  $executable = Join-Path $AppDirectory 'Orca.exe'
   foreach ($event in @(Read-AuditEvents 4688 $start)) {
     $childId = Convert-AuditPid $event.NewProcessId
     $parentId = Convert-AuditPid $event.ProcessId

@@ -20,6 +20,7 @@ $install = [ordered]@{
 }
 $failed = [ordered]@{}
 foreach ($name in $install.Keys) {
+  Write-Host "Installing $name with outbound traffic blocked"
   try { & $install[$name] }
   catch { $failed[$name] = [string]$_; Write-Warning "$($name): $_" }
 }
@@ -34,6 +35,7 @@ foreach ($name in $expected.Keys) {
     if ((Split-Path $command.Source -Parent) -notin ($userPath -split ';')) {
       throw "$name did not resolve from the installed user PATH"
     }
+    Write-Host "Checking $name on the user PATH"
     $result = (& $command.Source --version | Out-String).Trim()
     if ($result -notmatch [regex]::Escape($expected[$name])) { throw "Unexpected $name version: $result" }
     $versions[$name] = [ordered]@{ version = $result; executable = $command.Source }

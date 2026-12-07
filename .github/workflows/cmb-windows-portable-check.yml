@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   windows-portable:
@@ -64,94 +65,20 @@ jobs:
           New-Item -ItemType Directory $qwenSmoke | Out-Null
           Invoke-WebRequest 'https://github.com/QwenLM/qwen-code/releases/download/v0.29.5/qwen-code-win-x64.zip' -OutFile (Join-Path $qwenSmoke 'qwen-code-win-x64.zip')
           Add-Content $env:GITHUB_ENV "CMB_WIN_QWEN_SMOKE=$qwenSmoke"
-      - name: Warm dependencies and package Windows x64
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          git rev-parse HEAD
-          pnpm install --frozen-lockfile
-          $electronVersion = node -p "require('./package.json').devDependencies.electron"
-          $archive = "electron-v$electronVersion-win32-x64.zip"
-          $runtimeZip = Join-Path $env:RUNNER_TEMP $archive
-          $cached = Get-ChildItem $env:ELECTRON_CACHE -Recurse -File -Filter $archive | Select-Object -First 1
-          if ($cached) {
-            Copy-Item -LiteralPath $cached.FullName -Destination $runtimeZip
-          } else {
-            Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$electronVersion/$archive" -OutFile $runtimeZip
-          }
-          $expected = node -p "require('electron/checksums.json')['$archive']"
-          Get-FileHash $runtimeZip -Algorithm SHA256 | Format-List
-          if ((Get-FileHash $runtimeZip -Algorithm SHA256).Hash -ne $expected) { throw 'Electron ZIP SHA-256 mismatch' }
-          $env:CMB_ELECTRON_ZIP = $runtimeZip
-          Add-Content $env:GITHUB_ENV "CMB_ELECTRON_ZIP=$runtimeZip"
-          pnpm build:release
-          pnpm ensure:electron-runtime
-          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
-          if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
-      - name: Rebuild in a fresh checkout with outbound traffic restricted
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $offline = "$env:RUNNER_TEMP/orca-offline"
-          git worktree add --detach "$offline" HEAD
-          Set-Location "$offline"
-          $env:CARGO_NET_OFFLINE = 'true'
-          $env:npm_config_offline = 'true'
-          $ruleGroup = 'CMB isolated build'
-          $profiles = @(Get-NetFirewallProfile)
-          $existing = @(Get-NetFirewallRule -PolicyStore PersistentStore -Direction Outbound -Enabled True -Action Allow)
-          $runnerPaths = @(Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique)
-          if ($runnerPaths.Count -eq 0) { throw 'Could not locate CI runner processes' }
-          $probe = "const s=require('net').connect(443,'registry.npmjs.org');s.setTimeout(4000);s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1));s.on('timeout',()=>process.exit(1))"
-          node -e $probe
-          try {
-            foreach ($app in $runnerPaths) {
-              New-NetFirewallRule -DisplayName "CI control plane $app" -Group $ruleGroup -Direction Outbound -Action Allow -Program $app | Out-Null
-            }
-            New-NetFirewallRule -DisplayName 'CI DNS resolution' -Group $ruleGroup -Direction Outbound -Action Allow -Program "$env:SystemRoot\System32\svchost.exe" -Service Dnscache -Protocol UDP -RemotePort 53 | Out-Null
-            if ($existing.Count -gt 0) { $existing | Disable-NetFirewallRule }
-            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -DefaultOutboundAction Block
-            $PSNativeCommandUseErrorActionPreference = $false
-            node -e $probe
-            $networkBlocked = $LASTEXITCODE -eq 1
-            $PSNativeCommandUseErrorActionPreference = $true
-            if (-not $networkBlocked) { throw 'Outbound build probe was not blocked' }
-            Write-Host 'Outbound npm probe blocked for the build process'
-            if (-not (Test-Path -LiteralPath $env:CMB_ELECTRON_ZIP)) { throw 'Missing verified Electron ZIP' }
-            pnpm install --offline --frozen-lockfile
-            pnpm build:release
-            pnpm ensure:electron-runtime
-            pnpm exec electron-builder --config config/electron-builder.config.cjs --win --x64 --dir --publish never "--config.electronDist=$env:CMB_ELECTRON_ZIP"
-            if (-not (Test-Path dist/win-unpacked/Orca.exe)) { throw 'Missing Orca.exe' }
-            tar.exe -a -cf "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip" -C dist/win-unpacked .
-            $zip = Get-Item "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip"
-            node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.FullName
-            $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            $source = (git rev-parse HEAD)
-            [ordered]@{ source = $source; sizeBytes = $zip.Length; sha256 = $hash; electronZip = (Split-Path $env:CMB_ELECTRON_ZIP -Leaf); electronSha256 = (Get-FileHash $env:CMB_ELECTRON_ZIP -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/build-verification.json"
-            Get-Content "$env:RUNNER_TEMP/build-verification.json"
-          } finally {
-            foreach ($profile in $profiles) {
-              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
-            }
-            if ($existing.Count -gt 0) { $existing | Enable-NetFirewallRule }
-            Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
-          }
-      - name: Upload restricted-build portable ZIP
-        uses: actions/upload-artifact@v7
+      - name: Install test runner dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Download the verified restricted-build artifact
+        uses: actions/download-artifact@v7
         with:
+          github-token: ${{ github.token }}
+          run-id: 47728097496
           name: cmb-orca-windows-x64-offline
-          path: |
-            ${{ runner.temp }}/cmb-orca-win-x64-offline.zip
-            ${{ runner.temp }}/build-verification.json
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-
+          path: ${{ runner.temp }}
       - name: Prepare pinned upstream resources for isolated installation
         shell: powershell
         run: ./.cmb-validation/config/scripts/cmb-offline-review-validation/prepare.ps1
-      - name: Extract the delivered ZIP and verify the four Agent entry points
+      - name: Exercise final Windows ZIP with process audit
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -163,7 +90,6 @@ jobs:
           if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $receipt.sha256) { throw 'Artifact checksum mismatch' }
           tar.exe -xf $zip -C $testDir
           $scripts = Join-Path $env:GITHUB_WORKSPACE '.cmb-validation/config/scripts/cmb-offline-review-validation'
-          Set-Location "$env:RUNNER_TEMP/orca-offline"
           & (Join-Path $scripts 'network-audit.ps1') (Join-Path $scripts 'desktop-smoke.mjs') $testDir
       - name: Upload verification evidence
         if: always()

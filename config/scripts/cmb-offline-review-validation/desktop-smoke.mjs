@@ -154,10 +154,15 @@ async function run(mode) {
   const desktop = await electron.launch({ executablePath: join(appDir, 'Orca.exe'), cwd: appDir, env, timeout: 60000 })
   const child = desktop.process()
   const report = { mode, appPid: child.pid }
+  const started = Date.now()
+  let page
   try {
-    const page = await desktop.firstWindow({ timeout: 60000 })
+    page = await desktop.firstWindow({ timeout: 60000 })
+    page.setDefaultTimeout(20000)
+    console.log('Orca launched with ' + mode + ' profile')
     await page.waitForFunction(() => Boolean(window.api?.speech))
     if (mode === 'upgrade') {
+      await screenshot(page, 'cmb-review-upgrade-start.png')
       const inventory = await page.evaluate(async () => ({
         detected: await window.api.preflight.detectAgents({ userInitiated: true }),
         registered: await window.api.runtime.call({ method: 'agentSession.agents', params: {} })
@@ -166,9 +171,14 @@ async function run(mode) {
       assert(inventory.registered.ok, JSON.stringify(inventory.registered))
       assert.deepEqual(inventory.registered.result.agents.map(({ agent }) => agent).sort(), registeredAgents)
       report.detectedRealAgents = inventory.detected
+      console.log('Identified installed Agents', inventory.detected)
       const stay = page.getByRole('button', { name: 'Stay in terminal' })
       if (await stay.isVisible()) await stay.click()
-      await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+      await desktop.evaluate(({ BrowserWindow }) => {
+        const mainWindow = BrowserWindow.getAllWindows().find(window => !window.isDestroyed())
+        if (!mainWindow) throw new Error('No main window')
+        mainWindow.webContents.send('ui:openSettings')
+      })
       await page.getByRole('button', { name: 'Agents', exact: true }).first().click()
       await expect(page.locator('[data-agent-inventory-state="ready"]').getByText(installedAgents.length + ' detected')).toBeVisible({ timeout: 30000 })
       await screenshot(page, 'cmb-review-agents.png')
@@ -183,13 +193,17 @@ async function run(mode) {
       await page.getByRole('button', { name: 'Install', exact: true }).click()
       await expect.poll(() => installed('orca-computer-use'), { timeout: 15000 }).toBe(true)
       report.installedSkills = ['orca-cli', 'orca-computer-use']
+      console.log('Installed bundled Skills')
       const teamSkill = join(home, '.agents', 'skills', 'cmb-offline-team-review')
       mkdirSync(teamSkill, { recursive: true })
       writeFileSync(join(teamSkill, 'SKILL.md'), '---\nname: cmb-offline-team-review\ndescription: Local verification skill\n---\n')
       const discovered = await page.evaluate(() => window.api.skills.discover())
       assert(JSON.stringify(discovered).includes('cmb-offline-team-review'))
       report.discoveredTeamSkill = true
+      console.log('Exercising Voice settings')
       report.transcript = await exerciseVoice(desktop, page)
+      console.log('Local speech engine returned a transcript')
+      console.log('Exercising local resources and public PR lookup')
       const firstUse = await page.evaluate(async ({ repo, extension, plugin }) => {
         const registration = await window.api.repos.add({ path: repo, kind: 'git' })
         if (!registration.repo) throw new Error(registration.error)
@@ -209,6 +223,14 @@ async function run(mode) {
     const windows = await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => ({ visible: w.isVisible(), focused: w.isFocused() })))
     assert(windows.length && windows.every(w => !w.visible && !w.focused))
     json(join(evidence, 'desktop-' + mode + '-verification.json'), report)
+  } catch (error) {
+    report.failure = String(error)
+    json(join(evidence, 'desktop-' + mode + '-verification.json'), report)
+    if (page && !page.isClosed()) {
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, 65000 - (Date.now() - started))))
+      await screenshot(page, 'cmb-review-' + mode + '-failure.png').catch(console.error)
+    }
+    throw error
   } finally {
     const watchdog = setTimeout(() => child.kill('SIGKILL'), 8000)
     try { await desktop.close() } finally { clearTimeout(watchdog) }

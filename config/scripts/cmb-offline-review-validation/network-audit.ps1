@@ -84,6 +84,8 @@ try {
     backgroundWindowSeconds = 65
   } | ConvertTo-Json -Depth 6 | Set-Content "$env:RUNNER_TEMP/network-verification.json"
   if ($smokeError) { throw $smokeError }
+  $agentReport = Get-Content "$env:RUNNER_TEMP/agent-install-verification.json" -Raw | ConvertFrom-Json -AsHashtable
+  if ($agentReport.failed.Count) { throw 'At least one offline installer or command failed. See agent-install-verification.json.' }
   if ($connections.Count -gt 0) { throw "Detected $($connections.Count) non-loopback connection attempts. See network-verification.json." }
 } finally {
   [Environment]::SetEnvironmentVariable('Path', $originalUserPath, 'User')

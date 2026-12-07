@@ -12,6 +12,11 @@ const require = createRequire(resolve('package.json'))
 const { _electron: electron, expect } = require('@stablyai/playwright-test')
 const modelId = 'sense-voice-zh-en-ja-ko-yue'
 const agents = ['dsh', 'kimi', 'pi', 'qwen-code']
+const installs = JSON.parse(readFileSync(join(evidence, 'agent-install-verification.json'), 'utf8'))
+const installedAgents = agents.filter(agent =>
+  agent === 'dsh' ? installs.installed.dsh && installs.installed['dsh-tui'] :
+    installs.installed[agent === 'qwen-code' ? 'qwen' : agent]
+)
 const fixture = realpathSync.native(mkdtempSync(join(tmpdir(), 'cmb-orca-review-')))
 const home = join(fixture, 'home')
 const repo = join(fixture, 'git-repo')
@@ -156,7 +161,7 @@ async function run(mode) {
         detected: await window.api.preflight.detectAgents({ userInitiated: true }),
         registered: await window.api.runtime.call({ method: 'agentSession.agents', params: {} })
       }))
-      assert.deepEqual(inventory.detected.sort(), agents)
+      assert.deepEqual(inventory.detected.sort(), installedAgents)
       assert(inventory.registered.ok, JSON.stringify(inventory.registered))
       assert.deepEqual(inventory.registered.result.agents.map(({ agent }) => agent).sort(), agents)
       report.detectedRealAgents = inventory.detected
@@ -164,7 +169,7 @@ async function run(mode) {
       if (await stay.isVisible()) await stay.click()
       await page.getByRole('button', { name: 'Settings', exact: true }).first().click()
       await page.getByRole('button', { name: 'Agents', exact: true }).first().click()
-      await expect(page.locator('[data-agent-inventory-state="ready"]').getByText('4 detected')).toBeVisible({ timeout: 30000 })
+      await expect(page.locator('[data-agent-inventory-state="ready"]').getByText(installedAgents.length + ' detected')).toBeVisible({ timeout: 30000 })
       await screenshot(page, 'cmb-review-agents.png')
       await page.getByRole('button', { name: 'General', exact: true }).first().click()
       await page.locator('#general-cli-skill').getByRole('button', { name: 'Install', exact: true }).click()

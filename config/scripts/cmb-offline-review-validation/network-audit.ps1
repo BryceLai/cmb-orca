@@ -93,11 +93,15 @@ try {
   }
 
   $owned = [Collections.Generic.HashSet[long]]::new()
+  $roots = @(Get-ChildItem "$env:RUNNER_TEMP/desktop-*-verification.json" | ForEach-Object {
+    (Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json).appPid
+  })
+  foreach ($root in $roots) { if ($root) { $owned.Add([long]$root) | Out-Null } }
   $processes = [Collections.Generic.List[object]]::new()
   foreach ($event in @(Read-AuditEvents 4688 $start)) {
     $childId = Convert-AuditPid $event.NewProcessId
     $parentId = Convert-AuditPid $event.ProcessId
-    if ($event.NewProcessName -eq $executable -or $owned.Contains($parentId)) {
+    if ($owned.Contains($childId) -or $event.NewProcessName -match '\\Orca\.exe$' -or $owned.Contains($parentId)) {
       $owned.Add($childId) | Out-Null
       $processes.Add([ordered]@{ pid = $childId; parent = $parentId; executable = $event.NewProcessName })
     }
@@ -114,6 +118,7 @@ try {
   $allowed = @(Read-OwnedConnectionAttempts 5156)
   [ordered]@{
     firewallProbeCount = $probeEvents.Count
+    appPids = $roots
     auditedProcesses = $processes
     blockedOrcaConnectionAttempts = $blocked.Count
     allowedOrcaConnectionAttempts = $allowed.Count

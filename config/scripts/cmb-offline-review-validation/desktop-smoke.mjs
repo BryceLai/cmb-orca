@@ -194,30 +194,33 @@ async function run(mode) {
       await expect.poll(() => installed('orca-computer-use'), { timeout: 15000 }).toBe(true)
       report.installedSkills = ['orca-cli', 'orca-computer-use']
       console.log('Installed bundled Skills')
-      const teamSkill = join(home, '.agents', 'skills', 'cmb-offline-team-review')
+      const teamSkill = join(repo, '.agents', 'skills', 'cmb-offline-team-review')
       mkdirSync(teamSkill, { recursive: true })
-      writeFileSync(join(teamSkill, 'SKILL.md'), '---\nname: cmb-offline-team-review\ndescription: Local verification skill\n---\n')
-      const discovered = await page.evaluate(() => window.api.skills.discover())
-      assert(JSON.stringify(discovered).includes('cmb-offline-team-review'))
-      report.discoveredTeamSkill = true
+      writeFileSync(join(teamSkill, 'SKILL.md'), '---\nname: cmb-offline-team-review\ndescription: Local verification skill\n---\nUse the local fixture.\n')
+      const registration = await page.evaluate(path => window.api.repos.add({ path, kind: 'git' }), repo)
+      assert(registration.repo, JSON.stringify(registration))
+      const discovered = await page.evaluate(cwd => window.api.skills.discover({
+        runtime: 'host', cwd, names: ['cmb-offline-team-review'], sourceKinds: ['repo'], refresh: true
+      }), registration.repo.path)
+      report.discoveredTeamSkill = discovered.skills.some(skill => skill.name === 'cmb-offline-team-review')
+      if (!report.discoveredTeamSkill) console.warn('Project Skill discovery missed the fixture', JSON.stringify(discovered.sources))
       console.log('Exercising Voice settings')
       report.transcript = await exerciseVoice(desktop, page)
       console.log('Local speech engine returned a transcript')
       console.log('Exercising local resources and public PR lookup')
-      const firstUse = await page.evaluate(async ({ repo, extension, plugin }) => {
-        const registration = await window.api.repos.add({ path: repo, kind: 'git' })
-        if (!registration.repo) throw new Error(registration.error)
+      const firstUse = await page.evaluate(async ({ registration, extension, plugin }) => {
         const review = await window.api.gh.prForBranch({
           repoPath: registration.repo.path, repoId: registration.repo.id, branch: 'main', userRefresh: false
         })
         const importedPlugin = await window.api.plugins.install({ kind: 'local-path', path: plugin })
         const importedExtension = await window.api.browser.extensionsLoadUnpacked({ profileId: 'default', directory: extension })
         return { review, importedPlugin, importedExtension }
-      }, { repo, extension, plugin })
+      }, { registration, extension, plugin })
       assert.equal(firstUse.review, null)
       assert.equal(firstUse.importedPlugin.ok, true, JSON.stringify(firstUse.importedPlugin))
       assert.equal(firstUse.importedExtension.ok, true, JSON.stringify(firstUse.importedExtension))
       report.firstUse = ['public GitHub PR lookup', 'local plugin', 'unpacked browser extension', 'local dictation']
+      assert(report.discoveredTeamSkill, 'Project team Skill was not discovered')
     }
     await new Promise((resolve) => setTimeout(resolve, 65000))
     const windows = await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(w => ({ visible: w.isVisible(), focused: w.isFocused() })))

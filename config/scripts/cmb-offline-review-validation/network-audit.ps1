@@ -23,7 +23,15 @@ $profiles = @(Get-NetFirewallProfile)
 $existing = @(Get-NetFirewallRule -PolicyStore PersistentStore -Direction Outbound -Enabled True -Action Allow)
 $runnerPaths = @(Get-Process -Name 'Runner.Listener','Runner.Worker' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -Unique)
 if ($runnerPaths.Count -eq 0) { throw 'Could not locate CI runner processes' }
+function Restore-InstallNetwork {
+  foreach ($profile in $profiles) {
+    Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
+  }
+  if ($existing.Count -gt 0) { $existing | Enable-NetFirewallRule }
+  Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
+}
 $originalUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$installNetworkRestored = $false
 try {
   auditpol.exe /set '/subcategory:Filtering Platform Connection' /failure:enable
   auditpol.exe /set '/subcategory:Process Creation' /success:enable
@@ -56,6 +64,10 @@ try {
   if (!($probeEvents | Where-Object { (Convert-AuditPid $_.ProcessID) -in $probeIds })) { throw 'Could not correlate process creation and blocked connection' }
 
   & (Join-Path $PSScriptRoot 'install-agents.ps1')
+  Restore-InstallNetwork
+  $installNetworkRestored = $true
+  # Keep the CI control plane reachable while tracking all allowed and denied app-owned traffic.
+  auditpol.exe /set '/subcategory:Filtering Platform Connection' /success:enable /failure:enable
   $executable = Join-Path $AppDirectory 'Orca.exe'
   $companionCommands = @(Get-Command gh.exe,git.exe,wsl.exe -CommandType Application -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty Source -Unique)
@@ -91,26 +103,31 @@ try {
     }
   }
   if (!$owned.Count) { throw 'Audit did not locate any Orca processes' }
-  $connections = @(Read-AuditEvents 5157 $start | Where-Object {
-    $owned.Contains((Convert-AuditPid $_.ProcessId)) -and $_.DestAddress -notin @('127.0.0.1','::1','::ffff:127.0.0.1')
-  } | Select-Object Application,ProcessId,DestAddress,DestPort,Protocol)
+  function Read-OwnedConnectionAttempts([int]$EventId) {
+    Read-AuditEvents $EventId $start | Where-Object {
+      $owned.Contains((Convert-AuditPid $_.ProcessId)) -and
+        $_.DestAddress -notin @('127.0.0.1','::1','::ffff:127.0.0.1') -and
+        $_.Direction -ne '%%14592'
+    } | Select-Object Application,ProcessId,DestAddress,DestPort,Protocol,Direction
+  }
+  $blocked = @(Read-OwnedConnectionAttempts 5157)
+  $allowed = @(Read-OwnedConnectionAttempts 5156)
   [ordered]@{
     firewallProbeCount = $probeEvents.Count
     auditedProcesses = $processes
-    blockedOrcaConnectionAttempts = $connections.Count
-    blockedConnections = $connections
+    blockedOrcaConnectionAttempts = $blocked.Count
+    allowedOrcaConnectionAttempts = $allowed.Count
+    blockedConnections = $blocked
+    allowedConnections = $allowed
     backgroundWindowSeconds = 65
   } | ConvertTo-Json -Depth 6 | Set-Content "$env:RUNNER_TEMP/network-verification.json"
   if ($smokeErrors.Count) { throw ($smokeErrors -join ', ') }
   $agentReport = Get-Content "$env:RUNNER_TEMP/agent-install-verification.json" -Raw | ConvertFrom-Json -AsHashtable
   if ($agentReport.failed.Count) { throw 'At least one offline installer or command failed. See agent-install-verification.json.' }
-  if ($connections.Count -gt 0) { throw "Detected $($connections.Count) non-loopback connection attempts. See network-verification.json." }
+  if ($blocked.Count -or $allowed.Count) { throw 'Detected non-loopback connection attempts. See network-verification.json.' }
 } finally {
   [Environment]::SetEnvironmentVariable('Path', $originalUserPath, 'User')
-  foreach ($profile in $profiles) {
-    Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -DefaultOutboundAction $profile.DefaultOutboundAction
-  }
-  if ($existing.Count -gt 0) { $existing | Enable-NetFirewallRule }
+  if (!$installNetworkRestored) { Restore-InstallNetwork }
   Remove-NetFirewallRule -Group $ruleGroup -ErrorAction SilentlyContinue
   auditpol.exe /restore "/file:$backup"
 }

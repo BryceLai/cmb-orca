@@ -1,4 +1,4 @@
-name: CMB offline integration Windows x64
+name: CMB Windows portable review verification
 
 on:
   push:
@@ -64,9 +64,6 @@ jobs:
           New-Item -ItemType Directory $qwenSmoke | Out-Null
           Invoke-WebRequest 'https://github.com/QwenLM/qwen-code/releases/download/v0.29.5/qwen-code-win-x64.zip' -OutFile (Join-Path $qwenSmoke 'qwen-code-win-x64.zip')
           Add-Content $env:GITHUB_ENV "CMB_WIN_QWEN_SMOKE=$qwenSmoke"
-      - name: Prepare pinned upstream resources for isolated installation
-        shell: powershell
-        run: ./.cmb-validation/config/scripts/cmb-offline-review-validation/prepare.ps1
       - name: Warm dependencies and package Windows x64
         shell: pwsh
         run: |
@@ -151,6 +148,9 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+      - name: Prepare pinned upstream resources for isolated installation
+        shell: powershell
+        run: ./.cmb-validation/config/scripts/cmb-offline-review-validation/prepare.ps1
       - name: Extract the delivered ZIP and verify the four Agent entry points
         shell: pwsh
         run: |

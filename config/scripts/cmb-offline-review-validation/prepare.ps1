@@ -3,12 +3,15 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 function Save-Asset($asset, $directory) {
   $destination = Join-Path $directory $asset.file
-  Invoke-WebRequest $asset.source -OutFile $destination
+  Write-Host "Downloading $($asset.file)"
+  curl.exe --fail --location --silent --show-error --retry 2 --max-time 180 --output $destination $asset.source
+  if ($LASTEXITCODE -ne 0) { throw "Download failed for $($asset.file)" }
   if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $asset.sha256) {
     throw "Unexpected SHA-256 for $($asset.file)"
   }
 }
 
+$ProgressPreference = 'SilentlyContinue'
 $validation = Join-Path $env:RUNNER_TEMP 'cmb-review-resources'
 New-Item -ItemType Directory -Path $validation | Out-Null
 $distribution = 'config/scripts/desktop-distribution'
@@ -38,7 +41,9 @@ Save-Asset @{
   sha256 = '0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6'
 } $models
 tar.exe -a -cf (Join-Path $validation 'dictation.zip') -C $models 'SenseVoiceSmall-Q8_0.gguf' 'silero-vad-v6.2-F32.gguf'
+if ($LASTEXITCODE -ne 0) { throw 'Creating the dictation ZIP failed' }
 tar.exe -a -cf (Join-Path $validation 'incomplete.zip') -C $models 'silero-vad-v6.2-F32.gguf'
+if ($LASTEXITCODE -ne 0) { throw 'Creating the incomplete ZIP failed' }
 Add-Content $env:GITHUB_ENV "CMB_REVIEW_RESOURCES=$validation"
 
 Add-Type -AssemblyName System.Speech

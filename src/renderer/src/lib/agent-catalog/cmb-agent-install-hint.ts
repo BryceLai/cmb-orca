@@ -16,7 +16,7 @@ export function cmbAgentInstallHint(
     case 'pi':
       return t(
         'agentPicker.cmbPiInstallHint',
-        'Get the Pi Windows x64 offline package from the CMB internal software channel. Extract it, run Install-Pi.ps1 in PowerShell, then fully quit and reopen Orca.'
+        'Install and configure Pi yourself. Make sure pi is on your user PATH, then fully quit and reopen Orca.'
       )
     case 'qwen-code':
       return qwenCodeOfflineInstallText(t)

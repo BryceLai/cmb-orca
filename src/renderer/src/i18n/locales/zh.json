@@ -19700,7 +19700,7 @@
         "emptyMessage": "此消息为空，因此未发送",
         "commandUnavailable": "此命令在 {{agent}} 聊天中不可用，因此未发送",
         "queueFull": "等待智能体处理的消息过多，因此此消息未发送",
-        "qwenCodeOfflineInstall": "请从 CMB 内网制品渠道领取 Qwen Code Windows x64 离线安装包。解压后运行 Install-QwenCode.ps1，再重新打开 Orca。",
+        "qwenCodeOfflineInstall": "请自行安装和配置 Qwen Code，将 qwen 加入用户 PATH，然后完全退出并重新打开 Orca。",
         "writeFailed": "Orca 无法将此消息交给智能体，因此消息未发送",
         "cancelled": "此消息在智能体开始处理前已撤回",
         "chatClosed": "此消息发送前聊天已关闭",
@@ -25877,7 +25877,7 @@
     "waitForImageUploads": "请等待图片上传完成，然后重试创建 PR"
   },
   "agentPicker": {
-    "cmbPiInstallHint": "从 CMB 内网软件渠道领取 Pi Windows x64 离线安装包。解压后在 PowerShell 中运行 Install-Pi.ps1，然后完全退出并重新打开 Orca。",
+    "cmbPiInstallHint": "请自行安装和配置 Pi，将 pi 加入用户 PATH，然后完全退出并重新打开 Orca。",
     "refreshModels": "刷新模型",
     "catalogUnsupportedLaunch": "此主机上无法使用 {{agent}} 模型。当前选择仍会生效",
     "catalogLoadFailed": "无法加载 {{agent}} 模型",
@@ -25904,7 +25904,7 @@
     "promptPlaceholderFilesOnly": "添加提示词（可选）：@ 选择文件",
     "agentNotInstalled": "此电脑上未安装 {{agent}}",
     "agentNotInstalledOnHost": "此主机上未安装 {{agent}}",
-    "dshOfflineInstall": "从内网软件分发渠道领取 DeepSeek Harness Windows x64 离线安装包。安装后重新打开 Orca。",
+    "dshOfflineInstall": "请自行安装和配置 DeepSeek Harness。将聊天用的 dsh 和终端用的 dsh-tui 加入用户 PATH，然后完全退出并重新打开 Orca。",
     "installAgent": "安装 {{agent}}",
     "chatTag": "（聊天）",
     "agents": "智能体",

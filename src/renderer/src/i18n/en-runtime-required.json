@@ -35,7 +35,7 @@
     }
   },
   "agentPicker": {
-    "dshOfflineInstall": "Get the DeepSeek Harness Windows x64 offline installer from your internal software distribution channel. Run it and reopen Orca."
+    "dshOfflineInstall": "Install and configure DeepSeek Harness yourself. Put dsh on your user PATH for Chat and dsh-tui for Terminal, then fully quit and reopen Orca."
   },
   "aiVault": {
     "scanIssues": {
@@ -2920,7 +2920,7 @@
         "providerStartFailed": "{{agent}} stopped before it finished starting.",
         "providerUnavailable": "{{agent}} couldn't respond because the service is busy. Pick another model, or wait a little and send again.",
         "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
-        "qwenCodeOfflineInstall": "Get the Qwen Code Windows x64 offline package from the CMB internal distribution channel. Extract it, run Install-QwenCode.ps1, then reopen Orca.",
+        "qwenCodeOfflineInstall": "Install and configure Qwen Code yourself. Make sure qwen is on your user PATH, then fully quit and reopen Orca.",
         "runCommandAgain": "Run /{{command}} again.",
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",

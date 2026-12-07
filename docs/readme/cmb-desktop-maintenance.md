@@ -185,17 +185,11 @@ CMB Windows x64 离线包关闭固定 OpenAI 听写。旧配置选中了固定 O
 
 #### 组装 Windows x64 内网交付目录
 
-桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。Pi 制品 `1.8.0-r3` 修复 Portable Git 解压，并保留用户 PATH 升级处理。Pi 运行时仍为 `1.8.0`。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
+当前只交付 Windows x64 桌面免安装包和本地听写模型 ZIP。Pi、Qwen Code、Kimi 和 DeepSeek Harness 由用户自行安装和配置。将所需命令加入当前用户 PATH 后完全退出并重开 Orca。在「设置 → Agents」确认识别。DeepSeek Harness 使用 `dsh` 进入聊天，使用 `dsh-tui` 进入终端。
 
-| 制品             | 制备和使用                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pi               | 用固定版本的 Pi 独立版、Portable Git 和许可文件运行 `Build-PiOfflinePackage.ps1`。解包运行 `Install-Pi.ps1`，重新打开 Orca 后确认路径和版本。[Pi 组包与安装](../../config/scripts/desktop-distribution/windows/cmb-pi-offline/README.md)                                                                                                                   |
-| Qwen Code        | 按说明将官方独立 ZIP、`SHA256SUMS`、安装器和说明放到外层 ZIP 根目录。解包运行 `Install-QwenCode.ps1`。[Qwen Code 组包与安装](../../config/scripts/desktop-distribution/windows/qwen-code/README.md)                                                                                                                                                        |
-| Kimi             | 按[制备清单](../../config/scripts/desktop-distribution/cmb-kimi/manifest.json)准备厂商文件和许可文本，用 Python 3.11+ 运行 `python3 config/scripts/desktop-distribution/cmb-kimi/build-bundle.py <原厂文件目录> <内网交付暂存目录>`。解包运行 `Install-Kimi.ps1`。[Kimi 安装](../../config/scripts/desktop-distribution/cmb-kimi/README.md)                |
-| DeepSeek Harness | 将上游 `dsh-tui-setup-win-x64.exe`、上游摘要和中文安装说明放到 ZIP 根目录。解包后先核对安装程序摘要，再运行安装器。分别核对聊天用的 `dsh` 和终端用的 `dsh-tui`。[DeepSeek Harness 来源与安装](cmb-deepseek-harness-offline.md)                                                                                                                             |
-| 本地听写         | 从清单固定修订获取 `SenseVoiceSmall-Q8_0.gguf` 和 `silero-vad-v6.2-F32.gguf`。使用[识别模型清单](../../src/main/speech/speech-model-gguf-downloads.ts)和[辅助模型清单](../../src/main/speech/model-download-catalog.ts)校验摘要。将两个文件、各自许可证和使用说明放在 ZIP 根目录。在「设置 → 语音 → 导入本地模型」直接选择整个 ZIP，待模型就绪后开启听写。 |
+听写模型 ZIP 的版本、来源和摘要见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。按[识别模型清单](../../src/main/speech/speech-model-gguf-downloads.ts)和[辅助模型清单](../../src/main/speech/model-download-catalog.ts)校验模型文件，将 SenseVoice、Silero VAD、许可证与说明放在 ZIP 根目录。使用时从「设置 → 语音 → 导入本地模型」选择该 ZIP。
 
-用 Node.js 24 和当前工作树依赖运行下列命令。五个独立 ZIP 可放在同一输入目录。桌面输入可使用 Windows runner 的 `cmb-orca-win-x64-offline.zip`，或上述本机构建 ZIP。传入与该 ZIP 对应的构建回执及实际桌面版本。输出目录使用工作树外的新路径，其父目录应已存在。
+用 Node.js 24 和当前工作树依赖组装交付目录。桌面输入可使用 Windows runner 的 `cmb-orca-win-x64-offline.zip` 或上述本机构建 ZIP，传入对应构建回执及桌面版本。将模型 ZIP 放在 `--resources` 指定的目录下，输出路径使用工作树外的新目录，其父目录应已存在。
 
 ```powershell
 node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
@@ -204,7 +198,7 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
     --output D:/cmb-release/windows-x64
 ```
 
-可附加 `--build-evidence <构建记录URL>`。命令校验桌面 ZIP 的字节数、SHA-256、根目录 AMD64 `Orca.exe`、`resources/app.asar` 内的 CMB 离线标记及桌面版本，以及包内 scrcpy，校验五份资源 ZIP 的 SHA-256，再产出可单独分发的六份 ZIP、各自的 `.sha256`、原始 `build-verification.json` 和汇总的 `release-receipt.json`。桌面 ZIP 在输出目录统一命名为 `cmb-orca-win-x64-portable.zip`，ZIP 字节保持原样。校验失败时不会写出交付目录。正式分发以实际 ZIP 为准。签名或重压缩后生成对应构建回执，并按新摘要记录最终包验证结果。
+可附加 `--build-evidence <构建记录URL>`。命令校验桌面 ZIP 的字节数、SHA-256、根目录 AMD64 `Orca.exe`、`resources/app.asar` 内的 CMB 离线标记及桌面版本，以及包内 scrcpy，校验听写模型 ZIP 的 SHA-256，再产出两份可单独分发的 ZIP、各自的 `.sha256`、原始 `build-verification.json` 和汇总的 `release-receipt.json`。桌面 ZIP 在输出目录统一命名为 `cmb-orca-win-x64-portable.zip`，ZIP 字节保持原样。校验失败时不会写出交付目录。正式分发以实际 ZIP 为准。签名或重压缩后生成对应构建回执，并按新摘要记录最终包验证结果。
 
 #### Windows x64 运行验收凭据
 
@@ -214,7 +208,7 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 离线构建       | 保留构建回执、工具链版本、离线安装日志和断网探针结果，核对桌面 ZIP、AMD64 原生入口及随包 scrcpy。                                                                                                                           |
 | 干净用户与升级 | 从最终 ZIP 解包启动。用本机终端执行命令，按已配置的内网 Git 远端执行 Fetch。另用旧版样本验证设置、自定义资源、插件和扩展迁移。                                                                                              |
-| Agent          | 模拟 CLI 单独记录入口回归。真实验收在断公网的干净用户环境按包内说明安装四个 Agent。重开 Orca，记录各命令实际路径和版本，再启动聊天和终端。DSH 分别记录 `dsh` 和 `dsh-tui`。                                                 |
+| Agent          | 模拟 CLI 单独记录入口回归。在 Windows 上重开 Orca，验证能发现用户自行安装的 Agent，记录命令路径和版本，再启动聊天和终端。DSH 分别记录 `dsh` 和 `dsh-tui`。                                                                  |
 | Skills         | 在原生 Windows「设置 → Orca CLI」和「设置 → Computer Use」实际安装随包技能。核对安装文件及 Agent 发现结果，确认 Browser Use 复用 Orca CLI Skill。把一个团队 Skill 放在用户或项目的 Agent Skills 目录并从 Orca 查找。        |
 | 本地听写       | 导入正式资源 ZIP，确认两个模型就绪，开启听写并记录一次实际录音的转写结果。用损坏或缺文件的测试 ZIP 验证拒绝导入且旧模型仍可使用。                                                                                           |
 | Android 投屏   | 用已准备好 `adb` 的 Android 设备和无 Orca 投屏缓存的用户打开画面。记录随包 scrcpy 版本及投屏结果。另用一份测试解包目录移走 JAR，验证出现恢复完整 ZIP 的提示。                                                               |
@@ -225,7 +219,7 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 
 - 桌面 ZIP 使用源码 `a28ffa91a69b5db0d28c6893a5031e31fabcc418` 构建。Windows x64 runner 在阻断公网出站的环境下从新检出目录重建，并从最终 ZIP 解包启动。核对 AMD64 入口及随包 scrcpy 2.4 服务端和许可证。ZIP 摘要见制品内的 `build-verification.json`。[构建和验收运行](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513)
 - Windows runner 在断公网时实际安装 Qwen Code 0.29.5 并验证用户 PATH。四种 Agent 的桌面入口使用模拟 CLI 验证。设置页实际安装了 Orca CLI 和 Computer Use 内置 Skills。后台观察 65 秒，Windows 防火墙审计记录 12 次探针拦截和 0 次由受监控的 `Orca.exe` 发起的公网连接尝试。当轮按可执行文件路径筛选事件，`gh` 等后台子进程的事件未被统计。[截图和运行凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513/artifacts/16004867820)
-- macOS 验证了使用 SenseVoice 和 Silero VAD 资源 ZIP 导入后实际转写录音，拒绝损坏资源后保留已安装模型。本地验证还覆盖插件安装、浏览器扩展加载和 Git 回环地址 Fetch。五份独立资源的版本和摘要见[独立制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。
+- macOS 验证了使用 SenseVoice 和 Silero VAD 资源 ZIP 导入后实际转写录音，拒绝损坏资源后保留已安装模型。本地验证还覆盖插件安装、浏览器扩展加载和 Git 回环地址 Fetch。
 - 本轮按当前可用环境验收。Android 真机画面、企业签名、目标内网 Git 和 Agent 模型联调留待迁移验收。
 
 #### 2026-12-07 审查修订版

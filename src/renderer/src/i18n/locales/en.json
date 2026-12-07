@@ -21215,7 +21215,7 @@
         "emptyMessage": "This message is empty, so it was not sent.",
         "commandUnavailable": "This command isn't available in {{agent}} chats, so it was not sent.",
         "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
-        "qwenCodeOfflineInstall": "Get the Qwen Code Windows x64 offline package from the CMB internal distribution channel. Extract it, run Install-QwenCode.ps1, then reopen Orca.",
+        "qwenCodeOfflineInstall": "Install and configure Qwen Code yourself. Make sure qwen is on your user PATH, then fully quit and reopen Orca.",
         "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent.",
         "cancelled": "This message was withdrawn before the agent started it.",
         "chatClosed": "The chat closed before this message was sent.",
@@ -26974,7 +26974,7 @@
     "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR."
   },
   "agentPicker": {
-    "cmbPiInstallHint": "Get the Pi Windows x64 offline package from the CMB internal software channel. Extract it, run Install-Pi.ps1 in PowerShell, then fully quit and reopen Orca.",
+    "cmbPiInstallHint": "Install and configure Pi yourself. Make sure pi is on your user PATH, then fully quit and reopen Orca.",
     "refreshModels": "Refresh models",
     "catalogUnsupportedLaunch": "{{agent}} models are unavailable on this host. Your current choices still apply.",
     "catalogLoadFailed": "Could not load {{agent}} models.",
@@ -27007,7 +27007,7 @@
     "promptPlaceholderFilesOnly": "Add a prompt (optional): @ for files",
     "agentNotInstalled": "{{agent}} isn't installed on this machine.",
     "agentNotInstalledOnHost": "{{agent}} isn't installed on this host.",
-    "dshOfflineInstall": "Get the DeepSeek Harness Windows x64 offline installer from your internal software distribution channel. Run it and reopen Orca.",
+    "dshOfflineInstall": "Install and configure DeepSeek Harness yourself. Put dsh on your user PATH for Chat and dsh-tui for Terminal, then fully quit and reopen Orca.",
     "installAgent": "Install {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agents",

@@ -74,9 +74,9 @@ export const AGENT_SESSION_FAILURE_COPY = {
   cliMissing:
     "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
   dshOfflineInstall:
-    'Get the DeepSeek Harness Windows x64 offline installer from your internal software distribution channel. Run it and reopen Orca.',
+    'Install and configure DeepSeek Harness yourself. Put dsh on your user PATH for Chat and dsh-tui for Terminal, then fully quit and reopen Orca.',
   qwenCodeOfflineInstall:
-    'Get the Qwen Code Windows x64 offline package from the CMB internal distribution channel. Extract it, run Install-QwenCode.ps1, then reopen Orca.',
+    'Install and configure Qwen Code yourself. Make sure qwen is on your user PATH, then fully quit and reopen Orca.',
   cliMissingInWslDistro:
     "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
   signInFirst: 'Sign in first.',

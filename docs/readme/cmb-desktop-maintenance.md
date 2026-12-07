@@ -229,6 +229,11 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 - 源码 `ac5c8d2d34c` 的桌面 ZIP 通过原生 Windows 的真实 Agent 识别、两个内置 Skills 实装、项目 Skill 发现、模型 ZIP 导入及录音转写，以及本地插件和浏览器扩展导入。扩大审计后发现一次被防火墙阻断的 GitHub HTTPS 连接，触发了公网项目图标修订。[运行验收与网络事件](https://github.com/BryceLai/cmb-orca/actions/runs/47732108517/artifacts/16022676942)
 - 公网图标修订版从源码 `fe5717d8dc93a27855737c3ae11917235af1a7ee` 断网重建。Windows x64 复测通过四个 Agent 的真实安装和发现、两个内置 Skills 的设置页安装、项目 Skill 发现、模型 ZIP 导入、录音转写、本地插件和扩展导入。错误模型 ZIP 被拒绝，已有模型保留。干净与升级配置各观察 65 秒，关联 163 条进程记录，记录 12 次探针拦截，Orca 及其后台子进程公网连接尝试为 0 次。[构建回执](https://github.com/BryceLai/cmb-orca/actions/runs/47734139966/artifacts/16022729507) · [Windows 复测凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47734139966/artifacts/16024475628)
 
+#### 2026-12-07 Agent 改由用户安装后的交付验证
+
+- Windows x64 桌面包从源码 `1ba36aaa3cbf09c3088af4918d7195649f182369` 断网重建。Runner 从最终 ZIP 解压启动 Orca，打开 Agent 设置页，确认仍支持这四个 Agent，且没有检测到已安装的 Agent。[Windows 构建和启动验证](https://github.com/BryceLai/cmb-orca/actions/runs/47737819562)
+- 最终交付清单包含桌面免安装 ZIP 和本地听写模型 ZIP。各 ZIP 的摘要和源码提交见交付目录下的 `release-receipt.json`。
+
 #### 2026-12-06 内网版 Windows x64 构建验证
 
 - 构建源为 `cmb/main` 的 `3f1692f1b6af00ab6f495e7d8480930fad1cb163`。使用 GitHub Actions `windows-2022` x64，Node 24.22.3、pnpm 12.18.0、Electron 45.4.1 和 electron-builder 26.15.3。联网预热覆盖锁文件依赖、Rust 原生编译、Node 头文件与 `win-x64/node.lib`、Electron ZIP 和打包器缓存。[构建日志](https://github.com/BryceLai/cmb-orca/actions/runs/47658974606)

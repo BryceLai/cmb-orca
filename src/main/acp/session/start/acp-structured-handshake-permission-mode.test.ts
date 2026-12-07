@@ -2,6 +2,7 @@ import { tmpdir } from 'node:os'
 import { describe, expect, it } from 'vitest'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../antigravity/antigravity-acp-launch-spec'
+import { DEVAGENT_LAUNCH_SPEC } from '../../../devagent/devagent-acp-launch-spec'
 import { COPILOT_LAUNCH_SPEC } from '../../../copilot/copilot-acp-launch-spec'
 import { HERMES_LAUNCH_SPEC } from '../../../hermes/hermes-acp-launch-spec'
 import { KIMI_LAUNCH_SPEC } from '../../../kimi/kimi-acp-launch-spec'
@@ -171,6 +172,17 @@ async function openChat(
     answersRequests: acpAnswersRequests(child.spec)
   }
 }
+
+it('requires DevAgent to switch from its reported yolo default before an Ask chat opens', async () => {
+  expect(
+    await openChat(false, 'yolo', {
+      spec: DEVAGENT_LAUNCH_SPEC,
+      agentVersion: '0.3.7',
+      failure: null,
+      modeOptions: ['plan', 'default', 'auto-edit', 'yolo'].map((value) => ({ value, name: value }))
+    })
+  ).toMatchObject({ error: OPENED, writes: ['default'], reported: 'ask', answersRequests: false })
+})
 
 describe('a chat open while the agent runs a turn', () => {
   it('reopens a session already in the wanted mode without writing it', async () => {

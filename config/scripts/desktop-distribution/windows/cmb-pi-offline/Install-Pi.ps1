@@ -24,13 +24,15 @@ if (-not (Test-Path -LiteralPath $install)) {
         Expand-Archive -LiteralPath (Join-Path $PSScriptRoot $manifest.pi.file) -DestinationPath $stagedPi
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $manifest.piLicense.file) -Destination $stagedPi
         # The portable Git self-extractor runs its own post-install script.
-        $gitDestination = $stagedGit.Replace('\', '\\')
         $extractor = Start-Process -FilePath (Join-Path $PSScriptRoot $manifest.gitBash.file) `
-            -ArgumentList "-y -gm2 -InstallPath=`"$gitDestination`"" -Wait -PassThru
-        if ($extractor.ExitCode -ne 0 -or
-            -not (Test-Path -LiteralPath (Join-Path $stagedGit 'bin\bash.exe') -PathType Leaf) -or
-            -not (Test-Path -LiteralPath (Join-Path $stagedPi 'pi.exe') -PathType Leaf)) {
-            throw 'Pi or Portable Git extraction failed.'
+            -ArgumentList @('-y', "-o`"$stagedGit`"") -WindowStyle Hidden -Wait -PassThru
+        if ($extractor.ExitCode -ne 0) {
+            throw "Portable Git extractor failed with exit code $($extractor.ExitCode)."
+        }
+        foreach ($program in @((Join-Path $stagedGit 'bin\bash.exe'), (Join-Path $stagedPi 'pi.exe'))) {
+            if (-not (Test-Path -LiteralPath $program -PathType Leaf)) {
+                throw "Required executable was not extracted: $program"
+            }
         }
         [IO.Directory]::Move($staging, $install)
     } finally {

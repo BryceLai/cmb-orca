@@ -165,23 +165,26 @@ node config/scripts/desktop-distribution/windows/cmb-scrcpy-resources.cjs $zip.F
 
 #### Orca 启动与后台请求
 
-| 请求归属              | 原触发条件与目的地                                                                    | CMB 桌面版                                             |
-| --------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| 主进程桌面更新        | 启动后检查、定时检查和更新提示，访问 GitHub Releases 与 `orca.dev`                    | 沿用 CMB 桌面更新开关                                  |
-| 主进程托管 WSL 策略   | Windows 打包版且托管 WSL 启动门开启时，启动后及定时刷新 GitHub Releases 策略          | 跳过刷新。普通本机 WSL 终端沿用本机发行版和 Shell 设置 |
-| 主进程 Agent 状态规则 | 打包版启动、刷新设置变更和定时检查，访问 GitHub Releases                              | 可读取随包规则、本地覆盖和符合版本条件的本地缓存       |
-| Orca 管理的 Agent CLI | 桌面启动后或启动聊天时检查已安装 CLI，使用各 Agent 的发布源及 GitHub 上的模型版本清单 | 停止后台版本检查与 Orca 管理副本的自动更新             |
-| PostHog 遥测          | 首个窗口启动后初始化，使用 `us.i.posthog.com`                                         | 关闭发送。旧配置中的同意状态无法恢复发送               |
-| Electron Crashpad     | 启动时启用崩溃捕获                                                                    | 本地保留转储，上传关闭                                 |
-| 主进程 Linear 登录    | 启动约 30 秒后或系统唤醒时，使用旧配置中的登录信息向 `api.linear.app` 刷新到期凭据    | 跳过定时和唤醒刷新                                     |
+| 请求归属              | 原触发条件与目的地                                                                    | CMB 桌面版                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 主进程桌面更新        | 启动后检查、定时检查和更新提示，访问 GitHub Releases 与 `orca.dev`                    | 沿用 CMB 桌面更新开关                                                            |
+| 主进程托管 WSL 策略   | Windows 打包版且托管 WSL 启动门开启时，启动后及定时刷新 GitHub Releases 策略          | 跳过刷新。普通本机 WSL 终端沿用本机发行版和 Shell 设置                           |
+| 主进程 Agent 状态规则 | 打包版启动、刷新设置变更和定时检查，访问 GitHub Releases                              | 可读取随包规则、本地覆盖和符合版本条件的本地缓存                                 |
+| Orca 管理的 Agent CLI | 桌面启动后或启动聊天时检查已安装 CLI，使用各 Agent 的发布源及 GitHub 上的模型版本清单 | 停止后台版本检查与 Orca 管理副本的自动更新                                       |
+| PostHog 遥测          | 首个窗口启动后初始化，使用 `us.i.posthog.com`                                         | 关闭发送。旧配置中的同意状态无法恢复发送                                         |
+| Electron Crashpad     | 启动时启用崩溃捕获                                                                    | 本地保留转储，上传关闭                                                           |
+| 主进程 Linear 登录    | 启动约 30 秒后或系统唤醒时，使用旧配置中的登录信息向 `api.linear.app` 刷新到期凭据    | 跳过定时和唤醒刷新                                                               |
+| GitHub PR 与 CI       | 激活工作区、刷新 PR 卡片和检查状态时，Orca 可经 `gh` 查询 GitHub                      | 调用前拒绝公网 GitHub 和未指定主机的请求。显式配置内网 GitHub 主机后可以继续查询 |
 
 使用临时用户目录分别验证首次启动和升级场景。升级样本应启用旧版自动更新、Agent CLI 检查、Agent 状态规则刷新和遥测，并记录启动及至少一分钟的后台网络事件。观察 Orca 主进程、Chromium 网络进程及 Orca 启动的后台命令的目的地，记录被拦截的尝试。通过项目的已配置内网 Git 远端执行一次 Fetch，核对远端引用更新。Windows 上另用已有 WSL 发行版打开普通本机终端，执行一条命令并确认退出状态。
+
+在隔离 Windows runner 上，通过安全日志的进程创建事件（4688）记录 Orca 启动的进程，再按进程 ID 对照防火墙拦截事件（5157）。先用会被拦截的子进程探针确认两种事件能关联。验收旧 GitHub.com 仓库时触发一次 Orca 的 PR 刷新，同时记录对公网的尝试。配置好的内部 Git 远端继续走独立的 Git 通道。
 
 CMB Windows x64 离线包关闭固定 OpenAI 听写。旧配置选中了固定 OpenAI 模型时，进入语音设置会提示导入本地模型。仍可显式配置内网 OpenAI 兼容听写服务。
 
 #### 组装 Windows x64 内网交付目录
 
-桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。Pi 制品 `1.8.0-r2` 修复升级后的用户 PATH，Pi 运行时仍为 `1.8.0`。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
+桌面免安装包、四个 Agent 安装资源、本地听写资源分别分发。使用下表准备五个独立资源 ZIP。当前制品名、实际版本、来源、使用说明和外层 ZIP 的 SHA-256 见[离线制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。Pi 制品 `1.8.0-r3` 修复 Portable Git 解压，并保留用户 PATH 升级处理。Pi 运行时仍为 `1.8.0`。更新某一项时，按对应说明组包并更新该项的版本、来源、文件名和最终 ZIP 摘要。保留各包的许可证与声明。厂商文件、已组装 ZIP 和交付目录通过内网制品渠道管理。
 
 | 制品             | 制备和使用                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -220,9 +223,13 @@ node config/scripts/desktop-distribution/windows/stage-cmb-release.cjs `
 #### 2026-12-07 Windows x64 交付验收
 
 - 桌面 ZIP 使用源码 `a28ffa91a69b5db0d28c6893a5031e31fabcc418` 构建。Windows x64 runner 在阻断公网出站的环境下从新检出目录重建，并从最终 ZIP 解包启动。核对 AMD64 入口及随包 scrcpy 2.4 服务端和许可证。ZIP 摘要见制品内的 `build-verification.json`。[构建和验收运行](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513)
-- Windows runner 在断公网时实际安装 Qwen Code 0.29.5 并验证用户 PATH。四种 Agent 的桌面入口使用模拟 CLI 验证。设置页实际安装了 Orca CLI 和 Computer Use 内置 Skills。后台观察 65 秒，Windows 防火墙审计记录 12 次探针拦截和 0 次 Orca 公网连接尝试。[截图和运行凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513/artifacts/16004867820)
+- Windows runner 在断公网时实际安装 Qwen Code 0.29.5 并验证用户 PATH。四种 Agent 的桌面入口使用模拟 CLI 验证。设置页实际安装了 Orca CLI 和 Computer Use 内置 Skills。后台观察 65 秒，Windows 防火墙审计记录 12 次探针拦截和 0 次由受监控的 `Orca.exe` 发起的公网连接尝试。当轮按可执行文件路径筛选事件，`gh` 等后台子进程的事件未被统计。[截图和运行凭据](https://github.com/BryceLai/cmb-orca/actions/runs/47689849513/artifacts/16004867820)
 - macOS 验证了使用 SenseVoice 和 Silero VAD 资源 ZIP 导入后实际转写录音，拒绝损坏资源后保留已安装模型。本地验证还覆盖插件安装、浏览器扩展加载和 Git 回环地址 Fetch。五份独立资源的版本和摘要见[独立制品清单](../../config/scripts/desktop-distribution/windows/cmb-release-resources.json)。
 - 本轮按当前可用环境验收。Android 真机画面、企业签名、目标内网 Git 和 Agent 模型联调留待迁移验收。
+
+#### 2026-12-07 审查修订版
+
+- Windows x64 包由 `6bb12d22ef03810dc6b50de6f1977ecdf9d13352` 断网重建，校验包内 scrcpy 和 Windows x64 程序入口。同一份桌面 ZIP 和原五份独立资源重新组装，六份 ZIP 的 SHA-256 均已核对。[构建回执与产物](https://github.com/BryceLai/cmb-orca/actions/runs/47724683625)
 
 #### 2026-12-06 内网版 Windows x64 构建验证
 

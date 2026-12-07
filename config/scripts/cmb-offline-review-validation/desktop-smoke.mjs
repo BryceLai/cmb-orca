@@ -177,9 +177,19 @@ async function run(mode) {
       await page.getByRole('button', { name: 'Install', exact: true }).click()
       await expect.poll(() => installed('orca-computer-use'), { timeout: 15000 }).toBe(true)
       report.installedSkills = ['orca-cli', 'orca-computer-use']
+      const teamSkill = join(home, '.agents', 'skills', 'cmb-offline-team-review')
+      mkdirSync(teamSkill, { recursive: true })
+      writeFileSync(join(teamSkill, 'SKILL.md'), '---\nname: cmb-offline-team-review\ndescription: Local verification skill\n---\n')
+      const discovered = await page.evaluate(() => window.api.skills.discover())
+      assert(JSON.stringify(discovered).includes('cmb-offline-team-review'))
+      report.discoveredTeamSkill = true
       report.transcript = await exerciseVoice(desktop, page)
       const firstUse = await page.evaluate(async ({ repo, extension, plugin }) => {
-        const review = await window.api.gh.prForBranch({ repoPath: repo, branch: 'main', userRefresh: false })
+        const registration = await window.api.repos.add({ path: repo, kind: 'git' })
+        if (!registration.repo) throw new Error(registration.error)
+        const review = await window.api.gh.prForBranch({
+          repoPath: registration.repo.path, repoId: registration.repo.id, branch: 'main', userRefresh: false
+        })
         const importedPlugin = await window.api.plugins.install({ kind: 'local-path', path: plugin })
         const importedExtension = await window.api.browser.extensionsLoadUnpacked({ profileId: 'default', directory: extension })
         return { review, importedPlugin, importedExtension }

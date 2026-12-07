@@ -232,10 +232,30 @@ async function run(mode) {
     }
     throw error
   } finally {
-    const watchdog = setTimeout(() => child.kill('SIGKILL'), 8000)
-    try { await desktop.close() } finally { clearTimeout(watchdog) }
+    let deadline
+    try {
+      await Promise.race([
+        desktop.close(),
+        new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('Orca did not quit within 8 seconds')), 8000) })
+      ])
+    } catch (error) {
+      console.warn(String(error))
+      if (child.exitCode === null) {
+        try { execFileSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true }) }
+        catch (failure) { console.warn(String(failure)) }
+      }
+    } finally {
+      clearTimeout(deadline)
+    }
   }
 }
 
-await run('clean')
-await run('upgrade')
+try {
+  const mode = process.argv[4]
+  assert(['clean', 'upgrade'].includes(mode))
+  await run(mode)
+  process.exit(0)
+} catch (error) {
+  console.error(error)
+  process.exit(1)
+}

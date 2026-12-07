@@ -63,9 +63,22 @@ try {
     New-NetFirewallRule -DisplayName "CMB audit $application" -Group $ruleGroup -Direction Outbound -Action Block -Program $application -RemoteAddress Internet | Out-Null
   }
   $start = Get-Date
-  $smokeError = $null
-  try { node $SmokeFile $AppDirectory $env:RUNNER_TEMP }
-  catch { $smokeError = $_ }
+  $smokeErrors = @()
+  foreach ($mode in @('upgrade', 'clean')) {
+    $stdout = Join-Path $env:RUNNER_TEMP "desktop-$mode-stdout.txt"
+    $stderr = Join-Path $env:RUNNER_TEMP "desktop-$mode-stderr.txt"
+    $arguments = ('"{0}" "{1}" "{2}" {3}' -f $SmokeFile, $AppDirectory, $env:RUNNER_TEMP, $mode)
+    $verification = Start-Process -FilePath $nodePath -ArgumentList $arguments -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    if (!$verification.WaitForExit(230000)) {
+      $PSNativeCommandUseErrorActionPreference = $false
+      taskkill.exe /PID $verification.Id /T /F | Out-Null
+      $PSNativeCommandUseErrorActionPreference = $true
+      $smokeErrors += "$mode profile timed out"
+    } elseif ($verification.ExitCode -ne 0) {
+      $smokeErrors += "$mode profile failed with exit $($verification.ExitCode)"
+    }
+    Get-Content $stdout,$stderr
+  }
 
   $owned = [Collections.Generic.HashSet[long]]::new()
   $processes = [Collections.Generic.List[object]]::new()
@@ -88,7 +101,7 @@ try {
     blockedConnections = $connections
     backgroundWindowSeconds = 65
   } | ConvertTo-Json -Depth 6 | Set-Content "$env:RUNNER_TEMP/network-verification.json"
-  if ($smokeError) { throw $smokeError }
+  if ($smokeErrors.Count) { throw ($smokeErrors -join ', ') }
   $agentReport = Get-Content "$env:RUNNER_TEMP/agent-install-verification.json" -Raw | ConvertFrom-Json -AsHashtable
   if ($agentReport.failed.Count) { throw 'At least one offline installer or command failed. See agent-install-verification.json.' }
   if ($connections.Count -gt 0) { throw "Detected $($connections.Count) non-loopback connection attempts. See network-verification.json." }

@@ -78,7 +78,7 @@ jobs:
         shell: powershell
         run: ./.cmb-validation/config/scripts/cmb-offline-review-validation/prepare.ps1
       - name: Exercise final Windows ZIP with process audit
-        timeout-minutes: 10
+        timeout-minutes: 12
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -99,6 +99,8 @@ jobs:
           path: |
             ${{ runner.temp }}/cmb-review-*.png
             ${{ runner.temp }}/desktop-*-verification.json
+            ${{ runner.temp }}/desktop-*-stdout.txt
+            ${{ runner.temp }}/desktop-*-stderr.txt
             ${{ runner.temp }}/network-verification.json
             ${{ runner.temp }}/agent-install-verification.json
           if-no-files-found: warn

@@ -1,4 +1,5 @@
 import { join, win32 } from 'node:path'
+import { qwenCodeQuestionRequest } from '../acp/acp-dialects/qwen-code-questions'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
 import { directoryAccountBinding } from '../acp/launch/acp-account-binding'
 import { writeFolderContextFile } from '../acp/launch/acp-folder-context-file'
@@ -21,6 +22,7 @@ export const DEVAGENT_LAUNCH_SPEC: AcpLaunchSpec = {
   args: () => ['--acp'],
   env: {},
   dialect: {
+    request: qwenCodeQuestionRequest,
     sessionModelPolicy: devAgentModelPolicy,
     listedSelection: devAgentListedSelection,
     withheldCommands: ['model'],

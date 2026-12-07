@@ -3,7 +3,10 @@ import { browserExtensionSourceProfileId } from './profile-sessions/browser-exte
 import { app, ipcMain, webContents } from 'electron'
 import { isHiddenHelperContents } from '../hidden-helper-window'
 import { BROWSER_EXTENSIONS_CHANGED_CHANNEL } from '../../../shared/browser/extensions/browser-extension-types'
-import { BROWSER_EXTENSION_WEB_STORE_CHANNEL } from '../../../shared/browser/extensions/browser-extension-webstore'
+import {
+  BROWSER_EXTENSION_WEB_STORE_CHANNEL,
+  BROWSER_EXTENSION_WEB_STORE_ENABLED
+} from '../../../shared/browser/extensions/browser-extension-webstore'
 import {
   installBrowserExtensionApiHost,
   getBrowserExtensionProfileIdForSession
@@ -144,27 +147,29 @@ function installBrowserExtensionSupport(): void {
   installBrowserExtensionApiHost()
   installBrowserExtensionSessionServices()
   installBrowserExtensionToolbarNotifications()
-  ipcMain.removeHandler(BROWSER_EXTENSION_WEB_STORE_CHANNEL)
-  ipcMain.handle(BROWSER_EXTENSION_WEB_STORE_CHANNEL, async (event, request: unknown) => {
-    const { handleChromeWebStoreBridgeRequest } =
-      await import('./web-store/browser-extension-webstore-bridge-host')
-    return handleChromeWebStoreBridgeRequest(event, request)
-  })
+  if (BROWSER_EXTENSION_WEB_STORE_ENABLED) {
+    ipcMain.removeHandler(BROWSER_EXTENSION_WEB_STORE_CHANNEL)
+    ipcMain.handle(BROWSER_EXTENSION_WEB_STORE_CHANNEL, async (event, request: unknown) => {
+      const { handleChromeWebStoreBridgeRequest } =
+        await import('./web-store/browser-extension-webstore-bridge-host')
+      return handleChromeWebStoreBridgeRequest(event, request)
+    })
+    setTimeout(() => {
+      void import('./web-store/browser-extension-webstore-updater')
+        .then(({ startBrowserExtensionUpdateChecks }) => {
+          startBrowserExtensionUpdateChecks({ runImmediately: true })
+        })
+        .catch((error: unknown) => {
+          console.warn('[browser-extensions] Could not start update checks:', error)
+        })
+    }, FIRST_UPDATE_CHECK_DELAY_MS).unref()
+  }
   setBrowserExtensionListChangedListener(() => {
     const window = getBrowserExtensionMainWindow()
     if (window && !window.isDestroyed()) {
       window.webContents.send(BROWSER_EXTENSIONS_CHANGED_CHANNEL)
     }
   })
-  setTimeout(() => {
-    void import('./web-store/browser-extension-webstore-updater')
-      .then(({ startBrowserExtensionUpdateChecks }) => {
-        startBrowserExtensionUpdateChecks({ runImmediately: true })
-      })
-      .catch((error: unknown) => {
-        console.warn('[browser-extensions] Could not start update checks:', error)
-      })
-  }, FIRST_UPDATE_CHECK_DELAY_MS).unref()
   installIdleBrowserExtensionProfiles(observeExtensionContents)
   // Why synchronous: loadURL right after construction emits did-start-loading before a microtask runs.
   app.on('web-contents-created', (_event, contents) => observeExtensionContents(contents))

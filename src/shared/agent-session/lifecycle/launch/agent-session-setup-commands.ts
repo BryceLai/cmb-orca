@@ -48,8 +48,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   // `kimi login` is already a device-code login.
   {
     agent: 'kimi',
-    loginCommand: ['kimi', 'login'],
-    installCommand: 'curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash'
+    loginCommand: ['kimi', 'login']
   },
   {
     agent: 'cursor',
@@ -104,11 +103,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   {
     agent: 'qwen-code',
     loginCommand: ['qwen'],
-    slashCommand: '/auth',
-    installCommand:
-      'curl -fsSL https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.sh | bash',
-    windowsInstallScript:
-      'https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1'
+    slashCommand: '/auth'
   },
   { agent: 'devagent', loginCommand: ['devagent'] },
   // `cline auth` signs in to Cline or connects another provider.
@@ -129,8 +124,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
   // `dsh web` opens the local Models & credentials UI; users can also set DEEPSEEK_API_KEY.
   {
     agent: 'dsh',
-    loginCommand: ['dsh', 'web'],
-    installCommand: 'npm install -g @deepseek-ai/dsh'
+    loginCommand: ['dsh', 'web']
   },
   // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
   {

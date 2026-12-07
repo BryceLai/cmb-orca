@@ -3,6 +3,10 @@ import type { BrowserExtensionFailure } from './browser-extension-types'
 
 /** Exact origin only: a prefix match would hand install rights to look-alike hosts. */
 export const CHROME_WEB_STORE_ORIGIN = 'https://chromewebstore.google.com'
+export const BROWSER_EXTENSION_WEB_STORE_ENABLED: boolean = false
+export const BROWSER_EXTENSION_WEB_STORE_DISABLED_ERROR =
+  'Chrome Web Store is unavailable in CMB Desktop. Load an unpacked extension from Settings › Browser › Extensions.'
+
 export const CHROME_WEB_STORE_HOME_URL = `${CHROME_WEB_STORE_ORIGIN}/`
 
 /** Store page → main. Payload: { method, args }; reply: ChromeWebStoreReply. */

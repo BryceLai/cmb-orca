@@ -5,6 +5,10 @@ import type {
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import '../../../../../../shared/orca-profiles/constants'
+import {
+  BROWSER_EXTENSION_WEB_STORE_ENABLED,
+  isChromeWebStoreUrl
+} from '../../../../../../shared/browser/extensions/browser-extension-webstore'
 import { ORCA_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import type {
   PersistedBrowserPage,
@@ -19,6 +23,17 @@ import {
   buildRestoredRemoteBrowserPageHandles,
   getFallbackTabTypeForWorktree
 } from '../hosts/browser-host-state'
+
+function shouldSkipSavedStoreUrl(rawUrl: string): boolean {
+  if (BROWSER_EXTENSION_WEB_STORE_ENABLED) {
+    return false
+  }
+  const url = URL.parse(rawUrl)
+  return (
+    isChromeWebStoreUrl(rawUrl) ||
+    (url?.origin === 'https://chrome.google.com' && /^\/webstore(?:\/|$)/.test(url.pathname))
+  )
+}
 
 /** The browser state a stored session restores, given what the earlier hydration steps wrote. */
 export function projectHydratedBrowserSession(
@@ -90,12 +105,14 @@ export function projectHydratedBrowserSession(
         if (annotations?.length) {
           browserAnnotationsByPageId[page.id] = annotations
         }
+        const savedStorePage = shouldSkipSavedStoreUrl(persistedPage.url)
         return {
           ...persistedPage,
+          ...(savedStorePage ? { title: '', faviconUrl: null } : {}),
           workspaceId: tab.id,
           worktreeId,
           // Reassert creation’s URL fence for old/handwritten sessions; persisted grants died with their originating process.
-          url: page.docLocation ? ORCA_BROWSER_BLANK_URL : normalizeUrl(page.url),
+          url: page.docLocation || savedStorePage ? ORCA_BROWSER_BLANK_URL : normalizeUrl(page.url),
           loading: false,
           loadError: page.loadError ?? null
         }

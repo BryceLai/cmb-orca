@@ -1,0 +1,13 @@
+[
+  {
+    "id": "local-dictation",
+    "file": "cmb-local-dictation-win-x64-v1.zip",
+    "version": "v1 (SenseVoiceSmall Q8_0 / Silero VAD v6.2 F32)",
+    "sources": [
+      "https://huggingface.co/handy-computer/SenseVoiceSmall-gguf/tree/4a08b8e900b38a977e32eb08d5d0697d6e72ba04",
+      "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/tree/97bbd75179f535e4708bccdf61e9278b8b60dfc7"
+    ],
+    "sha256": "b0079b814cf330695fe0d192b78c9ba92571ca7a618c318c34e4f60fe2407021",
+    "instructions": "Select the ZIP in Orca Settings > Voice > Import Local Model. Enable dictation when the models are ready. See README.txt."
+  }
+]

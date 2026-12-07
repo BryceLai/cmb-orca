@@ -44,6 +44,7 @@ export type AgentCatalogRowProps = {
   agentId: TuiAgent
   label: string
   homepageUrl?: string
+  offlineInstallHint?: string
   defaultCmd: string
   defaultArgs: string
   defaultEnv: Record<string, string>
@@ -85,6 +86,7 @@ export function AgentCatalogRow({
   agentId,
   label,
   homepageUrl,
+  offlineInstallHint,
   defaultCmd,
   defaultArgs,
   defaultEnv,
@@ -115,6 +117,7 @@ export function AgentCatalogRow({
   const envSummary = environmentNames?.join(' ') ?? stringifyAgentDefaultEnvDraft(envOverride)
   const { rowRef, panelRef, permissionRef, openPermission, toggleOpen } =
     useAgentCatalogRowExpansion(cmdOpen, setCmdOpen)
+  const kimiHint = agentId === 'kimi' ? offlineInstallHint : undefined
   const panelId = useId()
   return (
     <div
@@ -226,7 +229,7 @@ export function AgentCatalogRow({
               }
             )}
           />
-          {homepageUrl && (
+          {homepageUrl && (!offlineInstallHint || kimiHint) && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -242,19 +245,25 @@ export function AgentCatalogRow({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuItem asChild>
-                  <a
-                    href={homepageUrl}
-                    target="_blank"
-                    onClick={openAppHttpLinkFromAnchor}
-                    rel="noopener noreferrer"
-                  >
-                    {isDetected
-                      ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
-                      : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
-                    <ExternalLink className="ml-auto size-3" />
-                  </a>
-                </DropdownMenuItem>
+                {kimiHint ? (
+                  <DropdownMenuItem onSelect={() => setCmdOpen(true)}>
+                    {t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem asChild>
+                    <a
+                      href={homepageUrl}
+                      target="_blank"
+                      onClick={openAppHttpLinkFromAnchor}
+                      rel="noopener noreferrer"
+                    >
+                      {isDetected
+                        ? t('auto.components.settings.AgentsPane.fe4d630c94', 'Docs')
+                        : t('auto.components.settings.AgentsPane.f95b5c79b8', 'Install')}
+                      <ExternalLink className="ml-auto size-3" />
+                    </a>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -266,8 +275,14 @@ export function AgentCatalogRow({
           />
         </div>
       </div>
+      {offlineInstallHint && !kimiHint && (
+        <p className="mt-1 pl-10 text-settings-detail text-muted-foreground">
+          {offlineInstallHint}
+        </p>
+      )}
       {cmdOpen && (
         <div id={panelId} ref={panelRef} className="mt-3 space-y-3 pl-10">
+          {kimiHint && <p className="text-settings-detail text-muted-foreground">{kimiHint}</p>}
           {chatRuntime}
           {!launchChoiceEditor && permissionChoice && (
             <div ref={permissionRef}>

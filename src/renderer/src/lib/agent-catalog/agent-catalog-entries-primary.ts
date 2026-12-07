@@ -90,8 +90,7 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       id: 'dsh',
       label: translate('auto.lib.agent.catalog.dsh_label', 'DeepSeek Harness'),
       cmd: 'dsh-tui',
-      searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness'],
-      homepageUrl: 'https://deepseek-harness.github.io/deepseek-harness/'
+      searchAliases: ['deepseek', 'dsh', 'dst', 'deepseek harness']
     },
     {
       id: 'qoder',

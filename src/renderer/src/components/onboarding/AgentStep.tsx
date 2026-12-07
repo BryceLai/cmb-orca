@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+import { cmbAgentInstallHint } from '@/lib/agent-catalog/cmb-agent-install-hint'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
@@ -107,6 +108,7 @@ export function AgentStep({
     (!chatMode || !chatAgents.includes(selectedAgent) || chatDetected !== null)
       ? agentCatalog.find((a) => a.id === selectedAgent)
       : undefined
+  const offlineHint = selectedEntry && cmbAgentInstallHint(selectedEntry.id, t)
   const installUrl = selectedEntry?.homepageUrl
   const devAgentSettings =
     selectedEntry?.id === 'devagent' ? openAgentSettingsAction({ kind: 'local' }, t) : null
@@ -175,44 +177,50 @@ export function AgentStep({
       )}
       {selectedEntry && (
         <div className="flex shrink-0 items-center justify-between gap-3 rounded-lg border border-status-warning-border px-4 py-2.5 text-xs text-muted-foreground">
-          <span>
-            {devAgentSettings ? (
-              chatUnavailableLabel('devagent-not-installed', t)
-            ) : (
-              <Trans
-                i18n={i18n}
-                defaults={t(
-                  'auto.components.onboarding.AgentStep.agentNotOnPath',
-                  "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
-                  { agent: selectedEntry.label }
-                )}
-                components={{ agent: <span className="font-medium text-foreground" /> }}
-              />
-            )}
-          </span>
-          {devAgentSettings ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              className="shrink-0"
-              onClick={devAgentSettings.onClick}
-            >
-              {devAgentSettings.label}
-            </Button>
+          {offlineHint ? (
+            <span>{offlineHint}</span>
           ) : (
-            installUrl && (
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                className="shrink-0"
-                onClick={(event) => openAppHttpLink(installUrl, { event })}
-              >
-                {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
-                <ExternalLink className="size-3" />
-              </Button>
-            )
+            <>
+              <span>
+                {devAgentSettings ? (
+                  chatUnavailableLabel('devagent-not-installed', t)
+                ) : (
+                  <Trans
+                    i18n={i18n}
+                    defaults={t(
+                      'auto.components.onboarding.AgentStep.agentNotOnPath',
+                      "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
+                      { agent: selectedEntry.label }
+                    )}
+                    components={{ agent: <span className="font-medium text-foreground" /> }}
+                  />
+                )}
+              </span>
+              {devAgentSettings ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  className="shrink-0"
+                  onClick={devAgentSettings.onClick}
+                >
+                  {devAgentSettings.label}
+                </Button>
+              ) : (
+                installUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="shrink-0"
+                    onClick={(event) => openAppHttpLink(installUrl, { event })}
+                  >
+                    {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
+                    <ExternalLink className="size-3" />
+                  </Button>
+                )
+              )}
+            </>
           )}
         </div>
       )}

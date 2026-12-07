@@ -1175,6 +1175,7 @@
         "profileDescription": "Extensions turned on here run in tabs that use the {{profile}} profile.",
         "loadUnpacked": "Load unpacked…",
         "empty": "No extensions installed. Add one from the Chrome Web Store above.",
+        "emptyLocal": "No extensions installed. Load an unpacked extension from a local folder.",
         "title": "Extensions",
         "description": "Chrome extensions for the selected local browser profile.",
         "keywordExtension": "extension",
@@ -21214,6 +21215,7 @@
         "emptyMessage": "This message is empty, so it was not sent.",
         "commandUnavailable": "This command isn't available in {{agent}} chats, so it was not sent.",
         "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
+        "qwenCodeOfflineInstall": "Install and configure Qwen Code yourself. Make sure qwen is on your user PATH, then fully quit and reopen Orca.",
         "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent.",
         "cancelled": "This message was withdrawn before the agent started it.",
         "chatClosed": "The chat closed before this message was sent.",
@@ -23600,6 +23602,16 @@
         "composerDetailsSearchFolder": "folder"
       },
       "voice": {
+        "offlineImport": {
+          "label": "Local dictation models",
+          "description": "Choose the local dictation ZIP from your internal software channel.",
+          "verifying": "Verifying model files…",
+          "installing": "Installing model files…",
+          "button": "Import local models",
+          "failed": "Could not import the model ZIP.",
+          "retry": "Import failed. Get a fresh copy of the local dictation ZIP.",
+          "required": "Import local models in Settings > Voice to start dictating."
+        },
         "dictationLanguage": {
           "unsupported": "{{model}} doesn't support {{language}}, so it detects the language itself.",
           "auto": "Auto-detect",
@@ -26962,6 +26974,7 @@
     "waitForImageUploads": "Wait for images to finish uploading, then retry Create PR."
   },
   "agentPicker": {
+    "cmbPiInstallHint": "Install and configure Pi yourself. Make sure pi is on your user PATH, then fully quit and reopen Orca.",
     "refreshModels": "Refresh models",
     "catalogUnsupportedLaunch": "{{agent}} models are unavailable on this host. Your current choices still apply.",
     "catalogLoadFailed": "Could not load {{agent}} models.",
@@ -26994,6 +27007,7 @@
     "promptPlaceholderFilesOnly": "Add a prompt (optional): @ for files",
     "agentNotInstalled": "{{agent}} isn't installed on this machine.",
     "agentNotInstalledOnHost": "{{agent}} isn't installed on this host.",
+    "dshOfflineInstall": "Install and configure DeepSeek Harness yourself. Put dsh on your user PATH for Chat and dsh-tui for Terminal, then fully quit and reopen Orca.",
     "installAgent": "Install {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agents",
@@ -27392,6 +27406,7 @@
       "unknownDeviceOrAvd": "\"{{device}}\" is not a running device or a known AVD.",
       "avdBootTimeout": "AVD \"{{avdName}}\" did not finish booting in time.",
       "avdExitedBeforeBoot": "AVD \"{{avdName}}\" stopped before it finished booting: {{detail}}",
+      "scrcpyBundledServerUnavailable": "The bundled Android mirroring component is missing or damaged. Extract a fresh copy of the complete Orca desktop ZIP.",
       "scrcpyDownloadFailed": "Could not download scrcpy server: {{detail}}",
       "scrcpyServerInvalid": "Downloaded scrcpy server was invalid or truncated."
     },
@@ -31099,11 +31114,9 @@
     "auggieProduct": "Auggie",
     "kiloProduct": "Kilo CLI",
     "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
     "devinProduct": "Devin CLI",
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
-    "dshProduct": "DeepSeek Harness",
     "commandCopied": "Command copied",
     "commandNotCopied": "Could not copy the command",
     "copyCommand": "Copy",

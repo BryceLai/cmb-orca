@@ -13,9 +13,13 @@ export function readSavedStatus(lastStatusPath: string): string {
   })
   try {
     const rows = db
-      .prepare('SELECT key, value FROM rows ORDER BY seq')
+      // Read keys as bytes because node:sqlite truncates TEXT at the separator.
+      .prepare('SELECT CAST(key AS BLOB) AS key, value FROM rows ORDER BY seq')
       .all()
-      .map((row) => ({ key: String(row.key), json: String(row.value) }))
+      .map(({ key, value }) => ({
+        key: key instanceof Uint8Array ? Buffer.from(key).toString('utf8') : String(key),
+        json: String(value)
+      }))
     const { agentExits, ...file } = assemble(rows)
     return JSON.stringify(agentExits.length > 0 ? { ...file, agentExits } : file)
   } finally {

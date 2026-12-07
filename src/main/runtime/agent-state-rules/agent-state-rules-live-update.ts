@@ -1,3 +1,4 @@
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../shared/orca-profiles/background-public-requests-enabled'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -133,7 +134,7 @@ export class AgentStateRulesLiveUpdater {
     // An app update may have bundled rules newer than the cache.
     this.downloaded = cached && cached.version > BUNDLED_AGENT_STATE_RULES_VERSION ? cached : null
     this.activate()
-    if (run.channel) {
+    if (BACKGROUND_PUBLIC_REQUESTS_ENABLED && run.channel) {
       this.timer = setInterval(() => void this.refresh(), REFRESH_INTERVAL_MS)
       this.timer.unref?.()
       await this.refresh()
@@ -151,7 +152,7 @@ export class AgentStateRulesLiveUpdater {
   /** Fetches the channel's file now; does nothing unless started with live updates on. */
   async refresh(): Promise<void> {
     const run = this.run
-    if (!run?.channel) {
+    if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED || !run?.channel) {
       return
     }
     const text = await this.fetchText(run.channel)

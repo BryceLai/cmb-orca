@@ -26,7 +26,9 @@ export const EMULATOR_FAILURE_COPY = {
   avdBootTimeout: 'AVD "{{avdName}}" did not finish booting in time.',
   avdExitedBeforeBoot: 'AVD "{{avdName}}" stopped before it finished booting: {{detail}}',
   scrcpyDownloadFailed: 'Could not download scrcpy server: {{detail}}',
-  scrcpyServerInvalid: 'Downloaded scrcpy server was invalid or truncated.'
+  scrcpyServerInvalid: 'Downloaded scrcpy server was invalid or truncated.',
+  scrcpyBundledServerUnavailable:
+    'The bundled Android mirroring component is missing or damaged. Extract a fresh copy of the complete Orca desktop ZIP.'
 } as const
 
 export type EmulatorFailureCode = keyof typeof EMULATOR_FAILURE_COPY
@@ -58,7 +60,8 @@ const COPY_CODES_BY_ERROR_CODE: Readonly<Record<string, readonly EmulatorFailure
     'avdBootTimeout',
     'avdExitedBeforeBoot',
     'scrcpyDownloadFailed',
-    'scrcpyServerInvalid'
+    'scrcpyServerInvalid',
+    'scrcpyBundledServerUnavailable'
   ],
   emulator_input_blocked: ['deviceHubInputBlocked'],
   emulator_error: ['androidSdkMissing']

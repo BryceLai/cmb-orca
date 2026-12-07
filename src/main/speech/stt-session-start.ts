@@ -28,7 +28,7 @@ import {
 } from './stt-worker-startup'
 import { START_DICTATION_TIMEOUT_MS } from '../../shared/speech/dictation/dictation-finish-deadlines'
 import { STT_WORKER_EXITED_ERROR } from './stt-worker-process'
-import { sileroVadModelPath } from './speech-vad-model'
+import { downloadSileroVadInBackground, installedSileroVadPath } from './speech-vad-model'
 
 export async function startSttDictation(
   state: SttSessionState,
@@ -141,6 +141,7 @@ async function acquireSttEngine(
   manifest: SpeechModelManifest
 ): Promise<SttEngine> {
   await requireModelReady(state, config.modelId)
+  const vadModelPath = await installedSileroVadPath(state.modelManager)
   for (;;) {
     throwIfCanceled(state, session)
     const conflicts = conflictingSessions(state, config)
@@ -162,7 +163,7 @@ async function acquireSttEngine(
       return bindSttEngine(session, current)
     }
     if (!current) {
-      return bindSttEngine(session, spawnSttEngine(state, config, manifest))
+      return bindSttEngine(session, spawnSttEngine(state, config, manifest, vadModelPath))
     }
     // No session uses a recognizer with another config, so it is idle.
     await teardownSttEngine(state, current)
@@ -185,14 +186,17 @@ function bindSttEngine(session: SttSession, engine: SttEngine): SttEngine {
 export function spawnSttEngine(
   state: SttSessionState,
   config: SttRecognizerConfig,
-  manifest: SpeechModelManifest
+  manifest: SpeechModelManifest,
+  vadModelPath: string | undefined
 ): SttEngine {
   const speechModulesDir = getSpeechEngineModulesDir()
   if (!speechModulesDir) {
     throw new Error(LOCAL_SPEECH_UNAVAILABLE_ERROR)
   }
   // A VAD fetched now reloads this engine once it is idle (SttService).
-  const vadModelPath = sileroVadModelPath(state.modelManager)
+  if (!vadModelPath) {
+    downloadSileroVadInBackground(state.modelManager)
+  }
   clearSttIdleTeardownTimer(state)
   const worker = state.spawnWorker()
   const readyPromise = waitForSttWorkerReady(worker, START_DICTATION_TIMEOUT_MS)

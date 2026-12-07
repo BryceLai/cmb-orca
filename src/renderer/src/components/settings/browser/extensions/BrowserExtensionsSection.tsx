@@ -1,3 +1,4 @@
+import { BROWSER_EXTENSION_WEB_STORE_ENABLED } from '../../../../../../shared/browser/extensions/browser-extension-webstore'
 import { useEffect, useState } from 'react'
 import { FolderOpen, Puzzle, RotateCw, Settings2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -260,7 +261,7 @@ export function BrowserExtensionsSection({
           />
         </div>
       </div>
-      {enabled ? (
+      {enabled && BROWSER_EXTENSION_WEB_STORE_ENABLED ? (
         <BrowserExtensionsWebStoreInstall
           profileId={profileId}
           disabled={!active || busyId !== null}
@@ -269,10 +270,15 @@ export function BrowserExtensionsSection({
       ) : null}
       {enabled && active && result.extensions.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {t(
-            'settings.browser.extensions.empty',
-            'No extensions installed. Add one from the Chrome Web Store above.'
-          )}
+          {BROWSER_EXTENSION_WEB_STORE_ENABLED
+            ? t(
+                'settings.browser.extensions.empty',
+                'No extensions installed. Add one from the Chrome Web Store above.'
+              )
+            : t(
+                'settings.browser.extensions.emptyLocal',
+                'No extensions installed. Load an unpacked extension from a local folder.'
+              )}
         </p>
       ) : null}
       {enabled && active && result.extensions.length > 0 ? (

@@ -1,5 +1,7 @@
 // Install on the agent's chat host without a workspace; negotiate install.v1/remove.v1 and stream a snapshot followed by state revisions.
 
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../../../shared/orca-profiles/background-public-requests-enabled'
+import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../../../../shared/agent-launch/installation/kimi-offline-install'
 import { isShippedTuiAgent } from '../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import {
@@ -259,7 +261,7 @@ function checkForUpdate(key: string): void {
 /** Keep Orca's own copies current without a client ever prompting: once after launch, then as they're used.
  *  Installs only add a release folder, so chats on the older one keep running it. */
 export function startManagedRuntimeAutoUpdates(): void {
-  if (autoUpdatesStarted) {
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED || autoUpdatesStarted) {
     return
   }
   autoUpdatesStarted = true
@@ -294,6 +296,13 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     permission: 'host-admin',
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
+      if (agent === 'kimi' && !BACKGROUND_PUBLIC_REQUESTS_ENABLED) {
+        throw new Error(
+          process.platform === 'win32' && process.arch === 'x64'
+            ? KIMI_OFFLINE_INSTALL_GUIDANCE
+            : 'Install Kimi on the target host and make it available on PATH.'
+        )
+      }
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()
       return installation.status()

@@ -1,6 +1,6 @@
 // How each agent's own CLI reports its version, where its releases are published, and how it updates.
 
-import type { AgentCliUpdateAgent } from '../../shared/agent-launch/installation/agent-cli-update'
+import type { UpdatableAgentCli } from '../../shared/agent-launch/installation/agent-cli-update'
 import {
   compareAppVersions,
   parseCliVersion
@@ -18,7 +18,7 @@ type AgentCliUpdateDefinition = {
   parseVersion?: typeof parseCliVersion
   /** Its launcher runs a newer copy from elsewhere, so an unchanged file doesn't mean an unchanged version. */
   updatesOutsideLauncher?: true
-  latest: (installed: string) => AgentCliReleaseSource
+  latest: (installed: string) => AgentCliReleaseSource | null
   plan: (installed: string, realPath: string) => AgentCliUpdatePlan
 }
 
@@ -30,10 +30,6 @@ const selfUpdate = (...args: string[]): (() => AgentCliUpdatePlan) => {
 
 // `codex update` arrived in 0.126.0; older builds are updated by hand.
 const CODEX_UPDATE_COMMAND_SINCE = '0.126.0'
-// Earlier releases read `qwen update` as a prompt and run it.
-const QWEN_UPDATE_COMMAND_SINCE = '0.20.0'
-// Below 2.0.0 is the archived Python CLI, which Kimi Code replaces rather than updates.
-const KIMI_CODE_SINCE = '2.0.0'
 
 // Only the agent's own keg counts: a mise or Volta shim on PATH resolves into that manager's keg.
 function homebrewUpgradeCommand(keg: string, realPath: string): string | null {
@@ -75,7 +71,7 @@ export function isNpmInstall(realPath: string): boolean {
 
 // Other self-updates follow how the CLI was installed (native, npm, bun, Homebrew), and a
 // package manager behind the release is caught by the version read after it.
-const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDefinition> = {
+const AGENT_CLI_UPDATE_DEFINITIONS: Record<UpdatableAgentCli, AgentCliUpdateDefinition> = {
   claude: { latest: () => ({ kind: 'claude' }), plan: claudeUpdatePlan },
   codex: {
     parseVersion: parseCodexCliVersion,
@@ -101,19 +97,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
     updatesOutsideLauncher: true,
     latest: () => npm('@github/copilot'),
     plan: selfUpdate('update')
-  },
-  kimi: {
-    latest: () => npm('@moonshot-ai/kimi-code'),
-    plan: (installed, realPath) =>
-      packageManagerPlan(homebrewUpgradeCommand('kimi-code', realPath)) ??
-      (compareAppVersions(installed, KIMI_CODE_SINCE) >= 0
-        ? { runnable: true, args: ['update', '--yes'] }
-        : {
-            runnable: false,
-            command:
-              agentSessionInstallCommand('kimi', process.platform) ??
-              'https://moonshotai.github.io/kimi-code/'
-          })
   },
   cursor: {
     // The build hash would read as a prerelease of the date it was built on.
@@ -141,22 +124,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
   // Both upgrade the way they were installed, as OpenCode 1.x does.
   kilo: { latest: () => npm('@kilocode/cli'), plan: selfUpdate('upgrade') },
   'mimo-code': { latest: () => npm('@mimo-ai/cli'), plan: selfUpdate('upgrade') },
-  // On an npm build `qwen update` prints the command to run, which the failed update shows.
-  // The standalone launcher runs the newest copy in its own folder.
-  'qwen-code': {
-    updatesOutsideLauncher: true,
-    latest: () => npm('@qwen-code/qwen-code'),
-    plan: (installed, realPath) =>
-      packageManagerPlan(homebrewUpgradeCommand('qwen-code', realPath)) ??
-      (compareAppVersions(installed, QWEN_UPDATE_COMMAND_SINCE) >= 0
-        ? { runnable: true, args: ['update'] }
-        : {
-            runnable: false,
-            command:
-              agentSessionInstallCommand('qwen-code', process.platform) ??
-              'npm install -g @qwen-code/qwen-code@latest'
-          })
-  },
   // `devin update` needs a terminal: without one it exits 130 before checking.
   devin: {
     latest: () => ({ kind: 'acp-registry', id: 'devin' }),
@@ -165,24 +132,9 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
   // `codebuddy update` follows how it was installed (npm, Homebrew or its native installer).
   codebuddy: { latest: () => npm('@tencent-ai/codebuddy-code'), plan: selfUpdate('update') },
   // `agy update` installs the build Google's manifest names, as its own background updater does.
-  antigravity: { latest: () => ({ kind: 'agy' }), plan: selfUpdate('update') },
-  // Official `dsh` ships via npm or bundled inside the DeepSeek Harness Desktop app.
-  dsh: {
-    latest: () => npm('@deepseek-ai/dsh'),
-    plan: (_installed, realPath) => {
-      const normalized = realPath.replaceAll('\\', '/')
-      const brew = homebrewUpgradeCommand('deepseek-harness', normalized)
-      if (brew) {
-        return { runnable: false, command: brew }
-      }
-      if (/\/DeepSeek Harness(?:\.app\/Contents)?\/Resources\/runtime\/cli\//i.test(normalized)) {
-        return { runnable: false, command: 'https://deepseek-harness.github.io/deepseek-harness/' }
-      }
-      return { runnable: false, command: 'npm install -g @deepseek-ai/dsh@latest' }
-    }
-  }
+  antigravity: { latest: () => ({ kind: 'agy' }), plan: selfUpdate('update') }
 }
 
-export function agentCliUpdateDefinition(agent: AgentCliUpdateAgent): AgentCliUpdateDefinition {
+export function agentCliUpdateDefinition(agent: UpdatableAgentCli): AgentCliUpdateDefinition {
   return AGENT_CLI_UPDATE_DEFINITIONS[agent]
 }

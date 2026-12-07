@@ -1,4 +1,5 @@
 import { net } from 'electron'
+import { BROWSER_EXTENSION_WEB_STORE_ENABLED } from '../../../../shared/browser/extensions/browser-extension-webstore'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -269,7 +270,7 @@ export async function reviewHeldBrowserExtensionUpdate(
 let checking = false
 
 export async function checkForBrowserExtensionUpdates(): Promise<void> {
-  if (checking || !isBrowserExtensionSupportEnabled()) {
+  if (!BROWSER_EXTENSION_WEB_STORE_ENABLED || checking || !isBrowserExtensionSupportEnabled()) {
     return
   }
   checking = true
@@ -315,7 +316,7 @@ let started = false
 
 /** Checks shortly after launch and then every five hours, off the startup path. */
 export function startBrowserExtensionUpdateChecks(options?: { runImmediately?: boolean }): void {
-  if (started) {
+  if (!BROWSER_EXTENSION_WEB_STORE_ENABLED || started) {
     return
   }
   started = true

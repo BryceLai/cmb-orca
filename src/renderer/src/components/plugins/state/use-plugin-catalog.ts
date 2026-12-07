@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type {
   PluginMarketplaceHostInstallPreview,
@@ -56,7 +57,7 @@ export function usePluginCatalog({
   const t = useTranslate()
   const [sources, setSources] = useState<PluginMarketplaceHostSourceState[]>([])
   const [listings, setListings] = useState<PluginMarketplaceHostListing[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(CMB_PLUGIN_NETWORK_ENABLED)
   const [refreshBusy, setRefreshBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const mountedRef = useRef(false)
@@ -80,6 +81,9 @@ export function usePluginCatalog({
   }, [teamCapabilities])
 
   const loadMarketplaceData = useCallback(async (): Promise<void> => {
+    if (!CMB_PLUGIN_NETWORK_ENABLED) {
+      return
+    }
     const requestId = ++requestRef.current
     requestPluginInstallCounts()
     try {

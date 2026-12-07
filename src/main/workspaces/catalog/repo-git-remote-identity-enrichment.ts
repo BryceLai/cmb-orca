@@ -109,6 +109,9 @@ function getAutomaticGitHubIconRefresh(
     return undefined
   }
   const icon = githubAvatarIcon(identity)
+  if (!icon) {
+    return undefined
+  }
   return icon.type === 'image' &&
     current.repoIcon.src === icon.src &&
     current.repoIcon.label === icon.label

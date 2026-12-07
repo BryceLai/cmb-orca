@@ -73,7 +73,9 @@ const COPY: Record<EmulatorFailureCode, (params: (name: string) => Param) => str
       : translate('emulator.errors.scrcpyDownloadFailed', EN.scrcpyDownloadFailed, { detail })
   },
   scrcpyServerInvalid: () =>
-    translate('emulator.errors.scrcpyServerInvalid', EN.scrcpyServerInvalid)
+    translate('emulator.errors.scrcpyServerInvalid', EN.scrcpyServerInvalid),
+  scrcpyBundledServerUnavailable: () =>
+    translate('emulator.errors.scrcpyBundledServerUnavailable', EN.scrcpyBundledServerUnavailable)
 }
 
 function isEmulatorFailureCode(code: unknown): code is EmulatorFailureCode {

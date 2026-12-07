@@ -1,6 +1,7 @@
 import { webContents } from 'electron'
 import type { InstalledBrowserExtension } from '../../../../shared/browser/extensions/browser-extension-types'
 import {
+  BROWSER_EXTENSION_WEB_STORE_ENABLED,
   BROWSER_EXTENSION_WEB_STORE_EVENT_CHANNEL,
   isChromeWebStoreUrl
 } from '../../../../shared/browser/extensions/browser-extension-webstore'
@@ -30,6 +31,9 @@ function sendToChromeWebStorePages(
   args: unknown[],
   enabledExtensionId?: string
 ): void {
+  if (!BROWSER_EXTENSION_WEB_STORE_ENABLED) {
+    return
+  }
   for (const contents of webContents.getAllWebContents()) {
     if (contents.isDestroyed() || contents.getType() !== 'webview') {
       continue

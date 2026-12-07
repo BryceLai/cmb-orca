@@ -16,11 +16,9 @@ export const AGENT_CLI_PRODUCT_NAMES: Record<AgentCliUpdateAgent, string> = {
   aug: 'Auggie',
   kilo: 'Kilo CLI',
   'mimo-code': 'MiMo Code',
-  'qwen-code': 'Qwen Code',
   devin: 'Devin CLI',
   codebuddy: 'CodeBuddy Code',
-  antigravity: 'Antigravity CLI',
-  dsh: 'DeepSeek Harness'
+  antigravity: 'Antigravity CLI'
 }
 
 /** Copilot's full name crowds a list row. */

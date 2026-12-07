@@ -1,3 +1,7 @@
+import { BACKGROUND_PUBLIC_REQUESTS_ENABLED } from '../../../../shared/orca-profiles/background-public-requests-enabled'
+import { isPublicGitHubHost } from '../../../../shared/github/repositories/repository-identity'
+import { findGhApiEndpoint, isGhLocalOnlyCommand } from './gh-rate-limit-breaker'
+
 function hasGhHostnameFlag(args: readonly string[]): boolean {
   return args.some((arg) => arg === '--hostname' || arg.startsWith('--hostname='))
 }
@@ -100,10 +104,33 @@ export function collectGhArgvHostSignals(args: readonly string[]): string[] {
       // Attached -R values also participate in bound-account host checks.
       repoValue = args[i].slice(2)
     }
-    const parts = repoValue?.trim().split('/')
+    const value = repoValue?.trim()
+    if (value && /^https?:\/\//i.test(value) && URL.canParse(value)) {
+      hosts.push(new URL(value).hostname)
+      continue
+    }
+    const parts = value?.split('/')
     if (parts?.length === 3 && parts.every(Boolean)) {
       hosts.push(parts[0].toLowerCase())
     }
   }
   return hosts
+}
+
+export function assertCmbGhHostAvailable(args: readonly string[]): void {
+  if (!BACKGROUND_PUBLIC_REQUESTS_ENABLED && !isGhLocalOnlyCommand(args)) {
+    const hosts = collectGhArgvHostSignals(args)
+    const endpoint = args[0] === 'api' ? findGhApiEndpoint(args) : null
+    if (endpoint && URL.canParse(endpoint)) {
+      hosts.push(new URL(endpoint).hostname)
+    }
+    if (hosts.length === 0 || hosts.some(isPublicGitHubHost)) {
+      throw Object.assign(
+        new Error(
+          'Orca can query GitHub only on an explicitly configured internal host in CMB offline mode.'
+        ),
+        { code: 'CMB_PUBLIC_GITHUB_DISABLED' }
+      )
+    }
+  }
 }

@@ -361,6 +361,7 @@
         "profileDescription": "在此处启用的扩展程序会在使用 {{profile}} 配置文件的标签页中运行",
         "loadUnpacked": "加载已解压的扩展程序…",
         "empty": "未安装任何扩展程序。请从上方的 Chrome 应用商店添加",
+        "emptyLocal": "尚未安装扩展程序。可以从本地文件夹加载已解压的扩展程序。",
         "title": "扩展程序",
         "description": "所选本地浏览器配置文件的 Chrome 扩展程序",
         "keywordExtension": "扩展程序",
@@ -19699,6 +19700,7 @@
         "emptyMessage": "此消息为空，因此未发送",
         "commandUnavailable": "此命令在 {{agent}} 聊天中不可用，因此未发送",
         "queueFull": "等待智能体处理的消息过多，因此此消息未发送",
+        "qwenCodeOfflineInstall": "请自行安装和配置 Qwen Code，将 qwen 加入用户 PATH，然后完全退出并重新打开 Orca。",
         "writeFailed": "Orca 无法将此消息交给智能体，因此消息未发送",
         "cancelled": "此消息在智能体开始处理前已撤回",
         "chatClosed": "此消息发送前聊天已关闭",
@@ -22088,6 +22090,16 @@
         "promptSuggestionsSearchGhost": "幽灵文本"
       },
       "voice": {
+        "offlineImport": {
+          "label": "本地听写资源",
+          "description": "请选择从内网制品渠道领取的本地听写 ZIP。",
+          "verifying": "正在校验模型文件…",
+          "installing": "正在安装模型文件…",
+          "button": "导入本地模型",
+          "failed": "无法导入本地听写 ZIP。",
+          "retry": "导入失败。请重新领取完整的本地听写 ZIP。",
+          "required": "请在「设置 → 语音」导入本地模型，再开始听写。"
+        },
         "dictationLanguage": {
           "unsupported": "{{model}} 不支持{{language}}，因此会自动检测语言",
           "auto": "自动检测",
@@ -25865,6 +25877,7 @@
     "waitForImageUploads": "请等待图片上传完成，然后重试创建 PR"
   },
   "agentPicker": {
+    "cmbPiInstallHint": "请自行安装和配置 Pi，将 pi 加入用户 PATH，然后完全退出并重新打开 Orca。",
     "refreshModels": "刷新模型",
     "catalogUnsupportedLaunch": "此主机上无法使用 {{agent}} 模型。当前选择仍会生效",
     "catalogLoadFailed": "无法加载 {{agent}} 模型",
@@ -25891,6 +25904,7 @@
     "promptPlaceholderFilesOnly": "添加提示词（可选）：@ 选择文件",
     "agentNotInstalled": "此电脑上未安装 {{agent}}",
     "agentNotInstalledOnHost": "此主机上未安装 {{agent}}",
+    "dshOfflineInstall": "请自行安装和配置 DeepSeek Harness。将聊天用的 dsh 和终端用的 dsh-tui 加入用户 PATH，然后完全退出并重新打开 Orca。",
     "installAgent": "安装 {{agent}}",
     "chatTag": "（聊天）",
     "agents": "智能体",
@@ -26446,6 +26460,7 @@
       "unknownDeviceOrAvd": "“{{device}}”不是正在运行的设备，也不是已知的 AVD",
       "avdBootTimeout": "AVD “{{avdName}}”未能及时完成启动",
       "avdExitedBeforeBoot": "AVD “{{avdName}}”在完成启动前已停止：{{detail}}",
+      "scrcpyBundledServerUnavailable": "随包提供的 Android 投屏组件缺失或损坏。请重新解压完整的 Orca 桌面版 ZIP。",
       "scrcpyDownloadFailed": "无法下载 scrcpy 服务器：{{detail}}",
       "scrcpyServerInvalid": "下载的 scrcpy 服务器无效或不完整"
     },
@@ -30183,11 +30198,9 @@
     "auggieProduct": "Auggie",
     "kiloProduct": "Kilo CLI",
     "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
     "devinProduct": "Devin CLI",
     "codebuddyProduct": "CodeBuddy Code",
     "antigravityProduct": "Antigravity CLI",
-    "dshProduct": "DeepSeek Harness",
     "commandCopied": "命令已复制",
     "commandNotCopied": "无法复制命令",
     "copyCommand": "复制",

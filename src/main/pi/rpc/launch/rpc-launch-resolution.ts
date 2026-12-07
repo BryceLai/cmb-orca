@@ -1,3 +1,4 @@
+import { startupUpdatePromptSuppression } from '../../../../shared/agent-launch/startup/agent-startup-update-prompt'
 import { readPiSessionHeader, samePiDirectory } from './pi-session-header'
 export { readPiSessionHeader, samePiDirectory } from './pi-session-header'
 import { isAbsolute } from 'node:path'
@@ -133,6 +134,7 @@ export function resolvePiRpcInvocation(deps: {
       }
       assertStructuredAgentResolutionCurrent(deps.operation)
       env.PI_CODING_AGENT_DIR = deps.accountDir
+      Object.assign(env, startupUpdatePromptSuppression('pi').env)
       return { env, ...resolvePiRpcCommand(env, deps.commandSettings, deps.resolveCommand) }
     },
     deps.refreshEnvironmentAfterMiss,

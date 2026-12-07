@@ -1,3 +1,4 @@
+import { CMB_PLUGIN_NETWORK_ENABLED } from '../../../../../shared/plugins/catalog/cmb-plugin-network-policy'
 import { ChevronDown, Folder, GitBranch, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
@@ -22,20 +23,25 @@ export function PluginAddMenu({
 }): React.JSX.Element {
   const t = useTranslate()
   const label = t('auto.components.settings.PluginAddMenu.add', 'Add plugin')
+  const button = (
+    <Button
+      variant="outline"
+      size={railPage ? 'toolbar' : 'sm'}
+      disabled={disabled}
+      aria-label={label}
+      onClick={CMB_PLUGIN_NETWORK_ENABLED ? undefined : () => onChoose('local-path')}
+    >
+      <Plus />
+      {railPage ? <span className={RAIL_PAGE_HIDE_NARROW}>{label}</span> : label}
+      {CMB_PLUGIN_NETWORK_ENABLED && <ChevronDown className="text-muted-foreground" />}
+    </Button>
+  )
+  if (!CMB_PLUGIN_NETWORK_ENABLED) {
+    return button
+  }
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size={railPage ? 'toolbar' : 'sm'}
-          disabled={disabled}
-          aria-label={label}
-        >
-          <Plus />
-          {railPage ? <span className={RAIL_PAGE_HIDE_NARROW}>{label}</span> : label}
-          <ChevronDown className="text-muted-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem onSelect={() => onChoose('local-path')}>
           <Folder />

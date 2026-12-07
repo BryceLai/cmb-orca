@@ -5,6 +5,8 @@ import {
   PluginCliError,
   type PluginApprovalUpdateInfo
 } from '../../../shared/plugins/approval/plugin-cli-approval'
+import { CMB_PLUGIN_NETWORK_DISABLED } from '../../../shared/plugins/catalog/cmb-plugin-network-policy'
+import type { PluginServiceOptions } from '../plugin-service-options'
 import type { PluginConsentRequest } from '../../../shared/plugins/approval/plugin-consent-request'
 import { pluginUpdateGrowsAccess } from '../../../shared/plugins/approval/plugin-update-access-growth'
 import {
@@ -40,7 +42,8 @@ import { assertTeamAllowsUncatalogedPlugin } from '../installation/plugin-team-i
 
 export type PluginCliInstallService = PluginCliApprovalService & {
   readonly options: PluginCliApprovalService['options'] &
-    PluginPolicySource & { userDataPath: string; hostVersion: string }
+    PluginPolicySource &
+    Pick<PluginServiceOptions, 'userDataPath' | 'hostVersion' | 'networkSourcesEnabled'>
   refresh: () => Promise<void>
 }
 
@@ -107,6 +110,9 @@ async function candidateFor(
   deps: PluginCliInstallDeps,
   spec: PluginCliInstallSpec
 ): Promise<PluginCliInstallCandidate> {
+  if (spec.kind !== 'local-path' && deps.service.options.networkSourcesEnabled === false) {
+    throw installFailed(CMB_PLUGIN_NETWORK_DISABLED)
+  }
   const host = candidateHost(deps)
   if (spec.kind !== 'catalog') {
     assertTeamAllowsUncatalogedPlugin()

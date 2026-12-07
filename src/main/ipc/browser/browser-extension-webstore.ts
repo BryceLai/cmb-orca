@@ -2,7 +2,11 @@ import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import type { BrowserExtensionWebStoreInstallResult } from '../../../shared/browser/extensions/browser-extension-webstore'
+import {
+  BROWSER_EXTENSION_WEB_STORE_DISABLED_ERROR,
+  BROWSER_EXTENSION_WEB_STORE_ENABLED,
+  type BrowserExtensionWebStoreInstallResult
+} from '../../../shared/browser/extensions/browser-extension-webstore'
 import { respondToBrowserExtensionInstallPrompt } from '../../browser/extensions/permissions/browser-extension-install-prompt'
 import { installBrowserExtensionFromWebStore } from '../../browser/extensions/web-store/browser-extension-webstore-service'
 import { isTrustedBrowserRenderer } from './browser-renderer-trust'
@@ -26,6 +30,12 @@ export function registerBrowserExtensionWebStoreHandlers(ipc: IpcHandleRegistrar
       const parsed = installArgs.safeParse(args)
       if (!isTrustedBrowserRenderer(event.sender) || !parsed.success) {
         return Promise.resolve({ status: 'failed', error: 'Not allowed' })
+      }
+      if (!BROWSER_EXTENSION_WEB_STORE_ENABLED) {
+        return Promise.resolve({
+          status: 'failed',
+          error: BROWSER_EXTENSION_WEB_STORE_DISABLED_ERROR
+        })
       }
       return installBrowserExtensionFromWebStore(
         parsed.data.profileId,

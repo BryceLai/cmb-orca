@@ -21,6 +21,7 @@ const PLUGIN_KILL_LIST_FETCH_TIMEOUT_MS = 30_000
 type PluginKillListFetcher = () => Promise<PluginKillList>
 
 export class PluginKillListService {
+  private readonly networkEnabled: boolean
   private readonly store: PluginKillListStore
   private readonly fetcher: PluginKillListFetcher
   private readonly listeners = new Set<() => void>()
@@ -33,9 +34,11 @@ export class PluginKillListService {
 
   constructor(options: {
     pluginsDataDir: string
+    networkEnabled?: boolean
     store?: PluginKillListStore
     fetcher?: PluginKillListFetcher
   }) {
+    this.networkEnabled = options.networkEnabled !== false
     this.store = options.store ?? new PluginKillListStore(options.pluginsDataDir)
     this.fetcher = options.fetcher ?? (() => fetchPluginKillList())
   }
@@ -72,6 +75,9 @@ export class PluginKillListService {
   }
 
   refresh(): Promise<PluginKillList> {
+    if (!this.networkEnabled) {
+      return this.initialize().then(() => this.currentList ?? emptyKillList())
+    }
     const refresh = this.refreshChain
       .catch(() => this.currentList ?? emptyKillList())
       .then(() => this.performRefresh())
@@ -103,7 +109,7 @@ export class PluginKillListService {
 
   /** Keeps a background refresh running while plugins are on; stops it when they are off. */
   syncPeriodicRefresh(enabled: boolean, intervalMs = PLUGIN_KILL_LIST_REFRESH_INTERVAL_MS): void {
-    if (!enabled) {
+    if (!enabled || !this.networkEnabled) {
       this.dispose()
       return
     }

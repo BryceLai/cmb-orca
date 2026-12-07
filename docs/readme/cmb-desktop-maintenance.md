@@ -20,7 +20,7 @@
 
 内网版按支持名单发现 Agent MCP 配置并扫描 Agent 会话。全局会话搜索目前支持 Pi、Kimi 和 DeepSeek Harness 的会话格式。项目通用的 `.mcp.json` 仍可在设置中查看，旧用户文件和会话保留。内网包不再带 Claude Agent SDK、远程 Server 模板，以及 Claude、Codex、OpenCode 的 WSL 辅助程序。WSL 本地终端所需的通用钩子和浏览器网络中继仍随包提供。
 
-DeepSeek Harness 的独立制品、校验值及安装验收步骤见 [Windows x64 离线安装说明](cmb-deepseek-harness-offline.md)。
+之前的 DeepSeek Harness 打包和验收流程仍可查阅。[历史 Windows x64 离线安装记录](cmb-deepseek-harness-offline.md)
 
 ## 分支与配置
 

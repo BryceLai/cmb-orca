@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 169ecc864947ba90683f8170a9cdf70a9f569834
+          ref: ac5c8d2d34cd72142184940f2f0de291eb2c4f1a
           persist-credentials: false
       - uses: actions/checkout@v6
         with:
@@ -159,7 +159,7 @@ jobs:
           New-Item -ItemType Directory $testDir | Out-Null
           $zip = "$env:RUNNER_TEMP/cmb-orca-win-x64-offline.zip"
           $receipt = Get-Content "$env:RUNNER_TEMP/build-verification.json" -Raw | ConvertFrom-Json
-          if ($receipt.source -ne '169ecc864947ba90683f8170a9cdf70a9f569834') { throw 'Wrong desktop source' }
+          if ($receipt.source -ne 'ac5c8d2d34cd72142184940f2f0de291eb2c4f1a') { throw 'Wrong desktop source' }
           if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $receipt.sha256) { throw 'Artifact checksum mismatch' }
           tar.exe -xf $zip -C $testDir
           $scripts = Join-Path $env:GITHUB_WORKSPACE '.cmb-validation/config/scripts/cmb-offline-review-validation'

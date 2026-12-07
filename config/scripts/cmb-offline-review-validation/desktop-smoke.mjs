@@ -12,6 +12,7 @@ const require = createRequire(resolve('package.json'))
 const { _electron: electron, expect } = require('@stablyai/playwright-test')
 const modelId = 'sense-voice-zh-en-ja-ko-yue'
 const agents = ['dsh', 'kimi', 'pi', 'qwen-code']
+const registeredAgents = ['devagent', ...agents]
 const installs = JSON.parse(readFileSync(join(evidence, 'agent-install-verification.json'), 'utf8'))
 const installedAgents = agents.filter(agent =>
   agent === 'dsh' ? installs.installed.dsh && installs.installed['dsh-tui'] :
@@ -163,7 +164,7 @@ async function run(mode) {
       }))
       assert.deepEqual(inventory.detected.sort(), installedAgents)
       assert(inventory.registered.ok, JSON.stringify(inventory.registered))
-      assert.deepEqual(inventory.registered.result.agents.map(({ agent }) => agent).sort(), agents)
+      assert.deepEqual(inventory.registered.result.agents.map(({ agent }) => agent).sort(), registeredAgents)
       report.detectedRealAgents = inventory.detected
       const stay = page.getByRole('button', { name: 'Stay in terminal' })
       if (await stay.isVisible()) await stay.click()

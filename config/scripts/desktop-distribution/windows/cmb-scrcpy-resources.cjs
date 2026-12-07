@@ -63,7 +63,7 @@ function verifyDesktopPackage(executable, archive, expectedVersion) {
     const archivePath = join(directory, 'app.asar')
     writeFileSync(archivePath, archive)
     const metadata = JSON.parse(extractFile(archivePath, 'package.json', false).toString('utf8'))
-    if (metadata?.name !== 'orca' || metadata.cmbOfflineAndroid !== true) {
+    if (metadata?.name !== 'orca' || metadata.cmbOfflineWindowsDesktop !== true) {
       throw new Error('Expected Orca CMB offline package metadata in resources/app.asar')
     }
     if (metadata.version !== expectedVersion) {

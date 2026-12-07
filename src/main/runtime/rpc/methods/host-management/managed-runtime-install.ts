@@ -296,8 +296,12 @@ export const MANAGED_RUNTIME_INSTALL_METHODS = [
     permission: 'host-admin',
     params: ManagedRuntimeAgentParams,
     handler: async ({ agent, program }, { runtime }) => {
-      if (agent === 'kimi') {
-        throw new Error(KIMI_OFFLINE_INSTALL_GUIDANCE)
+      if (agent === 'kimi' && !BACKGROUND_PUBLIC_REQUESTS_ENABLED) {
+        throw new Error(
+          process.platform === 'win32' && process.arch === 'x64'
+            ? KIMI_OFFLINE_INSTALL_GUIDANCE
+            : 'Install Kimi on the target host and make it available on PATH.'
+        )
       }
       const installation = selectedInstallation(agent, runtime, program)
       installation.install()

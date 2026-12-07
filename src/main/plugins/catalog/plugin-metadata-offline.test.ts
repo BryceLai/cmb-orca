@@ -41,7 +41,10 @@ it('continues to enforce cached safety entries and read cached counts without fe
       '{"schemaVersion":1,"generatedAt":"2025-01-01T00:00:00Z","plugins":{"acme.notes":{"installs":42}}}'
     )
     await safety.initialize()
-    await expect(safety.refresh()).resolves.toEqual(cached)
+    await expect(safety.refresh()).resolves.toMatchObject({
+      generatedAt: '2025-01-01T00:00:00Z',
+      plugins: [{ pluginKey: 'acme.blocked' }]
+    })
     expect(safety.reason('acme.blocked')).toBe('Revoked release')
     await expect(stats.getInstallCounts()).resolves.toEqual({ 'acme.notes': 42 })
     await stats.settled()

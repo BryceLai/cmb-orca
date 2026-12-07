@@ -163,7 +163,7 @@ export class ModelManager extends SpeechModelDownloadTransport {
     return modelDir
   }
 
-  importOfflineModels(zipPath: string): Promise<string> {
+  importOfflineModels(zipPath: string, onVerified?: () => void): Promise<string> {
     if (!this.offlineModelsOnly) {
       return Promise.reject(new Error('Offline speech model import is unavailable'))
     }
@@ -174,10 +174,8 @@ export class ModelManager extends SpeechModelDownloadTransport {
       if (!model?.downloadFiles?.length) {
         throw new Error('SenseVoice model metadata is missing')
       }
-      await installOfflineSpeechModels(zipPath, this.getModelDir(modelId), [
-        ...model.downloadFiles,
-        ...SILERO_VAD_MODEL.downloadFiles
-      ])
+      const files = [...model.downloadFiles, ...SILERO_VAD_MODEL.downloadFiles]
+      await installOfflineSpeechModels(zipPath, this.getModelDir(modelId), files, onVerified)
       this.updateState(SILERO_VAD_MODEL.id, 'ready')
       return modelId
     })

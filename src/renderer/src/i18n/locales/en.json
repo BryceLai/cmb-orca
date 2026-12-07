@@ -23603,7 +23603,8 @@
         "offlineImport": {
           "label": "Local dictation models",
           "description": "Choose the local dictation ZIP from your internal software channel.",
-          "pending": "Importing…",
+          "verifying": "Verifying model files…",
+          "installing": "Installing model files…",
           "button": "Import local models",
           "failed": "Could not import the model ZIP.",
           "retry": "Import failed. Get a fresh copy of the local dictation ZIP.",

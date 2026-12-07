@@ -10,7 +10,8 @@ const MAX_ZIP_OVERHEAD = 4 * 1024 * 1024
 export async function installOfflineSpeechModels(
   zipPath: string,
   modelDir: string,
-  files: readonly Pick<SpeechModelDownloadFile, 'name' | 'sizeBytes' | 'sha256'>[]
+  files: readonly Pick<SpeechModelDownloadFile, 'name' | 'sizeBytes' | 'sha256'>[],
+  onVerified?: () => void
 ): Promise<void> {
   const { unzip } = await import('fflate')
   const expected = new Map(files.map((file) => [file.name, file.sizeBytes]))
@@ -50,16 +51,20 @@ export async function installOfflineSpeechModels(
     throw new Error(`Invalid or duplicate model file: ${invalidEntry}`)
   }
 
+  const verified = files.map(({ name, sizeBytes, sha256 }) => {
+    const data = entries[name]
+    if (!data || data.byteLength !== sizeBytes) {
+      throw new Error(`Missing or incomplete model file: ${name}`)
+    }
+    if (createHash('sha256').update(data).digest('hex') !== sha256) {
+      throw new Error(`Model file ${name} failed SHA-256 verification`)
+    }
+    return { name, data }
+  })
+  onVerified?.()
   const stagingDir = await mkdtemp(`${modelDir}.import-`)
   try {
-    for (const { name, sizeBytes, sha256 } of files) {
-      const data = entries[name]
-      if (!data || data.byteLength !== sizeBytes) {
-        throw new Error(`Missing or incomplete model file: ${name}`)
-      }
-      if (createHash('sha256').update(data).digest('hex') !== sha256) {
-        throw new Error(`Model file ${name} failed SHA-256 verification`)
-      }
+    for (const { name, data } of verified) {
       await writeFile(join(stagingDir, name), data, { flag: 'wx' })
     }
     await swapInSpeechModelDir(stagingDir, modelDir)

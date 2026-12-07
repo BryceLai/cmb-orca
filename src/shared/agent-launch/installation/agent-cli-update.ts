@@ -24,11 +24,12 @@ export const AGENT_CLI_UPDATE_AGENTS = [
   'antigravity'
 ] as const
 export type AgentCliUpdateAgent = (typeof AGENT_CLI_UPDATE_AGENTS)[number]
+export type UpdatableAgentCli = Exclude<AgentCliUpdateAgent, 'kimi'>
 
 /** What a check without `agents` answers, so clients that predate the list never see an agent they can't name. */
 export const LEGACY_AGENT_CLI_UPDATE_AGENTS: readonly AgentCliUpdateAgent[] = ['claude', 'codex']
 
-export function isAgentCliUpdateAgent(agent: string): agent is AgentCliUpdateAgent {
+export function isAgentCliUpdateAgent(agent: string): agent is UpdatableAgentCli {
   return agent !== 'kimi' && AGENT_CLI_UPDATE_AGENTS.some((known) => known === agent)
 }
 

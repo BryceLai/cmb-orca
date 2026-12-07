@@ -1,13 +1,12 @@
 // How each agent's own CLI reports its version, where its releases are published, and how it updates.
 
-import type { AgentCliUpdateAgent } from '../../shared/agent-launch/installation/agent-cli-update'
+import type { UpdatableAgentCli } from '../../shared/agent-launch/installation/agent-cli-update'
 import {
   compareAppVersions,
   parseCliVersion
 } from '../../shared/app-lifecycle/identity/app-version'
 import { parseCodexCliVersion } from '../../shared/agent-launch/startup/codex-cli-installation'
 import { agentSessionInstallCommand } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
-import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../shared/agent-launch/installation/kimi-offline-install'
 import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 
 /** Runs `args` on the found CLI, or names a command the user runs themselves. */
@@ -72,7 +71,7 @@ export function isNpmInstall(realPath: string): boolean {
 
 // Other self-updates follow how the CLI was installed (native, npm, bun, Homebrew), and a
 // package manager behind the release is caught by the version read after it.
-const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDefinition> = {
+const AGENT_CLI_UPDATE_DEFINITIONS: Record<UpdatableAgentCli, AgentCliUpdateDefinition> = {
   claude: { latest: () => ({ kind: 'claude' }), plan: claudeUpdatePlan },
   codex: {
     parseVersion: parseCodexCliVersion,
@@ -98,10 +97,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
     updatesOutsideLauncher: true,
     latest: () => npm('@github/copilot'),
     plan: selfUpdate('update')
-  },
-  kimi: {
-    latest: () => null,
-    plan: () => ({ runnable: false, command: KIMI_OFFLINE_INSTALL_GUIDANCE })
   },
   cursor: {
     // The build hash would read as a prerelease of the date it was built on.
@@ -140,6 +135,6 @@ const AGENT_CLI_UPDATE_DEFINITIONS: Record<AgentCliUpdateAgent, AgentCliUpdateDe
   antigravity: { latest: () => ({ kind: 'agy' }), plan: selfUpdate('update') }
 }
 
-export function agentCliUpdateDefinition(agent: AgentCliUpdateAgent): AgentCliUpdateDefinition {
+export function agentCliUpdateDefinition(agent: UpdatableAgentCli): AgentCliUpdateDefinition {
   return AGENT_CLI_UPDATE_DEFINITIONS[agent]
 }

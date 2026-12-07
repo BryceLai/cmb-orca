@@ -308,7 +308,7 @@ module.exports = {
   toolsets: { appimage: '1.0.3' },
   extraMetadata: {
     ...(packagedVersion ? { version: packagedVersion } : {}),
-    ...(cmbWindowsOffline ? { cmbOfflineAndroid: true } : {})
+    ...(cmbWindowsOffline ? { cmbOfflineWindowsDesktop: true } : {})
   },
   directories: {
     buildResources: 'resources/build'

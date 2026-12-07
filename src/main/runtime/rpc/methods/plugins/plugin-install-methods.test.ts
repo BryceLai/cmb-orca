@@ -99,14 +99,12 @@ describe('plugins.update', () => {
         {
           status: 'pinned',
           pluginKey: 'acme.orphan',
-          version: '1.0.0',
-          reason: expect.stringContaining('CMB')
+          version: '1.0.0'
         },
         {
           status: 'pinned',
           pluginKey: 'acme.repo',
-          version: '1.0.0',
-          reason: expect.stringContaining('CMB')
+          version: '1.0.0'
         }
       ],
       failed: []

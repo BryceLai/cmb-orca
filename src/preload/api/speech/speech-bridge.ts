@@ -1,7 +1,10 @@
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import { ipcRenderer } from 'electron'
-import { usesCmbOfflineSpeech } from '../../../shared/orca-profiles/cmb-offline-speech'
+import {
+  usesCmbOfflineSpeech,
+  type OfflineSpeechImportPhase
+} from '../../../shared/orca-profiles/cmb-offline-speech'
 import type {
   DictationContext,
   OpenAiCompatibleSpeechProvider,
@@ -21,8 +24,18 @@ const audioPorts = new Map<string, MessagePort>()
 
 export const speechApi = {
   ...(usesCmbOfflineSpeech(process.platform, process.arch) && {
-    importOfflineModels: (): Promise<string | null> =>
-      ipcRenderer.invoke('speech:importOfflineModels')
+    importOfflineModels: async (
+      onPhase: (phase: OfflineSpeechImportPhase) => void
+    ): Promise<string | null> => {
+      const listener = (_event: Electron.IpcRendererEvent, phase: OfflineSpeechImportPhase): void =>
+        onPhase(phase)
+      ipcRenderer.on('speech:offlineImportPhase', listener)
+      try {
+        return await ipcRenderer.invoke('speech:importOfflineModels')
+      } finally {
+        ipcRenderer.removeListener('speech:offlineImportPhase', listener)
+      }
+    }
   }),
   getCatalog: (): Promise<SpeechModelManifest[]> => ipcRenderer.invoke('speech:getCatalog'),
   getModelStates: (): Promise<SpeechModelState[]> => ipcRenderer.invoke('speech:getModelStates'),

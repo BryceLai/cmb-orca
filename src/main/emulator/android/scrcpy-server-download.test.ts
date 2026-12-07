@@ -40,7 +40,7 @@ it('a packaged Windows build only requires verified bundled scrcpy with CMB offl
     await initializeCmbOfflineWindowsDesktop()
     await expect(ensureScrcpyServerJar()).resolves.toBe(cachedPath)
 
-    writeFileSync(packageJson, '{"cmbOfflineAndroid":true}')
+    writeFileSync(packageJson, '{"cmbOfflineWindowsDesktop":true}')
     await initializeCmbOfflineWindowsDesktop()
     const bundledPath = join(bundledDir, filename)
     writeFileSync(bundledPath, Buffer.alloc(69_007))

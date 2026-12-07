@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { OfflineSpeechImportPhase } from '../../../../../shared/orca-profiles/cmb-offline-speech'
 import { useTranslate } from '@/i18n/use-translate'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { Button } from '../../ui/button'
@@ -6,7 +7,9 @@ import { SettingsRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 
 type Props = {
-  importOfflineModels: () => Promise<string | null>
+  importOfflineModels: (
+    onPhase: (phase: OfflineSpeechImportPhase) => void
+  ) => Promise<string | null>
   onImported: (modelId: string) => Promise<void>
 }
 
@@ -16,7 +19,17 @@ export function VoiceOfflineModelImport({
 }: Props): React.JSX.Element {
   const t = useTranslate()
   const [importPending, setImportPending] = useState(false)
+  const [phase, setPhase] = useState<OfflineSpeechImportPhase | null>(null)
+  const [showPhase, setShowPhase] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
+  const importing = phase !== null
+  useEffect(() => {
+    if (!importing) {
+      return
+    }
+    const timer = setTimeout(() => setShowPhase(true), 200)
+    return () => clearTimeout(timer)
+  }, [importing])
 
   const importLocalModels = async (): Promise<void> => {
     if (importPending) {
@@ -25,7 +38,7 @@ export function VoiceOfflineModelImport({
     setImportPending(true)
     setImportError(null)
     try {
-      const modelId = await importOfflineModels()
+      const modelId = await importOfflineModels(setPhase)
       if (modelId) {
         await onImported(modelId)
       }
@@ -35,6 +48,8 @@ export function VoiceOfflineModelImport({
           t('components.settings.voice.offlineImport.failed', 'Could not import the model ZIP.')
       )
     }
+    setPhase(null)
+    setShowPhase(false)
     setImportPending(false)
   }
 
@@ -53,12 +68,17 @@ export function VoiceOfflineModelImport({
             disabled={importPending}
             onClick={() => void importLocalModels()}
           >
-            {importPending
-              ? t('components.settings.voice.offlineImport.pending', 'Importing…')
-              : t('components.settings.voice.offlineImport.button', 'Import local models')}
+            {t('components.settings.voice.offlineImport.button', 'Import local models')}
           </Button>
         }
       />
+      {showPhase && phase ? (
+        <p data-settings-row="" role="status" className="py-2 text-sm text-muted-foreground">
+          {phase === 'verifying'
+            ? t('components.settings.voice.offlineImport.verifying', 'Verifying model files…')
+            : t('components.settings.voice.offlineImport.installing', 'Installing model files…')}
+        </p>
+      ) : null}
       {importError ? (
         <p data-settings-row="" role="alert" className="py-2 text-sm text-destructive">
           {t(

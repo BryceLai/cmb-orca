@@ -17,8 +17,8 @@ export async function initializeCmbOfflineWindowsDesktop(): Promise<void> {
   if (!isPackagedWindowsX64()) {
     return
   }
-  const metadata: { cmbOfflineAndroid?: boolean } = JSON.parse(
+  const metadata: { cmbOfflineWindowsDesktop?: boolean } = JSON.parse(
     await readFile(join(getAppEnvironment().getAppPath(), 'package.json'), 'utf8')
   )
-  packagedOfflineMetadata = metadata.cmbOfflineAndroid === true
+  packagedOfflineMetadata = metadata.cmbOfflineWindowsDesktop === true
 }

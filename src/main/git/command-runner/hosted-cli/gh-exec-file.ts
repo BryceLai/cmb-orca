@@ -23,7 +23,12 @@ import { logHostedCliDeadlineKill } from './hosted-cli-deadline-log'
 import type { GitExecOptions } from '../git-exec-options'
 import { argsLookIdempotent } from './gh-idempotency'
 import { GhExecutableAbsenceBatch } from './gh-executable-absence-batch'
-import { applyGhHostToArgs, explicitGhHostname, explicitGhRepoHostname } from './gh-host-args'
+import {
+  applyGhHostToArgs,
+  assertCmbGhHostAvailable,
+  explicitGhHostname,
+  explicitGhRepoHostname
+} from './gh-host-args'
 import { isGhBoundAccountError, resolveBoundGhExecEnv } from './gh-bound-account-env'
 import {
   assertGhCallActive,
@@ -121,6 +126,7 @@ export async function ghExecFileWithScopeAsync(
     options = { ...options, host: options.ghAccount.host.trim().toLowerCase() }
   }
   args = applyGhHostToArgs(args, options.host)
+  assertCmbGhHostAvailable(args)
   let resolved = resolveCommand('gh', args, options.cwd, options.wslDistro)
   // Skip blocked API buckets; exempt reset probes and local token reads, and isolate host/runtime quotas.
   const rateLimitBucket = classifyGhRateLimitBucket(args)

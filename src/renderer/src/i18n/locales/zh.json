@@ -22091,7 +22091,8 @@
         "offlineImport": {
           "label": "本地听写资源",
           "description": "请选择从内网制品渠道领取的本地听写 ZIP。",
-          "pending": "正在导入…",
+          "verifying": "正在校验模型文件…",
+          "installing": "正在安装模型文件…",
           "button": "导入本地模型",
           "failed": "无法导入本地听写 ZIP。",
           "retry": "导入失败。请重新领取完整的本地听写 ZIP。",

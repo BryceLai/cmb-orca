@@ -7,10 +7,10 @@ import {
   LEGACY_AGENT_CLI_UPDATE_AGENTS,
   type AgentCliUpdate,
   type AgentCliUpdateAgent,
+  type UpdatableAgentCli,
   type AgentCliUpdateCheckResult,
   type AgentCliUpdateRunResult
 } from '../../shared/agent-launch/installation/agent-cli-update'
-import { KIMI_OFFLINE_INSTALL_GUIDANCE } from '../../shared/agent-launch/installation/kimi-offline-install'
 import { compareAppVersions } from '../../shared/app-lifecycle/identity/app-version'
 import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import { readAgentCliVersion } from '../agent-launch/preflight/agent-cli-version-probe'
@@ -55,12 +55,12 @@ const versions = new Map<string, { stamp: string; version: string | null; at: nu
 // 'current': the CLI read at its latest release; null: no CLI of the user's own, or its versions unread.
 type AgentCliCheck = AgentCliUpdate | 'current' | null
 
-const checks = new Map<AgentCliUpdateAgent, Promise<AgentCliCheck>>()
-const runs = new Map<AgentCliUpdateAgent, Promise<AgentCliUpdateRunResult>>()
+const checks = new Map<UpdatableAgentCli, Promise<AgentCliCheck>>()
+const runs = new Map<UpdatableAgentCli, Promise<AgentCliUpdateRunResult>>()
 // Calls of checkAgentCliUpdates not yet answered, with the agents updated while they were out.
 const answering = new Set<{
-  agents: readonly AgentCliUpdateAgent[]
-  updated: Set<AgentCliUpdateAgent>
+  agents: readonly UpdatableAgentCli[]
+  updated: Set<UpdatableAgentCli>
 }>()
 
 /**
@@ -68,7 +68,7 @@ const answering = new Set<{
  * `recheck`) is due again. A failed recheck keeps the version it last read.
  */
 async function installedVersion(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   cli: OwnAgentCli,
   recheck = false
 ): Promise<string | null> {
@@ -104,7 +104,7 @@ async function installedVersion(
   return version
 }
 
-function updatePlan(agent: AgentCliUpdateAgent, cli: OwnAgentCli, version: string) {
+function updatePlan(agent: UpdatableAgentCli, cli: OwnAgentCli, version: string) {
   return agentCliUpdateDefinition(agent).plan(version, cli.realPath)
 }
 
@@ -112,13 +112,13 @@ function planCommand(cli: OwnAgentCli, plan: AgentCliUpdatePlan): string {
   return plan.runnable ? [cli.command, ...plan.args].join(' ') : plan.command
 }
 
-function latestRelease(agent: AgentCliUpdateAgent, installed: string): Promise<string | null> {
+function latestRelease(agent: UpdatableAgentCli, installed: string): Promise<string | null> {
   const source = agentCliUpdateDefinition(agent).latest(installed)
   return source ? latestAgentCliRelease(source) : Promise.resolve(null)
 }
 
 async function readReleaseState(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   cli: OwnAgentCli,
   recheck: boolean
 ): Promise<{ version: string; latest: string } | 'current' | null> {
@@ -132,7 +132,7 @@ async function readReleaseState(
 }
 
 async function readAgentCliUpdate(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliCheck> {
   const cli = await findOwnAgentCli(agent, settings)
@@ -169,10 +169,10 @@ export async function checkAgentCliUpdates(
     return { updates: [], current: [] }
   }
   const agents = [...new Set(requested)].filter(
-    (agent): agent is AgentCliUpdateAgent =>
+    (agent): agent is UpdatableAgentCli =>
       isAgentCliUpdateAgent(agent) && isTuiAgentEnabled(agent, settings.disabledTuiAgents)
   )
-  const call = { agents, updated: new Set<AgentCliUpdateAgent>() }
+  const call = { agents, updated: new Set<UpdatableAgentCli>() }
   answering.add(call)
   try {
     const reads = await Promise.all(agents.map((agent) => sharedCheck(agent, settings)))
@@ -196,7 +196,7 @@ export async function checkAgentCliUpdates(
 
 /** Clients asking at once share one read of each agent. */
 function sharedCheck(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliCheck> {
   let check = checks.get(agent)
@@ -217,7 +217,7 @@ function sharedCheck(
 }
 
 function runUpdate(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliUpdateRunResult> {
   // Later checks start their own read behind the update, and calls already out read this agent again.
@@ -231,7 +231,7 @@ function runUpdate(
 }
 
 async function updateAgentCli(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliUpdateRunResult> {
   if (!isTuiAgentEnabled(agent, settings.disabledTuiAgents)) {
@@ -299,7 +299,7 @@ async function updateAgentCli(
 
 // In this host's UI language, as its notifications are; a headless host sends the English.
 function versionReadNote(
-  agent: AgentCliUpdateAgent,
+  agent: UpdatableAgentCli,
   location: string,
   version: string | null,
   latest: string | null
@@ -332,8 +332,8 @@ export function runAgentCliUpdate(
   agent: AgentCliUpdateAgent,
   settings: AgentCliUpdateSettings
 ): Promise<AgentCliUpdateRunResult> {
-  if (agent === 'kimi') {
-    return Promise.resolve({ ok: false, output: KIMI_OFFLINE_INSTALL_GUIDANCE })
+  if (!isAgentCliUpdateAgent(agent) || !BACKGROUND_PUBLIC_REQUESTS_ENABLED) {
+    return Promise.resolve({ ok: false, output: 'Updates are unavailable for this Agent.' })
   }
   let run = runs.get(agent)
   if (!run) {

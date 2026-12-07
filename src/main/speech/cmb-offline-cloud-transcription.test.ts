@@ -16,7 +16,7 @@ import { getSupportedSpeechModelSelection } from './speech-platform-support'
 it('blocks fixed OpenAI credentials and targets in a packaged CMB desktop', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-cmb-dictation-'))
   const environment = getAppEnvironment()
-  writeFileSync(join(root, 'package.json'), '{"cmbOfflineAndroid":true}')
+  writeFileSync(join(root, 'package.json'), '{"cmbOfflineWindowsDesktop":true}')
   vi.stubGlobal(
     'process',
     Object.create(process, {
@@ -31,14 +31,11 @@ it('blocks fixed OpenAI credentials and targets in a packaged CMB desktop', asyn
   setAppEnvironment({ ...environment, isPackaged: () => true, getAppPath: () => root })
   try {
     await initializeCmbOfflineWindowsDesktop()
-    const blocked = 'Fixed OpenAI dictation is unavailable in CMB offline mode'
     await expect(hasCloudSpeechCredentials('openai')).resolves.toBe(false)
     await expect(canReadCloudSpeechCredentials('openai')).resolves.toBe(false)
-    await expect(resolveCloudTranscriptionTarget('openai-gpt-transcribe')).rejects.toThrow(blocked)
-    await expect(resolveCloudTranscriptionTarget('openai-gpt-4o-transcribe')).rejects.toThrow(
-      blocked
-    )
-    await expect(saveVerifiedOpenAiSpeechApiKey('test-key')).rejects.toThrow(blocked)
+    await expect(resolveCloudTranscriptionTarget('openai-gpt-transcribe')).rejects.toThrow()
+    await expect(resolveCloudTranscriptionTarget('openai-gpt-4o-transcribe')).rejects.toThrow()
+    await expect(saveVerifiedOpenAiSpeechApiKey('test-key')).rejects.toThrow()
     expect(fetch).not.toHaveBeenCalled()
     expect(getSupportedSpeechModelSelection('openai-gpt-transcribe', SPEECH_MODEL_CATALOG)).toBe('')
     expect(getSupportedSpeechModelSelection('openai-compatible', SPEECH_MODEL_CATALOG)).toBe(

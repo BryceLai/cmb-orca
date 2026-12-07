@@ -1,3 +1,4 @@
+import type { OfflineSpeechImportPhase } from '../../../shared/orca-profiles/cmb-offline-speech'
 import type { SecretAtRestProtection } from '../../../shared/secure-storage/secret-at-rest-protection'
 import type { DictationCleanupResult } from '../../../shared/speech/dictation/dictation-cleanup'
 import type {
@@ -26,7 +27,9 @@ export type SpeechApi = {
   /** A blank key keeps the saved one while the base URL is unchanged. */
   saveOpenAiCompatibleProvider: (provider: OpenAiCompatibleSpeechProvider) => Promise<void>
   clearOpenAiCompatibleProvider: () => Promise<void>
-  importOfflineModels?: () => Promise<string | null>
+  importOfflineModels?: (
+    onPhase: (phase: OfflineSpeechImportPhase) => void
+  ) => Promise<string | null>
   downloadModel: (modelId: string) => Promise<void>
   cancelDownload: (modelId: string) => Promise<void>
   deleteModel: (modelId: string) => Promise<void>

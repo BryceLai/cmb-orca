@@ -10,6 +10,8 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { nativeChatPreferenceFor } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
+import { openAgentSettingsAction } from '@/components/settings/navigation/open-agent-settings'
+import { chatUnavailableLabel } from '@/components/agent/launch-menu/agent-menu-row-presentation'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
 import { cn } from '@/lib/class-names'
@@ -100,6 +102,7 @@ export function AgentStep({
   // Placeholders until detection settles, so labels and the auto-pick don't flip under the pointer.
   const showSkeleton = agentSurface !== undefined && isDetecting && !hasDetected
   const selectedEntry =
+    !isDetecting &&
     selectedAgent &&
     !availableDetected.has(selectedAgent) &&
     (!chatMode || !chatAgents.includes(selectedAgent) || chatDetected !== null)
@@ -107,6 +110,8 @@ export function AgentStep({
       : undefined
   const offlineHint = selectedEntry && cmbAgentInstallHint(selectedEntry.id, t)
   const installUrl = selectedEntry?.homepageUrl
+  const devAgentSettings =
+    selectedEntry?.id === 'devagent' ? openAgentSettingsAction({ kind: 'local' }, t) : null
   const selectedTerminalOnly =
     chatMode && anyChatDetected && selectedAgent !== null && availableDetected.has(selectedAgent)
       ? agentCatalog.find((a) => a.id === selectedAgent && !opensAsChat(a.id))
@@ -177,27 +182,43 @@ export function AgentStep({
           ) : (
             <>
               <span>
-                <Trans
-                  i18n={i18n}
-                  defaults={t(
-                    'auto.components.onboarding.AgentStep.agentNotOnPath',
-                    "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
-                    { agent: selectedEntry.label }
-                  )}
-                  components={{ agent: <span className="font-medium text-foreground" /> }}
-                />
+                {devAgentSettings ? (
+                  chatUnavailableLabel('devagent-not-installed', t)
+                ) : (
+                  <Trans
+                    i18n={i18n}
+                    defaults={t(
+                      'auto.components.onboarding.AgentStep.agentNotOnPath',
+                      "<agent>{{agent}}</agent> isn't on your PATH yet. Orca will set it as your default and you can install it any time.",
+                      { agent: selectedEntry.label }
+                    )}
+                    components={{ agent: <span className="font-medium text-foreground" /> }}
+                  />
+                )}
               </span>
-              {installUrl && (
+              {devAgentSettings ? (
                 <Button
                   type="button"
                   variant="outline"
                   size="xs"
                   className="shrink-0"
-                  onClick={(event) => openAppHttpLink(installUrl, { event })}
+                  onClick={devAgentSettings.onClick}
                 >
-                  {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
-                  <ExternalLink className="size-3" />
+                  {devAgentSettings.label}
                 </Button>
+              ) : (
+                installUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="shrink-0"
+                    onClick={(event) => openAppHttpLink(installUrl, { event })}
+                  >
+                    {t('auto.components.onboarding.AgentStep.9c163bb0e0', 'Install instructions')}
+                    <ExternalLink className="size-3" />
+                  </Button>
+                )
               )}
             </>
           )}

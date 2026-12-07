@@ -38,6 +38,7 @@ const TUI_AGENT_KIND_BY_AGENT = {
   kimi: 'kimi',
   'mistral-vibe': 'mistral-vibe',
   'qwen-code': 'qwen-code',
+  devagent: 'devagent',
   rovo: 'rovo',
   hermes: 'hermes',
   openclaw: 'openclaw',

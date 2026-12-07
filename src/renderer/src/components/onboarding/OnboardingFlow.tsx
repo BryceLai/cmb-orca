@@ -1,6 +1,7 @@
 import { OnboardingLanguageSwitcher } from './OnboardingLanguageSwitcher'
 import { useOnboardingLanguageOffer } from './use-onboarding-language-offer'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import {
@@ -35,9 +36,10 @@ type OnboardingFlowProps = {
 export default function OnboardingFlow({
   onboarding,
   onOnboardingChange
-}: OnboardingFlowProps): React.JSX.Element {
+}: OnboardingFlowProps): React.JSX.Element | null {
   const t = useTranslate()
   const flow = useOnboardingFlow(onboarding, onOnboardingChange)
+  const settingsOpen = useAppStore((state) => state.activeView === 'settings')
   const stepFades = useScrollEdgeFades<HTMLDivElement>()
   const continueShortcutModifierLabel = getScreenSubmitModifierLabel()
   const { currentStep, stepIndex, busyLabel } = flow
@@ -86,7 +88,7 @@ export default function OnboardingFlow({
   // Depend on stable callbacks/step ID so the changing flow object cannot churn the key listener.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!canNavigate() || languagePickerOpen || skipConfirmOpen) {
+      if (settingsOpen || !canNavigate() || languagePickerOpen || skipConfirmOpen) {
         return
       }
       // Do not submit while typing in clone URL or another editable field.
@@ -102,11 +104,11 @@ export default function OnboardingFlow({
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [canNavigate, flowNext, languagePickerOpen, skipConfirmOpen])
+  }, [canNavigate, flowNext, languagePickerOpen, settingsOpen, skipConfirmOpen])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || skipConfirmOpen || languagePickerOpen) {
+      if (settingsOpen || event.key !== 'Escape' || skipConfirmOpen || languagePickerOpen) {
         return
       }
       event.preventDefault()
@@ -114,7 +116,11 @@ export default function OnboardingFlow({
     }
     addAppKeyListener('keydown', onKeyDown)
     return () => removeAppKeyListener('keydown', onKeyDown)
-  }, [requestSkipConfirmation, skipConfirmOpen, languagePickerOpen])
+  }, [requestSkipConfirmation, settingsOpen, skipConfirmOpen, languagePickerOpen])
+
+  if (settingsOpen) {
+    return null
+  }
 
   if (waitingForSettings) {
     return <OnboardingLanguageLoading />

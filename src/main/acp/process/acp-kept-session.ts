@@ -3,6 +3,7 @@ import type { RelayedProviderChild } from '../../provider-relay/relayed-provider
 import { settleRelayedReplay } from '../../provider-relay/relayed-provider-replay-settle'
 
 export type { AcpRelayedProcess }
+import type { AcpAgentConnectionOptions } from './acp-agent-connection'
 import { settleAcpSessionCall } from '../protocol/acp-session-call'
 import type { AcpPendingCalls } from '../transport/acp-pending-calls'
 import {
@@ -33,7 +34,8 @@ export class AcpKeptSession {
     private readonly relayed: AcpRelayedProcess,
     private readonly calls: AcpPendingCalls,
     /** Delivers a kept state update as if the agent had just sent it. */
-    private readonly notify: (method: string, params: unknown) => void
+    private readonly notify: (method: string, params: unknown) => void,
+    private readonly requiresModelConfirmation = false
   ) {
     const { child } = relayed
     this.child = child
@@ -72,7 +74,9 @@ export class AcpKeptSession {
       typeof params === 'object' && params !== null && 'sessionId' in params
         ? String(params.sessionId)
         : undefined
-    const started = this.startTaken ? null : restorableAcpSession(this.kept, sessionId)
+    const started = this.startTaken
+      ? null
+      : restorableAcpSession(this.kept, sessionId, this.requiresModelConfirmation)
     if (!started) {
       return Promise.reject(new Error('agent_kept_running_unrestorable'))
     }
@@ -166,9 +170,14 @@ export class AcpKeptSession {
 }
 
 export function keptAcpSession(
-  relayed: AcpRelayedProcess | undefined,
+  {
+    relayed,
+    sessionModelPolicy
+  }: Pick<AcpAgentConnectionOptions, 'relayed' | 'sessionModelPolicy'>,
   calls: AcpPendingCalls,
   notify: (method: string, params: unknown) => void
 ): AcpKeptSession | null {
-  return relayed?.reattached ? new AcpKeptSession(relayed, calls, notify) : null
+  return relayed?.reattached
+    ? new AcpKeptSession(relayed, calls, notify, Boolean(sessionModelPolicy))
+    : null
 }

@@ -116,6 +116,7 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
       cmd: 'qwen',
       homepageUrl: 'https://github.com/QwenLM/qwen-code'
     },
+    { id: 'devagent', label: translate('agentLaunch.devagentName', 'DevAgent'), cmd: 'devagent' },
     {
       id: 'rovo',
       label: translate('auto.lib.agent.catalog.4e63c7b956', 'Rovo Dev'),

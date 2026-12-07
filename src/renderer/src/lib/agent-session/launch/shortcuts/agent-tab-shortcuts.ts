@@ -1,3 +1,4 @@
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { isShippedTuiAgent } from '../../../../../../shared/agent-launch/catalog/shipped-agent-roster'
 import { acquireAgentLaunchChoices } from '../inventory/host-chat-program-acquisition'
 import { agentTabActionId } from '../../../../../../shared/keybindings/definitions'
@@ -14,6 +15,7 @@ import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui
 import type { AppState } from '@/store/types'
 import { loadDetectedAgentsForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import {
+  resolveAgentLaunchOwner,
   type AgentLaunchRouteStore,
   type ProspectiveWorkspace,
   worktreeLaunchWorkspace
@@ -81,7 +83,10 @@ export function resolveDefaultAgentForWorkspace(args: {
     args.defaultTuiAgent,
     args.detectedAgentIds ?? [],
     args.disabledTuiAgents,
-    chosenUsable
+    chosenUsable,
+    !chatIn ||
+      resolveAgentLaunchOwner(chatIn.store, chatIn.workspace).executionHostId ===
+        LOCAL_EXECUTION_HOST_ID
   )
 }
 

@@ -3,7 +3,13 @@ import { isTuiAgent } from './tui-agent-config'
 
 declare const CMB_UPSTREAM_AGENT_TEST_CATALOG: boolean
 
-const CMB_AGENT_IDS = ['pi', 'qwen-code', 'kimi', 'dsh'] as const satisfies readonly TuiAgent[]
+const CMB_AGENT_IDS = [
+  'pi',
+  'qwen-code',
+  'kimi',
+  'dsh',
+  'devagent'
+] as const satisfies readonly TuiAgent[]
 
 const shippedAgentIds: ReadonlySet<string> = new Set(CMB_AGENT_IDS)
 

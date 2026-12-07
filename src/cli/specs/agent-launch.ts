@@ -27,7 +27,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
       'If the launch reply is lost, re-issue the same command from the same directory on the same host with --retry-launch <operationId> from the error. Never retry as a fresh launch; older hosts require inspecting the workspace first.'
     ],
     examples: [
-      'orca agent launch --agent pi --json',
+      'orca agent launch --agent devagent --surface terminal --json',
       'orca agent launch --agent pi --model "<provider/model>" --effort high --prompt "Write the design doc" --json',
       'orca agent launch --agent pi --worktree path:/projects/myapp --focus'
     ]

@@ -1,3 +1,4 @@
+import { pickTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -20,6 +21,8 @@ import {
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { relearnHostStructuredAgents } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { useAppStore } from '@/store'
+import { getLocalAgentPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
+import { localAgentInventoryContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
 import { readNativeDetectedAgents } from '@/store/slices/agent-inventory/local-detected-agent-store-state'
 import type { AgentSurface } from './use-onboarding-flow-types'
 
@@ -48,10 +51,17 @@ export function useChatAgentDetection() {
   }, [])
   const refreshDetectedAgents = useCallback(
     (...args: Parameters<typeof refreshLocalAgents>) => {
+      const context = getLocalAgentPreflightContext(
+        useAppStore.getState(),
+        undefined,
+        undefined,
+        args[0]
+      )
+      const localDesktop = localAgentInventoryContextKey(context) === 'host'
       const refresh = refreshLocalAgents(...args)
       // Joins the refresh on native hosts; under WSL it re-reads the separate native inventory.
       void refreshNativeDetectedAgents()
-      return refresh
+      return refresh.then((ids) => ({ ids, localDesktop }))
     },
     [refreshLocalAgents, refreshNativeDetectedAgents]
   )
@@ -94,12 +104,12 @@ export function useOnboardingAgentSurface({
     agentDefaultSurface: 'chat' as const,
     nativeChatProviders: settings?.nativeChatProviders
   }
-  const selectedAgentOpensAsChat =
-    selectedAgent !== null &&
-    chatDetected?.includes(selectedAgent) === true &&
-    nativeChatPreferenceFor(chatSettings, selectedAgent)
-  const installedChatAgent = chatAgents.find(
-    (agent) => chatDetected?.includes(agent) && nativeChatPreferenceFor(chatSettings, agent)
+  const installedChatAgent = pickTuiAgent(
+    null,
+    (chatDetected ?? []).filter((agent) => nativeChatPreferenceFor(chatSettings, agent)),
+    settings?.disabledTuiAgents,
+    undefined,
+    true
   )
 
   // A replay's saved agent stays put until the person picks Chat again.
@@ -108,8 +118,9 @@ export function useOnboardingAgentSurface({
     if (
       pickChatAgent &&
       !agentInteractedRef.current &&
-      !selectedAgentOpensAsChat &&
-      installedChatAgent
+      !settings?.defaultTuiAgent &&
+      installedChatAgent &&
+      selectedAgent !== installedChatAgent
     ) {
       setSelectedAgent(installedChatAgent)
     }
@@ -117,7 +128,8 @@ export function useOnboardingAgentSurface({
     pickChatAgent,
     agentInteractedRef,
     installedChatAgent,
-    selectedAgentOpensAsChat,
+    selectedAgent,
+    settings?.defaultTuiAgent,
     setSelectedAgent
   ])
 

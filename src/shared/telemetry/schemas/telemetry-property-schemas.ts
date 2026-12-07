@@ -42,6 +42,7 @@ export const AGENT_KIND_VALUES = [
   'kimi',
   'mistral-vibe',
   'qwen-code',
+  'devagent',
   'rovo',
   'hermes',
   'openclaw',

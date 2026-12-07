@@ -46,6 +46,7 @@ import { QWEN_CODE_LAUNCH_SPEC } from '../../qwen-code/qwen-code-acp-launch-spec
 import { CLINE_LAUNCH_SPEC } from '../../cline/cline-acp-launch-spec'
 import { DEVIN_LAUNCH_SPEC } from '../../devin/devin-acp-launch-spec'
 import { createCodeBuddyLaunchSpec } from '../../codebuddy/codebuddy-acp-launch-spec'
+import { DEVAGENT_LAUNCH_SPEC } from '../../devagent/devagent-acp-launch-spec'
 import { DSH_LAUNCH_SPEC } from '../../dsh/dsh-acp-launch-spec'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import { OPENCODE_MINIMUM_VERSIONS, OPENCODE2_MINIMUM_VERSIONS } from './acp-minimum-versions'
@@ -198,9 +199,10 @@ const ACP_AGENT_SPECS: readonly AcpLaunchSpec[] =
         CLINE_LAUNCH_SPEC,
         DEVIN_LAUNCH_SPEC,
         createCodeBuddyLaunchSpec(),
-        DSH_LAUNCH_SPEC
+        DSH_LAUNCH_SPEC,
+        DEVAGENT_LAUNCH_SPEC
       ]
-    : [KIMI_LAUNCH_SPEC, QWEN_CODE_LAUNCH_SPEC, DSH_LAUNCH_SPEC]
+    : [KIMI_LAUNCH_SPEC, QWEN_CODE_LAUNCH_SPEC, DSH_LAUNCH_SPEC, DEVAGENT_LAUNCH_SPEC]
 
 export const ACP_LAUNCH_SPECS = ACP_AGENT_SPECS.filter(({ agent }) => isShippedTuiAgent(agent))
 

@@ -160,6 +160,7 @@ export class AcpTextTasks {
           {
             clientInfo: acpClientInfo(launch.spec, NAMING_CLIENT_INFO),
             signIn: spec.signIn,
+            sessionModelPolicy: spec.dialect.sessionModelPolicy,
             onPermission: (request) =>
               spec.agent === 'antigravity' ? denyAcpTextTaskPermission(request) : reject(),
             onRequest: reject,

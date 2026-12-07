@@ -105,6 +105,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     loginCommand: ['qwen'],
     slashCommand: '/auth'
   },
+  { agent: 'devagent', loginCommand: ['devagent'] },
   // `cline auth` signs in to Cline or connects another provider.
   { agent: 'cline', loginCommand: ['cline', 'auth'], installCommand: 'npm install -g cline' },
   {

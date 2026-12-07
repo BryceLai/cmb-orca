@@ -102,7 +102,11 @@ export async function launchRelayedAcpAgent(
     return refuse(new Error('agent_kept_running_gone'))
   }
   const kept = relayed?.reattached ? acpKeptAgent(relayed.child) : null
-  if (relayed && kept && !restorableAcpSession(kept, sessionId)) {
+  if (
+    relayed &&
+    kept &&
+    !restorableAcpSession(kept, sessionId, Boolean(spec.dialect.sessionModelPolicy))
+  ) {
     input.deps.logger?.warn('a kept ACP agent cannot carry on its chat', {
       scope: 'acp-kept-unrestorable',
       sessionId: input.acquire.identity.sessionId,

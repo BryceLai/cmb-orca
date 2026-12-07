@@ -46,10 +46,7 @@ export class AcpSharedServerLease implements AcpStructuredConnection {
       (id) => this.host.reserveClosingSession(id, this),
       (id) => this.host.releaseClosingSession(id, this)
     )
-    this.prompts = new AcpPromptRequest(
-      options.retryBusyPrompts === true,
-      options.concurrentPrompts === true
-    )
+    this.prompts = new AcpPromptRequest(options)
   }
 
   get closed() {

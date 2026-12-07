@@ -7,6 +7,7 @@ import type { z } from 'zod'
 import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   AcpAuthRequiredError,
+  AcpInvalidResponseError,
   AcpRpcError,
   acpAuthRequiredError,
   markAcpAuthenticateFailure
@@ -41,6 +42,18 @@ export type AcpSessionStarted =
   | { kind: 'new'; sessionId: string; response: z.infer<typeof newSessionSchema> }
   | { kind: 'load'; sessionId: string; response: z.infer<typeof loadSessionSchema> }
   | { kind: 'resume'; sessionId: string; response: z.infer<typeof resumeSessionSchema> }
+/** A load or resume answer may echo the session ID as a provider extension. */
+export function assertAcpReopenedSessionId(
+  started: Exclude<AcpSessionStarted, { kind: 'new' }>
+): void {
+  const reportedSessionId = started.response.sessionId
+  if (reportedSessionId !== undefined && reportedSessionId !== started.sessionId) {
+    throw new AcpInvalidResponseError('ACP reopen returned a different session ID', {
+      sessionId: reportedSessionId
+    })
+  }
+}
+
 export type AcpSessionStartOptions = NewSessionRequest & {
   sessionId?: string
   resumePreference?: 'load' | 'resume'

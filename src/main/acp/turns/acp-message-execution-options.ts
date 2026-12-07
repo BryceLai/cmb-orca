@@ -48,6 +48,20 @@ export async function applyAcpMessageOptions(
   /** Claims a single host-managed child recycle when a degraded process rejects a model as unknown. */
   claimStaleModelRecycle?: () => boolean
 ): Promise<boolean> {
+  const policy = session.spec.dialect.sessionModelPolicy
+  const rejectModel = (reason: string): never => {
+    throw withProviderDiagnostic(
+      new AgentSessionOptionRejectedError(reason),
+      providerDiagnostic(reason, 'person')
+    )
+  }
+  if (
+    policy &&
+    requested?.model !== undefined &&
+    !session.options.write('model', requested.model)
+  ) {
+    rejectModel(policy.unavailableMessage)
+  }
   if (!requested || session.turns?.steerCancel.is('recycling')) {
     return true
   }
@@ -70,19 +84,22 @@ export async function applyAcpMessageOptions(
         providerDiagnostic(detail, 'person')
       )
     }
+    const write = value !== undefined ? session.options.write(key, value) : null
+    if (policy && key === 'model' && value !== undefined && !write) {
+      rejectModel(policy.unavailableMessage)
+    }
     if (
       value === undefined ||
       (key === 'interactionMode'
         ? !session.options.needsInteractionMode(value)
         : session.options.appliedInput.get(key) === value ||
           (key === 'fastMode' || key === 'thinking'
-            ? !session.options.write(key, value)
+            ? !write
             : session.options.matchesNativeRestoredOption(key, value) ||
               (key === 'effort' && !session.options.offersEffort(value))))
     ) {
       continue
     }
-    const write = session.options.write(key, value)
     // Effort writes without a thought_level select set the concrete colon-variant model ID directly.
     const staleModelTarget =
       key === 'model'

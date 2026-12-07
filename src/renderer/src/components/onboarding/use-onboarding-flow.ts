@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
+import { pickTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { useAppStore } from '@/store/index'
 import { selectOnboardingWorkspaceId } from './onboarding-workspace-selection'
 import { applyDocumentTheme } from '@/app-shell/appearance/document-theme'
@@ -232,12 +232,16 @@ export function useOnboardingFlow(
     didAutoSelectRef.current = true
     // Refresh PATH on mount; pre-hydration session-cache entries can falsely report no agents.
     // First-run setup is a user act: it may start the default WSL distro to find its agents.
-    void refreshDetectedAgents(undefined, { wakeWslDistro: true }).then((ids) => {
-      if (selectedAgentRef.current !== null) {
+    void refreshDetectedAgents(undefined, { wakeWslDistro: true }).then(({ ids, localDesktop }) => {
+      const latest = useAppStore.getState().settings
+      if (
+        agentInteractedRef.current ||
+        selectedAgentRef.current !== null ||
+        latest?.defaultTuiAgent
+      ) {
         return
       }
-      const preferred = getAgentCatalog().find((agent) => ids.includes(agent.id))?.id ?? null
-      setSelectedAgent(preferred)
+      setSelectedAgent(pickTuiAgent(null, ids, latest?.disabledTuiAgents, undefined, localDesktop))
     })
   }, [refreshDetectedAgents])
 

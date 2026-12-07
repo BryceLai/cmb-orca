@@ -14,6 +14,8 @@
     "incomplete": "The full queue must be loaded to send all messages."
   },
   "agentLaunch": {
+    "devagentName": "DevAgent",
+    "devagentInstallRequired": "Install DevAgent through your company, then refresh or set its command path in Agent settings",
     "connectSsh": "Connect to this workspace’s SSH host, then try again.",
     "sshUnavailable": "Terminal launch is unavailable on this SSH host. Open a terminal in the workspace and start the agent there.",
     "reconnectServer": "Reconnect to this workspace’s Orca server, then try again.",

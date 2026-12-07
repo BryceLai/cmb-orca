@@ -139,6 +139,12 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
     workspaceSegments: null
   },
   {
+    id: 'devagent',
+    displayName: 'DevAgent',
+    globalSegments: ['.devagent', 'skills'],
+    workspaceSegments: ['.devagent', 'skills']
+  },
+  {
     id: 'rovo',
     displayName: 'Rovo Dev',
     globalSegments: null,

@@ -26,6 +26,7 @@ import { acpAgentName } from '../session/acp-structured-agent-definitions'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import { acpSessionAcceptsImages } from '../protocol/acp-image-capability'
 import type { ContentBlock } from '../generated/acp-protocol.generated'
+import { acpPromptRejection } from './acp-prompt-failure'
 import { acpFileMentionLinks } from './acp-file-mention-links'
 
 // Reserve space for the JSON-RPC envelope around the prompt blocks.
@@ -202,17 +203,18 @@ export async function acpDispatchPrompt(
   body: AgentJournalMessageItem,
   session: {
     spec: Pick<AcpLaunchSpec, 'agent' | 'dialect'>
-    connection: Pick<AcpStructuredConnection, 'initialize'>
+    connection: Pick<AcpStructuredConnection, 'initialize' | 'promptAuthDiagnostic'>
     cwd: string
   }
 ): Promise<ContentBlock[] | AgentJournalDispatchRejection> {
-  if (isWithheldCommand(body, session.spec.dialect.withheldCommands ?? [])) {
-    return agentSessionFailureWords(agentSessionFailureFact('commandUnavailable'), {
-      surface: 'rejection',
-      agentName: acpAgentName(session.spec.agent)
-    })
-  }
   try {
+    const loginRequired = session.connection.promptAuthDiagnostic?.()
+    if (loginRequired) {
+      throw new AcpPromptContentError(acpPromptRejection(loginRequired, true, undefined))
+    }
+    if (isWithheldCommand(body, session.spec.dialect.withheldCommands ?? [])) {
+      throw new AcpPromptContentError(agentSessionFailureFact('commandUnavailable'))
+    }
     return await acpPromptBlocks(
       body,
       await acpSessionAcceptsImages(session),

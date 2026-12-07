@@ -110,6 +110,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     windowsInstallScript:
       'https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/installation/install-qwen-standalone.ps1'
   },
+  { agent: 'devagent', loginCommand: ['devagent'] },
   // `cline auth` signs in to Cline or connects another provider.
   { agent: 'cline', loginCommand: ['cline', 'auth'], installCommand: 'npm install -g cline' },
   {

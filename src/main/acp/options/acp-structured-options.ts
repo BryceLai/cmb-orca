@@ -1,4 +1,4 @@
-import { acpEffortOption, acpWithCurrentMode } from './acp-select-choices'
+import { acpEffortOption, acpSelectByCategory, acpWithCurrentMode } from './acp-select-choices'
 import {
   acpChatModel,
   acpConcreteModelId,
@@ -104,8 +104,7 @@ export class AcpStructuredOptions {
     },
     origin: 'new' | 'loaded' = 'loaded'
   ): void {
-    this.configOptions = response.configOptions ?? []
-    this.models = response.models ?? null
+    this.adoptOptionState(response.configOptions ?? [], response.models ?? null)
     this.resolvesConfig = origin === 'new'
     this.appliedInput.clear()
     this.unobservedCurrent.clear()
@@ -187,7 +186,7 @@ export class AcpStructuredOptions {
     if (!configOptions) {
       return
     }
-    this.configOptions = configOptions
+    this.adoptOptionState(configOptions, this.models)
     const settled = this.writing === 0 && this.unsettled.size === 0
     const obs = (k: string, o: SelectOption | null) => {
       if (o && this.dialect.invalidOptionValue?.(k, o.currentValue)) {
@@ -258,6 +257,15 @@ export class AcpStructuredOptions {
 
   write = (key: string, value: string): AcpOptionWrite | null =>
     resolveAcpOptionWrite(this.dialect, this.configOptions, this.models, key, value)
+
+  private adoptOptionState(
+    configOptions: SessionConfigOption[],
+    models: SessionModelState | null
+  ): void {
+    const state = this.dialect.sessionModelPolicy?.filter(configOptions, models)
+    this.configOptions = state?.configOptions ?? configOptions
+    this.models = state ? state.models : models
+  }
 
   /** Unrunnable Plan is refused, unrunnable Build skipped; only Orca's confirmed write proves the mode. */
   needsInteractionMode(value: string): boolean {
@@ -339,9 +347,6 @@ export class AcpStructuredOptions {
   }
 
   private select(category: string): SelectOption | null {
-    const option = this.configOptions.find(
-      (entry) => entry.category === category || (category === 'model' && entry.id === 'model')
-    )
-    return option && isSelect(option) ? option : null
+    return acpSelectByCategory(this.configOptions, category)
   }
 }

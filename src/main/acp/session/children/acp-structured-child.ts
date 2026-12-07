@@ -53,16 +53,18 @@ export function canSetAcpOptionWhileIdle(
   session: AcpStructuredChild | undefined,
   input: StructuredAgentSessionSetOptionInput
 ): boolean {
-  return !!(
-    session &&
-    isAcpReadySession(session) &&
-    session.fence === input.fence &&
-    session.journalClosed === null &&
-    !session.closeRequested &&
-    !session.turns.running &&
-    input.key === 'model' &&
-    session.options.write('model', input.value)?.method === 'config'
-  )
+  if (
+    !isAcpReadySession(session) ||
+    session.fence !== input.fence ||
+    session.journalClosed !== null ||
+    session.closeRequested ||
+    session.turns.running ||
+    input.key !== 'model'
+  ) {
+    return false
+  }
+  const method = session.options.write('model', input.value)?.method
+  return method === 'config' || (method === 'model' && !!session.spec.dialect.sessionModelPolicy)
 }
 
 export function acpStartupFailure(

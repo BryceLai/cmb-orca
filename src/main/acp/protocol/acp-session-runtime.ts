@@ -11,6 +11,7 @@ import {
 } from './acp-session-call'
 export type { AcpSessionCallOptions }
 import { AcpJsonRpcPeer, type AcpRequestContext } from '../transport/acp-json-rpc-peer'
+import { createAcpPromptBackend, type AcpPromptBackend } from './acp-prompt-backend'
 import type { AcpSessionEvent } from './acp-session-events'
 import {
   setupAcpSession,
@@ -56,16 +57,15 @@ export class AcpSessionRuntime {
   private started?: AcpSessionStarted
   private readonly prompts: AcpPromptRequest
   private reportedUpdateAnomaly = false
+  private readonly promptBackend?: AcpPromptBackend
 
   constructor(
     input: Readable,
     output: Writable,
     protected readonly options: AcpSessionRuntimeOptions = {}
   ) {
-    this.prompts = new AcpPromptRequest(
-      options.retryBusyPrompts === true,
-      options.concurrentPrompts === true
-    )
+    this.promptBackend = createAcpPromptBackend(options, this.listeners)
+    this.prompts = new AcpPromptRequest(options, this.promptAuthDiagnostic)
     this.peer = new AcpJsonRpcPeer(
       input,
       output,
@@ -162,18 +162,21 @@ export class AcpSessionRuntime {
       return Promise.resolve(this.started)
     }
     this.starting ??= this.initialize()
-      .then((initialized) =>
-        setupAcpSession(
+      .then((initialized) => {
+        this.promptBackend?.beginOpen()
+        return setupAcpSession(
           initialized,
           options,
           (method, params, schema, accepted) => this.call(method, params, schema, accepted),
           (started) => {
+            this.promptBackend?.open(started)
             received?.(started)
             this.started = started
           }
         )
-      )
+      })
       .catch((error) => {
+        this.promptBackend?.discardOpeningUpdates()
         this.starting = undefined
         throw error
       })
@@ -208,6 +211,8 @@ export class AcpSessionRuntime {
       )
     )
   }
+
+  promptAuthDiagnostic = (): string | undefined => this.promptBackend?.diagnostic()
 
   /** Stop and steering share this notification; the adapter owns their completion policy. */
   cancel(options: { meta?: CancelNotification['_meta'] } = {}): Promise<void> {
@@ -269,7 +274,7 @@ export class AcpSessionRuntime {
       'session/set_config_option',
       request,
       SetSessionConfigOptionResponseSchema,
-      received,
+      this.promptBackend?.observeConfigReply(received) ?? received,
       timeoutMs
     )
   }

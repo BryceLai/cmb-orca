@@ -30,6 +30,7 @@ export type AcpStructuredConnection = Pick<
   | 'close'
   | 'processTreeUnproven'
 > & {
+  promptAuthDiagnostic?: AcpAgentConnection['promptAuthDiagnostic']
   readonly lastCloseResult?: AcpAgentConnection['lastCloseResult']
   readonly lostBeforeExit?: AcpAgentConnection['lostBeforeExit']
   readonly kept?: AcpAgentConnection['kept']

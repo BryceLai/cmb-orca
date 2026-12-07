@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -137,7 +138,7 @@ const OWNERSHIP_INPUTS = Object.values({
  * One mounted menu's readiness. The target host is resolved again only when an ownership slice
  * changes; every other store write reads just that host's connection and contact facts.
  */
-export function createAgentMenuTerminalPendingSelector(
+function createAgentMenuTerminalPendingSelector(
   workspace: TerminalTargetWorkspace
 ): (state: AppState, statuses: RuntimeStatuses) => boolean {
   let inputs: readonly unknown[] | null = null
@@ -150,4 +151,17 @@ export function createAgentMenuTerminalPendingSelector(
     }
     return target ? executionHostTerminalPending(state, statuses, target) : false
   }
+}
+
+export function useAgentMenuTerminalPending(
+  worktreeId: string | undefined,
+  prospective: TerminalTargetWorkspace | undefined
+): boolean {
+  const repoId = prospective?.repoId
+  const executionHostId = prospective?.executionHostId
+  const selector = useMemo(
+    () => createAgentMenuTerminalPendingSelector({ worktreeId, repoId, executionHostId }),
+    [worktreeId, repoId, executionHostId]
+  )
+  return useAppStateValueWithHostStatuses(selector)
 }

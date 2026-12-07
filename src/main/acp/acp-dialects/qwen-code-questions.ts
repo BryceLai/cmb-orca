@@ -7,40 +7,68 @@ import {
 import { AcpRpcError } from '../transport/acp-errors'
 import { pendingAcpResolution, type AcpRequestPresentation } from './acp-dialect'
 
-// ask_user_question arrives as a permission request whose Submit reply carries `answers`.
+const questionsSchema = lazyZodSchema(() =>
+  z
+    .array(
+      z.looseObject({
+        question: z.string(),
+        header: z.string().nullish(),
+        multiSelect: z.boolean().nullish(),
+        options: z.array(z.looseObject({ label: z.string(), description: z.string().nullish() }))
+      })
+    )
+    .min(1)
+)
+
 const questionRequestSchema = lazyZodSchema(() =>
   z.looseObject({
     toolCall: z.looseObject({
       _meta: z.looseObject({
         qwenInteractionKind: z.literal('user_question'),
-        qwenQuestions: z
-          .array(
-            z.looseObject({
-              question: z.string(),
-              header: z.string().nullish(),
-              multiSelect: z.boolean().nullish(),
-              options: z.array(
-                z.looseObject({ label: z.string(), description: z.string().nullish() })
-              )
-            })
-          )
-          .min(1)
+        qwenQuestions: questionsSchema
       })
     })
   })
 )
 
-/** Qwen takes each answer as text keyed by the question's index, so typed answers go through too. */
+const devAgentQuestionRequestSchema = lazyZodSchema(() =>
+  z.looseObject({
+    toolCall: z.looseObject({ rawInput: z.looseObject({ questions: questionsSchema }) }),
+    options: z.array(z.looseObject({ kind: z.string(), optionId: z.string() }))
+  })
+)
+
 export function qwenCodeQuestionRequest(
   method: string,
   params: unknown
 ): AcpRequestPresentation | undefined {
   const parsed =
     method === 'session/request_permission' ? questionRequestSchema.safeParse(params).data : null
-  if (!parsed) {
-    return undefined
+  return parsed ? presentQuestions(parsed.toolCall._meta.qwenQuestions) : undefined
+}
+
+export function devAgentQuestionRequest(
+  method: string,
+  params: unknown
+): AcpRequestPresentation | undefined {
+  const parsed =
+    method === 'session/request_permission'
+      ? devAgentQuestionRequestSchema.safeParse(params).data
+      : null
+  if (
+    parsed?.options.some(
+      ({ kind, optionId }) => kind === 'allow_once' && optionId === 'proceed_once'
+    ) &&
+    parsed.options.some(({ kind, optionId }) => kind === 'reject_once' && optionId === 'cancel')
+  ) {
+    return presentQuestions(parsed.toolCall.rawInput.questions)
   }
-  const questions = parsed.toolCall._meta.qwenQuestions.map((question, index) => ({
+  return qwenCodeQuestionRequest(method, params)
+}
+
+/** Answers use the question index and the text of the chosen labels. */
+function presentQuestions(offered: z.infer<typeof questionsSchema>): AcpRequestPresentation {
+  const questions = offered.map((question, index) => ({
     id: String(index),
     question: question.question,
     ...(question.header ? { header: question.header } : {}),

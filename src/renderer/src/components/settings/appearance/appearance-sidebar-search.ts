@@ -119,6 +119,18 @@ export const getShowPinnedWorktreesInGroupsEntry = createLocalizedCatalog(
   })
 )
 
+export const getShowSkillsButtonEntry = createLocalizedCatalog(() => ({
+  title: translate('auto.components.settings.shareSkills.showButton', 'Show Skills button'),
+  description: translate(
+    'auto.components.settings.shareSkills.showButtonDescription',
+    'Show the Skills shortcut in the sidebar.'
+  ),
+  keywords: [
+    ...translateSearchKeyword('auto.components.settings.shareSkills.keywordSkills', 'skills'),
+    ...translateSearchKeyword('auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar')
+  ]
+}))
+
 export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
     title: translate('auto.components.settings.appearance.search.9bc701a4d1', 'Show tasks button'),
@@ -165,5 +177,6 @@ export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[
     ]
   },
   getLeftSidebarAppearanceEntry(),
+  getShowSkillsButtonEntry(),
   getShowPinnedWorktreesInGroupsEntry()
 ])

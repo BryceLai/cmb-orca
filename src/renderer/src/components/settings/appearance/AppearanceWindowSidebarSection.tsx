@@ -14,7 +14,8 @@ import { getLayoutEntries, getFollowSymlinkedDirectoriesEntry } from './appearan
 import {
   getSidebarEntries,
   getLeftSidebarAppearanceEntry,
-  getShowPinnedWorktreesInGroupsEntry
+  getShowPinnedWorktreesInGroupsEntry,
+  getShowSkillsButtonEntry
 } from './appearance-sidebar-search'
 import { getStatusBarToggles } from './appearance-status-bar-search'
 
@@ -22,6 +23,7 @@ import { LeftSidebarAppearanceSetting } from './LeftSidebarAppearanceSetting'
 import { AppearanceStatusBarToggles } from './AppearanceStatusBarToggles'
 import { WorktreeCardStyleSetting } from './WorktreeCardStyleSetting'
 
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   matchesSettingsSearch,
@@ -58,6 +60,7 @@ export function AppearanceWindowSidebarSection({
   const visibleStatusBarToggles = getStatusBarToggles()
   const leftSidebarAppearanceEntry = getLeftSidebarAppearanceEntry()
   const sidebarEntries = getSidebarEntries()
+  const skillsButtonEntry = getShowSkillsButtonEntry()
   const layoutEntries = getLayoutEntries()
   const followSymlinkEntry = getFollowSymlinkedDirectoriesEntry(t)
   const statusBarTitle = t('auto.components.settings.AppearancePane.3a5d06686d', 'Status bar')
@@ -221,6 +224,19 @@ export function AppearanceWindowSidebarSection({
                   }
                 />
               </SearchableSetting>
+
+              {!isWebClientLocation() ? (
+                <SearchableSetting {...skillsButtonEntry}>
+                  <SettingsSwitchRow
+                    label={skillsButtonEntry.title}
+                    description={skillsButtonEntry.description}
+                    checked={settings.showSkillsButton === true}
+                    onChange={() =>
+                      updateSettings({ showSkillsButton: settings.showSkillsButton !== true })
+                    }
+                  />
+                </SearchableSetting>
+              ) : null}
 
               <SearchableSetting
                 title={getShowPinnedWorktreesInGroupsEntry().title}
